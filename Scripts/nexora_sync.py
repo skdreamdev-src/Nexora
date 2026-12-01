@@ -353,7 +353,7 @@ def owner_token(cfg: dict) -> str | None:
     proc = run([GH, "auth", "token", "--hostname", "github.com", "--user", cfg["github_owner"]])
     tok = proc.stdout.strip()
     if proc.returncode != 0 or not tok:
-        log(f"gh has no login for '{cfg['github_owner']}' — run: gh auth login --hostname github.com --web "
+        log(f"gh has no login for '{cfg['github_owner']}' - run: gh auth login --hostname github.com --web "
             f"(signed in to GitHub as {cfg['github_owner']}); commits are kept locally until then")
         return None
     return tok
@@ -425,7 +425,8 @@ def main() -> int:
     ap.add_argument("--export-only", action="store_true", help="only refresh ClaudeSessions/")
     args = ap.parse_args()
 
-    if not sys.stdin.isatty():
+    # pythonw (Task Scheduler) has no stdin/stderr: sys.stdin / sys.stderr are None there.
+    if sys.stdin is not None and not sys.stdin.isatty():
         try:  # drain hook payload so Claude Code never blocks writing to us
             sys.stdin.read()
         except (OSError, ValueError):
@@ -458,7 +459,8 @@ def main() -> int:
         return 0
     except Exception as exc:  # never raise into Claude Code / Task Scheduler
         log(f"[{args.reason}] ERROR: {exc}")
-        print(f"nexora_sync: {exc}", file=sys.stderr)
+        if sys.stderr is not None:
+            print(f"nexora_sync: {exc}", file=sys.stderr)
         return 1
     finally:
         LOCK_PATH.unlink(missing_ok=True)
