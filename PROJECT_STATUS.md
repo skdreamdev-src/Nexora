@@ -73,6 +73,9 @@ _Last updated: 2026-12-01_
     (`
 @pytest...`). It now scans decoded JSON text, as the redactor does.
 
+- GitHub: public repo https://github.com/skdreamdev-src/Nexora created 2026-12-01 and pushed
+  (LFS objects verified downloadable). Auto-sync pushes after every turn and daily at 21:00.
+
 ## In progress
 - Nothing running. Next: Phase E (UDP receiver `UPlayerTrackingSubsystem` feeding
   `UBoxingCombatSubsystem`), then Phase 1/F (real opponent character and animation).
@@ -95,5 +98,4 @@ _Last updated: 2026-12-01_
   themselves have not been pressed by a human.
 
 ## Blockers / manual prerequisites
-- GitHub: `gh` must be logged in as `skdreamdev-src` for auto-push (one-time).
 - Discrete-GPU target PC for visual work; webcam + microphone for live input testing.
