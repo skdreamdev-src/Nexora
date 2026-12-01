@@ -1,0 +1,259 @@
+1
+00:00:00,900 --> 00:00:05,976
+Welcome to Nexora. This video shows you how to start the game, and how to play it.
+
+2
+00:00:07,576 --> 00:00:14,672
+Nexora is a boxing game. You box against Tobi, a computer boxer who moves, talks, and reacts to you.
+
+3
+00:00:14,922 --> 00:00:19,026
+You can play with your body and a webcam, or simply with the keyboard.
+
+4
+00:00:21,126 --> 00:00:22,670
+Here is what you need.
+
+5
+00:00:22,920 --> 00:00:26,392
+This computer, and a keyboard. A gamepad works too.
+
+6
+00:00:26,642 --> 00:00:31,278
+A webcam is optional. With a webcam, you punch with your real hands.
+
+7
+00:00:31,528 --> 00:00:36,948
+A microphone is optional. With a microphone, you can talk to Tobi, and he answers.
+
+8
+00:00:39,048 --> 00:00:43,333
+If you play with a webcam, clear a space of about 2 × 2 metres.
+
+9
+00:00:43,583 --> 00:00:48,602
+Nothing within arm's reach. You never hit anything: you punch into the air.
+
+10
+00:00:48,852 --> 00:00:50,999
+Warm up first, and take breaks.
+
+11
+00:00:53,099 --> 00:00:56,057
+To start Nexora, open the project folder.
+
+12
+00:00:56,307 --> 00:00:58,888
+Double-click the file called Play Nexora.
+
+13
+00:00:59,888 --> 00:01:06,547
+A small window opens. It starts the voice helper, and the webcam helper when a webcam is connected.
+
+14
+00:01:06,797 --> 00:01:11,646
+Then the game starts. When you close the game, the helpers stop by themselves.
+
+15
+00:01:13,746 --> 00:01:18,682
+The first time you play, Nexora shows this safety screen. Please read it once.
+
+16
+00:01:18,932 --> 00:01:22,603
+Then choose: use my microphone, or no microphone.
+
+17
+00:01:22,853 --> 00:01:26,892
+Move with the arrow keys, and press Enter. The mouse works too.
+
+18
+00:01:28,992 --> 00:01:31,893
+Next is the main menu. We call it the hub.
+
+19
+00:01:32,143 --> 00:01:34,905
+Sparring is the boxing match against Tobi.
+
+20
+00:01:35,155 --> 00:01:37,924
+Reflex Lights is a short reaction game.
+
+21
+00:01:38,174 --> 00:01:41,542
+Calibration sets up your webcam and microphone.
+
+22
+00:01:41,792 --> 00:01:47,916
+Settings changes sound, difficulty and more. Controls and safety shows all the keys.
+
+23
+00:01:48,166 --> 00:01:51,675
+Arrow keys move, Enter selects, and Escape goes back.
+
+24
+00:01:53,775 --> 00:01:55,919
+These are the controls for the fight.
+
+25
+00:01:56,169 --> 00:02:00,201
+Q punches with your left hand. E punches with your right hand.
+
+26
+00:02:00,451 --> 00:02:02,465
+Hold Space to raise your guard.
+
+27
+00:02:02,715 --> 00:02:07,196
+A and D make you slip: you dodge to the left or to the right.
+
+28
+00:02:07,446 --> 00:02:12,379
+P pauses the game. T lets you type to Tobi, and V is push-to-talk.
+
+29
+00:02:12,629 --> 00:02:18,997
+With a webcam, use your body: punch at the screen, raise both hands to guard, and lean to slip.
+
+30
+00:02:19,247 --> 00:02:25,273
+A gamepad works too: the shoulder buttons punch, the left trigger guards, and the D-pad slips.
+
+31
+00:02:27,373 --> 00:02:31,419
+Now let's watch a fight. The bell rings, and the round begins.
+
+32
+00:02:32,419 --> 00:02:38,238
+Watch Tobi carefully. Before he punches, his glove glows, and the screen says INCOMING.
+
+33
+00:02:38,488 --> 00:02:42,064
+When you see the warning, raise your guard, or slip to the side.
+
+34
+00:02:43,064 --> 00:02:49,055
+Even better: punch him during his wind-up. That is a counter, and it scores extra points.
+
+35
+00:02:50,055 --> 00:02:55,191
+Every punch you throw uses stamina: the green bar at the bottom left.
+
+36
+00:02:55,441 --> 00:02:58,058
+Raise your guard for a moment to get it back.
+
+37
+00:02:58,308 --> 00:03:05,160
+Your score is at the top left, the round and the time are in the middle, and Tobi's energy is at the top right.
+
+38
+00:03:07,260 --> 00:03:11,802
+Tobi talks during the fight. His words are shown at the bottom of the screen.
+
+39
+00:03:12,802 --> 00:03:17,489
+If your microphone is on, just speak to him. For example: "Hello Tobi."
+
+40
+00:03:17,739 --> 00:03:20,668
+The game shows what it heard, and then his answer.
+
+41
+00:03:21,668 --> 00:03:25,864
+No microphone? Press T, type your message, and press Enter.
+
+42
+00:03:26,114 --> 00:03:30,768
+You can also give commands. Say "pause", "resume", or "end the session".
+
+43
+00:03:31,018 --> 00:03:39,559
+Be rude, and he gets angry and fights harder. Be kind, and he calms down. His punches are always warned, so it stays fair.
+
+44
+00:03:41,659 --> 00:03:48,516
+Press P or Escape to pause. From here you can resume, restart, change settings, or end the session.
+
+45
+00:03:49,516 --> 00:03:54,633
+When the session ends, you see your results: your score, your punches, and your defence.
+
+46
+00:03:54,883 --> 00:03:57,465
+Choose Fight again, or go back to the hub.
+
+47
+00:03:59,565 --> 00:04:02,334
+Reflex Lights is a short reaction game.
+
+48
+00:04:02,584 --> 00:04:07,983
+A lamp lights up and tells you a move. The move is also written at the top of the screen.
+
+49
+00:04:08,233 --> 00:04:12,781
+Do that move before the light fades: punch, slip, or raise your guard.
+
+50
+00:04:13,031 --> 00:04:16,012
+Fast answers build a streak and a higher score.
+
+51
+00:04:18,112 --> 00:04:22,787
+In Settings you can change the volume, the microphone, and the difficulty.
+
+52
+00:04:23,037 --> 00:04:28,202
+Use the left and right arrow keys to change a value. It is saved right away.
+
+53
+00:04:28,452 --> 00:04:33,291
+Easy gives you longer warnings and softer hits. Hard makes Tobi faster.
+
+54
+00:04:33,541 --> 00:04:39,027
+Further down, you can make subtitles bigger, reduce flashes, and reduce camera movement.
+
+55
+00:04:41,127 --> 00:04:45,345
+If you have a webcam, open Calibration before your first fight.
+
+56
+00:04:45,595 --> 00:04:51,472
+Stand 1.5 to 2.5 metres from the camera, with your face and both hands in view.
+
+57
+00:04:51,722 --> 00:04:57,126
+Hold your guard still while it calibrates. Then try each move until all five are ticked.
+
+58
+00:04:57,376 --> 00:05:00,371
+To test the microphone, say "Hello Tobi".
+
+59
+00:05:02,471 --> 00:05:04,630
+If something does not work, try this.
+
+60
+00:05:04,880 --> 00:05:09,631
+No sound? Click on the game window. Windows mutes games in the background.
+
+61
+00:05:09,881 --> 00:05:15,735
+Tobi does not hear you? Turn the microphone on in Settings, and start the game with Play Nexora.
+
+62
+00:05:15,985 --> 00:05:21,324
+The webcam does not react? Open Calibration, and check the light and your distance.
+
+63
+00:05:21,574 --> 00:05:27,601
+The game is slow? This computer has basic graphics. A gaming PC runs it smoothly.
+
+64
+00:05:27,851 --> 00:05:32,993
+The full written guide is in the Documentation folder. It is called User Guide.
+
+65
+00:05:34,393 --> 00:05:40,485
+That's it. Double-click Play Nexora, choose Sparring, and have fun. Take breaks, and stay safe.
