@@ -215,6 +215,43 @@ struct NEXORABOXING_API FBoxingCombatConfig
 	float ComboWindowSeconds = 1.2f;
 };
 
+/**
+ * Bounded adjustments to the opponent's behaviour, from his personality (Phase H) and from
+ * validated dialogue actions. Each value scales one rule of FBoxingCombatConfig and is
+ * clamped to a fair range by Clamped(): the telegraph (wind-up) is never shortened, so the
+ * player always gets at least the configured time to react.
+ */
+USTRUCT(BlueprintType)
+struct NEXORABOXING_API FOpponentTactics
+{
+	GENERATED_BODY()
+
+	/** OpponentAttackChance scale, 0.8..1.3. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tactics") float AttackChance = 1.f;
+	/** OpponentGuardChance scale, 0.7..1.4. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tactics") float GuardChance = 1.f;
+	/** Idle-time scale (lower = busier), 0.8..1.25. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tactics") float IdleTime = 1.f;
+	/** Wind-up (telegraph) scale, 1.0..1.2: never faster than the configured telegraph. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tactics") float WindUp = 1.f;
+	/** MaxAttackGapSeconds scale, 0.85..1.2. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tactics") float AttackGap = 1.f;
+	/** OpponentRetaliateChance scale, 0.8..1.3. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tactics") float Retaliate = 1.f;
+
+	FOpponentTactics Clamped() const
+	{
+		FOpponentTactics T;
+		T.AttackChance = FMath::Clamp(AttackChance, 0.8f, 1.3f);
+		T.GuardChance = FMath::Clamp(GuardChance, 0.7f, 1.4f);
+		T.IdleTime = FMath::Clamp(IdleTime, 0.8f, 1.25f);
+		T.WindUp = FMath::Clamp(WindUp, 1.f, 1.2f);
+		T.AttackGap = FMath::Clamp(AttackGap, 0.85f, 1.2f);
+		T.Retaliate = FMath::Clamp(Retaliate, 0.8f, 1.3f);
+		return T;
+	}
+};
+
 /** One thing that happened in the fight, for visuals, audio, HUD and dialogue context. */
 USTRUCT(BlueprintType)
 struct NEXORABOXING_API FBoxingCombatEvent
@@ -289,4 +326,11 @@ struct NEXORABOXING_API FBoxingCombatSnapshot
 	UPROPERTY(BlueprintReadOnly, Category = "Stats") int32 HitsTaken = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Stats") int32 StrikesBlocked = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Stats") int32 StrikesDodged = 0;
+
+	/** Opponent tactics in effect (personality influence), already clamped. */
+	UPROPERTY(BlueprintReadOnly, Category = "Combat") FOpponentTactics Tactics;
+	/** Current wind-up (telegraph) length in seconds. */
+	UPROPERTY(BlueprintReadOnly, Category = "Combat") float OpponentWindUpSeconds = 0.f;
+	/** Rounds the session was ended early by the player (voice "end session"). */
+	UPROPERTY(BlueprintReadOnly, Category = "Combat") bool bEndedEarly = false;
 };

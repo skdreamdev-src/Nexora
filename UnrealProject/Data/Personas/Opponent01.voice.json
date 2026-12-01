@@ -1,0 +1,840 @@
+{
+ "persona": "Opponent01",
+ "voice": "kokoro:bm_george",
+ "envelope_fps": 30,
+ "lines": {
+  "greet_01": {
+   "file": "greet_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2920,
+   "envelope": "3ab2f6f4e4ccbdd0e9dfcbc4c2bcaa81506bcdf6dfc7bfbfbdccdedbd5d0c6bcb6b69f655383979ed3efe7e3d3cae2ecdbcec5b5a7a19c906e3912040101011c76daf4bc78716f69abeffff1c89a74461f1a272414070100"
+  },
+  "greet_02": {
+   "file": "greet_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2490,
+   "envelope": "63ccfcecb97b5c83c8dbb99285a7dee7d5d3dce5f1f7ecdad0cbb479340f04010101023fbafbffecd4e1f0e2d9dce6f2f0e7dfdae0eceeeef5efdfd3d1d1cdc7bdae987b5a3f2c1b0c0300"
+  },
+  "greet_03": {
+   "file": "greet_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2460,
+   "envelope": "1564d0fff8e7dbdad9d3c294533c79d6f7ccacc4bd8e899b9aa8daf5efe9e6d7a6571f14120a031464ccf3ca898fd8fde4a89ab38e80c4f5fafaf9e6c3b5b3a086746b63523619080100"
+  },
+  "greet_04": {
+   "file": "greet_04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2090,
+   "envelope": "0f5ccdfffffef2ded6d5d3d0d2d6d1c8b088677cc3e0d6d0ccbc9158311d0f0804010133a5f1f7e5dde1c986453f89d5dfd1c6b09163444b4d3822140a0200"
+  },
+  "taunt_calm_01": {
+   "file": "taunt_calm_01.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 2270,
+   "envelope": "1b74d9fbf0deb4706dbff6edb7633656827d8cd1f3eee2b870322122180a040102195097d7f9fefbf7ecdcd5d8dde1e6e6dac6afb4e3f8deb99a7c5a4c56543e230f040000"
+  },
+  "taunt_calm_02": {
+   "file": "taunt_calm_02.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 3210,
+   "envelope": "166bd4f7cf803615346994d7faedd6a25e5ba7eaf1ddcfc6a86725080201010101207edefddf9668798684a6d9e3d9cc9b77a7e7df9b78b1ebeee5e2e5e6dcd3ccc5bfc5ba78383f638dd2f8f3edece6daccbdafa9a4988269605b462911040000"
+  },
+  "taunt_calm_03": {
+   "file": "taunt_calm_03.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 2170,
+   "envelope": "65d2fffbedded2c3b7af976162bbeeddc4a58479837e503f89dae2d1c29b56273178d0eee7e5ddc2927063452550b5f3fbefd6d5edeed0ac8c79706247270f030000"
+  },
+  "taunt_calm_04": {
+   "file": "taunt_calm_04.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 1970,
+   "envelope": "2384e1fdeedadace9f8499c7eef7edebeacd8d5032231308031c77dbfcf1e8eef6e7beb0cfd6cbb4726fc9ecdae9edd2ae85562e2432352511040000"
+  },
+  "taunt_prov_01": {
+   "file": "taunt_prov_01.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 2220,
+   "envelope": "175eb9f1fffef6d18b689ddff0e8cd8532090339aef6faf4f9f7e6d5cfbe874e69c4f1f2f1eadfe0dfc39255231e69d2faeddab9948faec5bfa88e79694f2f14060100"
+  },
+  "taunt_prov_02": {
+   "file": "taunt_prov_02.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 2780,
+   "envelope": "184a81bdeefcfdf3d8cad3d2bebde5f7dfc2bbd4e4ddd8d9d5c9c1c0ba9551190401010135a9f4eca5515fc0ead9dceef7f7eacfa66b4a534861bcc9876869575792dffffbebd2baa58f7c6a5f5a4b2c10030000"
+  },
+  "taunt_prov_03": {
+   "file": "taunt_prov_03.wav",
+   "style": "provoked",
+   "sample_rate": 24000,
+   "duration_ms": 2790,
+   "envelope": "6dd0fafdf5e5d7ccbeb8bbb99e6c453359bcf9fbf4e5cbab816b8ca18c7994d2e2cab68367a9e6e1cdc0bfc2b17e3c1713140d05010101074bc5fffbf1e5bf7b433877d6f7e0bea291857f7f7d75623d17050100"
+  },
+  "taunt_conf_01": {
+   "file": "taunt_conf_01.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 3570,
+   "envelope": "2787e2fffdeabf9c8b7d95daf7e8e1ded9d4d1c69345130401010101115dcafcfff2bd7b8ad9f4dccfcbab9ac1dce1e6e2dcd2ae6b303482cfd6be9e7f758ccceeddc4a26c2f3fa5d395485dc2f2e3dadee5d08e4d383b62b7f2f8f4f1e0b790898874635b4a331c0b020000"
+  },
+  "taunt_conf_02": {
+   "file": "taunt_conf_02.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 2570,
+   "envelope": "4ac4fdf6f4f9f8eddac9c4cad7dac69a6273c7d6a78392d4f4e6dedcdad8d5d3d5bc71280802010101278ce5face7e517acfe0a3581f1a456c95d7f2e8e0c3a5a6ab9b87786c5d47301a0a020000"
+  },
+  "taunt_conf_03": {
+   "file": "taunt_conf_03.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 2010,
+   "envelope": "2d99ebf1dbdeede6dde1d4b1b4d8d9c9c9c9ae7a5f553c1f0d05020e51bbf6f2c7906d84cef4e3b777494b8bddf7e5d1b79f938a7c6c593f210b020000"
+  },
+  "taunt_tired_01": {
+   "file": "taunt_tired_01.wav",
+   "style": "tired",
+   "sample_rate": 24000,
+   "duration_ms": 2460,
+   "envelope": "144e7f6855a2eff9ede5d5ae8462405dc3f0e1dbe0e9f1f3efe7e6e7d49848140401010d37625764c5fffcf4ead7a05e5189daf6e5dbe2efe8b588a8dedab9a2928476644c3017070100"
+  },
+  "taunt_resp_01": {
+   "file": "taunt_resp_01.wav",
+   "style": "respect",
+   "sample_rate": 24000,
+   "duration_ms": 2970,
+   "envelope": "0c1e60ccfbf1e6dfd8d2d0cac1b9b7c8e9fcfff2c580669cdeeee1dacfaa7c88d0f2e2bb8b7267658fccdbcdc7beaba9b2aa9e926c320e040101012182e0f4c26f3e72d1e7af5d4ea0ecfae3b9844c2d44727f6b48220b020000"
+  },
+  "boast_01": {
+   "file": "boast_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2270,
+   "envelope": "38aef6f6e2d5d7d4bb97798ed7fef5e8e0e1e8eae1d4bf98613013070301010c57cbf8dfbba0aacec883391e3b89dcf1d2b3935f55a2d6bdacaa9a887c715f42230e030000"
+  },
+  "boast_02": {
+   "file": "boast_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2390,
+   "envelope": "36abf5fcf3e8dacbcbd2c7b6c5e3d8b49a8c82797fabe1f7eec881391a19140c060201010139aef6f8ecedf8f5dfd2d4cbc6e0f0f3f8f8f7efdfc7ab8d6b473c525f513317080200"
+  },
+  "boast_03": {
+   "file": "boast_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2520,
+   "envelope": "3ab2f8fffff8e5cfd3edecdad9dcdee1ded6cdad744f3a1f0b04010101166bd5fffbdaa49dc1d8dee4e3cab9cfe3dac9c6cbc2ad9d9cbce4e5cfad86704e3a77b8ae8e7b6e60492b12060100"
+  },
+  "boast_04": {
+   "file": "boast_04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2720,
+   "envelope": "57cbfff6cb76354798e0f0d695606a9cd9e8d5d1dceaecdbc8bbb3a883461605010101013eb8e5d3e4fbf9ecdfc69e766371a4dcd68e6198e2ecdec1926d5679cae6d8c5ac9c90807673736f5d3a16040100"
+  },
+  "boast_05": {
+   "file": "boast_05.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2390,
+   "envelope": "36a7e9c46c4990e0e8bf7c3e4b769edaf4edeaeaebe7ddd4cec6a15b1e060101012990e7fffff7ddcde2f1dcc4cae2eddebfbdd6d8c294532747a4d0bda58d7b7369533317070100"
+  },
+  "praise_01": {
+   "file": "praise_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2640,
+   "envelope": "36acdb8f46549adef3e0c9b199a6defaf5f0e6c496a5e3f9e2c2a16c2b09030101011569d4fef5e6e2dcae6a4c7ec4b8704874c9f2eedcc5aba7cae7ddcfd4d0c8dbddc09f764621131b231b0d030000"
+  },
+  "praise_02": {
+   "file": "praise_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2450,
+   "envelope": "115ccdfffcf4e6b8837c82693a1405041456bbf3ebba7d7ebceffdfaf5f2f5fcfbefd5a67f7c836f78c7fbfaf1ebf1f5edd1bacde6d9c3bfcee4eddfc9b9ab9d90817b785e3616050000"
+  },
+  "praise_03": {
+   "file": "praise_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2170,
+   "envelope": "2281ddfdf4e0e2e8dee2e9dfd7c89f94c8deb88f7389d0ecdedcdbd1cac9c19a561c05010140bef3ca80362662b9f0fffcfbf9e9c9a583572f27313227190c030000"
+  },
+  "praise_04": {
+   "file": "praise_04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2070,
+   "envelope": "1a4b89cff6f9f8f0ddd1d4dac589628cd6f1dfc8a39ad4fdfffdf0ddd4ccb18a70676049260e05020105112162cdfef9efe1caa36f4c413c362c1b0d030000"
+  },
+  "respect_01": {
+   "file": "respect_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2600,
+   "envelope": "62d0fad8a0715c8edcf3e5d3a65b1e1627220f0502023db5f2d2936f74a2e2f5e3dbdcd9dbe6e8c8916c62513046abebedd8ab6f4c5874a1d9dcbe9860549de8f5dcbca0887970695d401e090100"
+  },
+  "respect_02": {
+   "file": "respect_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3020,
+   "envelope": "50c8fffdf5e6dadad1a0582d3e87d4e3d5ddddcdb6acc7e9f1edddc1b3bdd2e6f0ebd6d1ecf4e3dbd5bea69d936f37100401010101196bccf1d18c4522347cd6f5c8929bab6c2522549ce1fffdf2ddc5ae97847769513015060100"
+  },
+  "respect_03": {
+   "file": "respect_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2150,
+   "envelope": "50c5fef9eacf9a5d3b69c7e7d8cec9ccd4d9d2ba935d280a022385e2fffffceedbccb583506cc1e9e8e8e9e5dad2ceced6e5ebd9b38d704a262132352412050100"
+  },
+  "question_01": {
+   "file": "question_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3010,
+   "envelope": "32a3edf1d8b5915f417cdafae9d4c5c1c8b2693262cdf4ebf3efcdb7cce1dad7d7c5afa59f87531f0802010101012f9deefcf1d08b5c89dbf5e1c9bdbcc1c8d1d4c596543061cbfcf4cf805385bdb090817a76746b502a0d020000"
+  },
+  "question_02": {
+   "file": "question_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3230,
+   "envelope": "55cafff1d2ae764875d2f0d9b37a4b5392defbeee0cea55c1e06020101013eb9f6e1a9777c8384bae8dbcbd5dcc19c8294d0e3d4d1d9d5d2e2e6d7c7b38e521c060f55c1f9ebaa5c62bae5d7d6e1e9e2d6dde2d1b89f866d51393842351c0a0200"
+  },
+  "question_03": {
+   "file": "question_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2390,
+   "envelope": "1661cef6deb88250508fdefdf5e2c4bbd6e9ded4dcd4a384aee3e5d1c4b895511905010101082a7edbf8e4d9e1e7d8d3dfce954b398be4fae8d2bda7978e867b6d59412812050000"
+  },
+  "question_04": {
+   "file": "question_04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3200,
+   "envelope": "3ebbfcfdf3e6dbc8c1d6dfd3c2a368363f84d9e9ab5c3b7fddfbf4efecdfc8c8dad3c4c0b78a401004020101043aa9f2fffff6d7945e6896d4f0d59e5624143491c6ab897ea6e4f5e7dad6d7dae5e7ddccb6a19181706263757f75562b0b0100"
+  },
+  "name_01": {
+   "file": "name_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3070,
+   "envelope": "288ce5fffff5d9c0c4cec5babcc4cddce4d2bbcae9ebdddce3edeedbbeab9c773d110401010101082c66a5e3fdf6eed79457598edaf6e5dee2ecf9fbf3e5dad0b5a9c4e3f1f6ebc38053628bbde6e6d4c1ad9884776d583a210f040000"
+  },
+  "name_02": {
+   "file": "name_02.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 2950,
+   "envelope": "4199e5fcf8eed9c9c5c0b9b4b0adb0b5ae8b52428be2fffef8e5cfc1bbbcc1cdd3c4b2a89c7e61625a351304010101011e7bddfffcf4e6d0b38b657196917b8fc4e4dac9aa673364ccecb76142789e8b72665b462a13050000"
+  },
+  "nick_01": {
+   "file": "nick_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2420,
+   "envelope": "46c3fffffffcf1daa35641689edcf6f2eee4d9d3d0cecccccdc5a15d2208020101115ac3f5f5f6f6daa2819ed4e7d1a27380c7ebd7ae7772bdf0e6c8a4805538455b5b4c3317070100"
+  },
+  "nick_02": {
+   "file": "nick_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3940,
+   "envelope": "1f5e825e52a9f3efcfc9d9d8d6deeff8edd1bdc8d4cec7c4b5833c10031466d2f7e7deddd7cccdd9d8d1d2c29e77473882d5d7c0d2f3f6dfcbcad0c1a18c8aa3b7a996886a3a14050101010101010a52c8fdf5d8a98e7b4c4294e8fffbf2e1bd80494e6c93d4ecd8c7b6a59583726862533c2410030000"
+  },
+  "advice_lead_01": {
+   "file": "advice_lead_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2910,
+   "envelope": "41bcfdf7e3d3cfd2dfeeeff3f0dbcecec3aba3aa8d49150401031c4b5154a6edf2ebda9f4d3b89d5dbcfcdb7938db8dedfc48d4a1c0902135dc1f7f0e2eff3e0c7a26f5467748fd2e9caa68d7c716b6967614e2e10020000"
+  },
+  "advice_lead_02": {
+   "file": "advice_lead_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3330,
+   "envelope": "41c0fffbf4f3fafaebd7cecac9cfd9dedcdee7e1d6d3bc805c6f685874a8dff4eae9f2f1d5bec3c6b5a499927d53260d0401010101011158c0f7e9a1451643b0ebca7c5370879edbfaeee2dee3e5cd995a4992e5fef7dfb99882767569442a271b090100"
+  },
+  "advice_trail_01": {
+   "file": "advice_trail_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3450,
+   "envelope": "36acf5fff0d0ceeefff5ccacc5e0d2c4cbdbe8e6d6c1b29f7b4b1f080201010101011d6dc5f3f6ebe9d2b9cfdfac788abbd4b96d4070c5ebe5dfe5ededeaeae7e4ded0d4e4dec3924f1c0e1549b3f6edaf5a1f2982d3bc70456ccaf1d7b69b847464492a13050000"
+  },
+  "advice_trail_02": {
+   "file": "advice_trail_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3530,
+   "envelope": "34a7f3fff4deddd8aaa2d6f2f3ce82544e79d2fdf7edd18d5b6895d8f5d8ae9cb2c8b1723c52a6c8b09f9a85531e060201010101011466d2f7e7dcd2cadae2bc78333999e4f0e8d9d0d1be8e7cb6ededd8bea17a4960c6fdfbf5ead3b59e8d7b6c697581795a2b0a0100"
+  },
+  "advice_01": {
+   "file": "advice_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3100,
+   "envelope": "4cc5fff5c97e597c8f675da2dee3e5dec3a39ac4f2f9e5d1cccdd0cbad8992bdd9dbd6cfcacdc19a7793d6eadcd5cdbb9d846e4c27120904010101010136a8ecce8d767f87aee6f3d9aa65394166a8e9f8dfbca08873624d31190a0200"
+  },
+  "advice_02": {
+   "file": "advice_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3150,
+   "envelope": "87e3fff9e8ca893f28365998d5f4e6b792857c8ed0fcf5d9a5591c093fb1f3f2e3dae1eaeef1efe8e4e3dde0ebdebf97612f18171208030101010235a5f1fffdf8f3d589598fdbe9ded0b39b7a4045a5e8e0be9b7a50261d2e342714060100"
+  },
+  "advice_03": {
+   "file": "advice_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2950,
+   "envelope": "40bffff7dfc0acbddbd0aa8774664459b9e3d1c9cbd7e6efe5dbe2e2d9cdc2bdbaa9732e0a02010109326d8a9dcdf6fde49d45140f120e08042c93e8fffdf9e1a46984d8f6e5dfe8efe4b6797db9c4a2897c6a4e2d13040000"
+  },
+  "convo_01": {
+   "file": "convo_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2130,
+   "envelope": "3cb4f8fff9ecdfd3cdcecac4c4c3c1b8904d1905226bb3e8f8e5c488441c45afeaeceffafbf5f3ede2dfe4e4d0af9a93ace1f9e9ceaf95867b705c3b1d0b0200"
+  },
+  "convo_02": {
+   "file": "convo_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2900,
+   "envelope": "144b84b6e8fffff9e8d8cec5a96f4068c7e9b765232880d7d7966e7d9ec4eef6dfcac4c3baa38089cef1e1c9bdcdded8cbc09c561c0602011b75d5f7fbfffceedccbae75527dbfd8bc7f617ea79f78503a3f391f0a0200"
+  },
+  "convo_03": {
+   "file": "convo_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2920,
+   "envelope": "33a6eef7fbfbf7fbf2d8cccccbccd1d6dadad0c6c2b889421304010101064bc5e9aa78777691d0e0cdcbd4d6cab589502f245abfdfcbad7338173ca7eff4dcb7937b8bc4cf8f53566482d1f1cca387786e5d452c16070100"
+  },
+  "convo_04": {
+   "file": "convo_04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2560,
+   "envelope": "3ebbfdf5ce9a89aee3f1d6a5624282def8ebe0d1a4591d06020101268be5fbf2e8ddcdb3a7c9ebe1c9c3c7bca29fbbd3d7ba8a5e4070cdebded7d5d9e3edecd6ae8c73636369685b3d1a070100"
+  },
+  "convo_05": {
+   "file": "convo_05.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1830,
+   "envelope": "2c97ebfffeeab777485279a3d9e9d5cfcdb2763f200e1561cffaebdedbdbcdc7dbdab4774142697794d6e7c6a898918671533419080100"
+  },
+  "unclear_01": {
+   "file": "unclear_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1800,
+   "envelope": "1c4c88cdf4f6f3eee3d5c7cfe4e1d6d4d4d6d5d4d2b8762d09053badf4fffffdf8f0ddb57d43337ad6e8cbb19b7e573f3b301d0e0400"
+  },
+  "unclear_02": {
+   "file": "unclear_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3050,
+   "envelope": "35a8f3fffff7dbac755885d4e5bf896a7c78577fd1eadcd3cbad76472c160803010101011d5494dbfbe5ab5c2e64cff2e0e7f5ebdddbdac1bad9e3d4d4d9d5d6ddd1bbc9eaf6f3deab7e6949489feaebcead957e6451432f18080100"
+  },
+  "unclear_03": {
+   "file": "unclear_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1010,
+   "envelope": "1c65b8eefcf8f8fbf4e8dcdcecf0eaeef8f4ddc9c0bdbdb287481f0e030000"
+  },
+  "abuse_01": {
+   "file": "abuse_01.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 2950,
+   "envelope": "2a7ddaffefab72a0d5ac5b21153b6e9fdefbf1e9e8ebece3d0bcb09e6c2a0802010101012487d7c68c90cef0ebe5d9d8e6decdc9cfdbd5bc905d73cdf0d0bfbc8b5d6890d2f4e6d7ad633861abb5957e6f63553e230f040000"
+  },
+  "abuse_02": {
+   "file": "abuse_02.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 2130,
+   "envelope": "60cffffae9d9d4cdd2e4dfcabebbb29363311105022181e0fcede2ead8a8a8d8e2d3d3d7d9d0b47d4d72cde4baa9cce6d7b78a53241d45717a726547220a0200"
+  },
+  "abuse_03": {
+   "file": "abuse_03.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 2810,
+   "envelope": "59ccfff5dab1acddf7ebe0d8d0c3bbc4d8e0d2babcdaefe8dcd6cfc3b9b7b597581f060101030c1e62cdf6e4dbd0a56a4d3f2510070331a1f0f7d48d69a2e9fdeec4917182c2ead9b599836c50444c452a11030000"
+  },
+  "cmd_pause_01": {
+   "file": "cmd_pause_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1950,
+   "envelope": "4193e1fdedbe7a7bc8e9d4bec7eaf1ddd1dae4cdbcd2ddd3cccac291451404010b54c6fdfcf7f7faf9f8f6eee3ccaf926d545d6c68553213050100"
+  },
+  "cmd_pause_02": {
+   "file": "cmd_pause_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1190,
+   "envelope": "2b83def7e7dad4d9e5e3d9e0f0e6b871405fb6eff7f4e4c4a89790876f58462d15080200"
+  },
+  "cmd_resume_01": {
+   "file": "cmd_resume_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1110,
+   "envelope": "2688dff7e9d2af754433374b8adcfefdfcf8efdec8af896459636455452c12040000"
+  },
+  "cmd_resume_02": {
+   "file": "cmd_resume_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1820,
+   "envelope": "1d64b3ebf9ede1dbe0edf9f0d9dce9e8e2dcd7d2d0d2c68f400f03084bc0fae39c65746f3c60cdfffaebd5baa59a8d786353391a080100"
+  },
+  "cmd_start_01": {
+   "file": "cmd_start_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1640,
+   "envelope": "57c8fdfffdf7ede0cfc3c4cfd1b1723b1e0f06185fb9e3c78b6e74593c76d7fcf6ecddc4a6938c8a887a6759432510040000"
+  },
+  "cmd_start_02": {
+   "file": "cmd_start_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1810,
+   "envelope": "1765d0fefbf0dfd1be8b616fa0d8e7d1ba8e4e252c36220b031562c7f5e6b4817389c0f1fffcf2dfbe9c836444373b403e301d0d030000"
+  },
+  "cmd_confirm_01": {
+   "file": "cmd_confirm_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2680,
+   "envelope": "4dc6fdf6ead5c9d1c59c7675aae0e3d0b49298cff1e9dbd2c8a45c1e060101010f39608ed8fefaf7f3f3f5efdccac3ae83532e51b3cb887dcbfcf9dea25a5ab2f1f4e9d7bba18f80716658432810030000"
+  },
+  "cmd_cancel_01": {
+   "file": "cmd_cancel_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1700,
+   "envelope": "0c245bb3eae7d6d0ceced3dadedcc281371755c9f8d4957196deedb86c404670bff0eae2e3d9c5b4a391857d715a391d0b0200"
+  },
+  "cmd_end_01": {
+   "file": "cmd_end_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1820,
+   "envelope": "44b9f8fcfdf7efe7ded1c6cad4c195765c32110541befefceaab645b95dcf2ded9eae7ad5a386cc5efe3c9b2a0958d84775c3617070100"
+  },
+  "start_01": {
+   "file": "start_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1700,
+   "envelope": "309eeeffe0905d69756f698ed0e0d0cccdd0cecacaced7d5ab654c8edffcf4dfc3a17776baede7ceaf8f653c3842361e0c0300"
+  },
+  "start_02": {
+   "file": "start_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2010,
+   "envelope": "1554b5f3fff8eeebeff3efdec9c3cad8e5ebe9e8e4c89c6b3a1708020521525558abf3fcf6f8f4d5a88a7b94d7f2e0c8b092633521252a261b0c030000"
+  },
+  "start_03": {
+   "file": "start_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1970,
+   "envelope": "378adeecb281867b4152bbf8f5e2d9dcdcd0c4c6c3ab8154290d0301176ad0fcfefbf7fafefefbf7f6f9faf6e8c7a5875a302c36352d231609020000"
+  },
+  "round_01": {
+   "file": "round_01.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 1280,
+   "envelope": "103e90e0fefbf6eee4dfdee1e6eeefdfcdc1b5a9aacdf1f7f2eee1c9b6aeaa9f7c482412050000"
+  },
+  "round_02": {
+   "file": "round_02.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 2020,
+   "envelope": "3bb5fafbe3a45e5d795f5da4e6f9efdad0d1d8dcdeded3be95541d0702031c53769bddfffbf1eaebebeff4f7fafbebc0a9ad9b8680786b533116070100"
+  },
+  "round_03": {
+   "file": "round_03.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 1730,
+   "envelope": "155fc3f0e6dadeeceed8ced5d0c6c3bc97542115140c0634a1eff6ce8f706980cffffcf6edd8b79b8561392e37352a2015090200"
+  },
+  "round_04": {
+   "file": "round_04.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 1490,
+   "envelope": "5bccfde2ab827da8e3fdf8e6d5cfd2ddeaf3eed6ae855d70cbfefcebd4ced6dad1c5baa9978c79542e15080200"
+  },
+  "round_05": {
+   "file": "round_05.wav",
+   "style": "tired",
+   "sample_rate": 24000,
+   "duration_ms": 1890,
+   "envelope": "33a2eefdfeefc5833e130734a1ecefdccfd6d6a361463b26100502176dd6fdf8eee6e6e2d1c3cfebf3eadbc4aea19c978a78613e2110060100"
+  },
+  "bell_01": {
+   "file": "bell_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1230,
+   "envelope": "2d99ecf8e8ded9d2d3dfe8ddbc8777b6f2f8e9e1e6f0f1dfcabaa187838878624a290f0400"
+  },
+  "bell_02": {
+   "file": "bell_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1820,
+   "envelope": "247fddfdefe1e9f2eee8dbccc9d1deeaf0eaca893c10040849bee3a47179829adbfefae8c7bad6f2eed7bba59a93836d5a412410050100"
+  },
+  "bell_03": {
+   "file": "bell_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1840,
+   "envelope": "19549de2fff6e4dbd9d4d0ccc19e5f2e225dcaf9d4b9d6ddd5e6e1ceb4866f86a5bdd8e1cca16531409ddcceaf988b887f643d1d0b030000"
+  },
+  "break_01": {
+   "file": "break_01.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 3320,
+   "envelope": "47c3fff6d18d6782855063c3e5c8c8eafcefded8dde2d9c4b6ae925a240902010101012f9deef8dea75e3a6ec4e3e4d5ab8a817486d0fcf4e0b4692912110d07104fb4f3fefaedbf755996d2d2ccdce5e0d4bba8bdddd3b59a7d532a1d2c342815070100"
+  },
+  "break_02": {
+   "file": "break_02.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 2700,
+   "envelope": "40bffefffdf4e5cdc9eafbe29f5266c6f1f4f8f1ebe6dcdbdbc6c2e4ecd9d7e1e1dad8d9d4c2a47a41150502010101278be3f5c267458adef8f9f7edd494452a6dd2f8e2bd956f6072837f6c4c280d0200"
+  },
+  "break_03": {
+   "file": "break_03.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 3040,
+   "envelope": "288fe7fff8e4d0cac5ae89603c2b3160b6f2fceeddd0c4bec1c8d4dbd5d0d5dee6e3d3bfb8c0c8c0ae9f9a978e836b4119080301010101278de6eebd8a6d88d1cf772b2679dbf7e0bf8b502e2b66c7e1ba906a4536453e220e030000"
+  },
+  "break_04": {
+   "file": "break_04.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 2640,
+   "envelope": "52c8ffffeba46c77a0d7d0793b3159b2e4c685689ee3f6e5d2ccced3d5d4d1cbb58a501d07030101011d7adcfceccdb0b7ddd48f441c2659a2e2eed6bd956274c3cfb0aea7948a8378623f210f040000"
+  },
+  "break_05": {
+   "file": "break_05.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 2930,
+   "envelope": "3cb5fafefaf7f9fcfcf1d4bfb7bcd2dbdae3e7e0dcd8cfb2714d6389c4f0efdeb8702a0a2981cde2e3e2d3bcbfd6cba9a2adb0aca891582109030101010243c1fddc936d7d9ed4ecdce5f9fae5b97f4117111e22180c0300"
+  },
+  "end_01": {
+   "file": "end_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2020,
+   "envelope": "50bbebc283727c5d5eb9f1dbc3c4c7beb9bdc2c4c9cec4964c17040233a4f1fffffcecd0b487493045556faddcd6c7c0b2a3998d7b685b4a2e16080100"
+  },
+  "end_02": {
+   "file": "end_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2480,
+   "envelope": "5accffedc39c857274a6dcdfcab29598c8edede1d6b770280702010216437dc1f2fbf1e5ded7b480668acddbc7c6ccd1d4d2c7a3788fdafffae9d2cbd1d2c4ad97857369634e3016050000"
+  },
+  "end_03": {
+   "file": "end_03.wav",
+   "style": "respect",
+   "sample_rate": 24000,
+   "duration_ms": 2320,
+   "envelope": "1e7bddfedd8665b3ebd4a17582c5e8e3d7b8919cd9f4e8ded5c4974f18040101166cd5fffff8d49376a7e1ece1dcd9d8dfe0e0e9ece3d2b89d826d655f42242e382916080100"
+  },
+  "end_04": {
+   "file": "end_04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2690,
+   "envelope": "36abf1efded2cdcbc7c0aa733d5abbf2e2aa6f6e84654c8de2f5e2d9dee5e5e4dec78b3f110401010337a6f1fffff1d2aa7f6571a6dfece8eadedbe9e6dee0d4b0abd2d7b696754a1f1122302816080200"
+  },
+  "hit_01": {
+   "file": "hit_01.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 1020,
+   "envelope": "4996e1fffcf6e0af806a7ec1f4f7e4dbe5e9dac9beb9b6af95683c1b080200"
+  },
+  "hit_02": {
+   "file": "hit_02.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 1020,
+   "envelope": "1152b5f1f6eae4eaf4fcf5e1e1eeeae7e8d4ab7a4527374f50463015050000"
+  },
+  "hit_03": {
+   "file": "hit_03.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 1240,
+   "envelope": "47c3fff7e7ddd8b77f6589c4e7eff0f2f5f2debbabcaeef0ddbe9d7a5d5b635c462810030000"
+  },
+  "hit_04": {
+   "file": "hit_04.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 1390,
+   "envelope": "36aaf4fdf7f6fbf4e5dbd3c8ab713a212664c3f5f8e1c5d0e9ded4e4e6d0b69f815e515b54381a080200"
+  },
+  "hit_05": {
+   "file": "hit_05.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 1030,
+   "envelope": "1c6ecaf7fde3ab75739d8c597ed1fafdf4deb37a5361878c7b6443210b0200"
+  },
+  "hit_06": {
+   "file": "hit_06.wav",
+   "style": "taunt",
+   "sample_rate": 24000,
+   "duration_ms": 1240,
+   "envelope": "1d6ccbf5f3edeef3f4e7d6dbede9cfa46f4c3f3766cbfefff8e3c4aca8a89a7b512a11040000"
+  },
+  "hit_07": {
+   "file": "hit_07.wav",
+   "style": "tired",
+   "sample_rate": 24000,
+   "duration_ms": 1270,
+   "envelope": "2271a4935c61bcf9f9f0f1f7f8eed6d4e9eadddccc9f9cdaf4d8b794684f5b62513a2511040000"
+  },
+  "pblock_01": {
+   "file": "pblock_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1020,
+   "envelope": "44b3f6fff2d8c8bb989ad2e4cec1c3d0d8d5cbc2b9a8988f75482614080100"
+  },
+  "pblock_02": {
+   "file": "pblock_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1500,
+   "envelope": "3cb7fbfbefded4d5dac99f72573c1b2275d9fef9f2f3f0d8c7cac8b6a3add1d7c0ad9c84624a48422e1b0e0400"
+  },
+  "pblock_03": {
+   "file": "pblock_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1530,
+   "envelope": "1b5091d2f8faecdacec8bd9b653d384656533e66c9f4f0f1eec8866b99e0f9ebdbc6b19d7a4e35353324170c0300"
+  },
+  "pdodge_01": {
+   "file": "pdodge_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 990,
+   "envelope": "1e64b2eaedb97f6867574a7cd5fcf7ecd8bf9e8a9caea1825d3a1c080100"
+  },
+  "pdodge_02": {
+   "file": "pdodge_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1910,
+   "envelope": "33a4f1fff0c18c7283bef0e9a952191857b7eae2d3ccc8ae7a573f200c04022e9ae8ebc69b8d98b4dfead8cbbdac9e917d695e543f2511040000"
+  },
+  "pdodge_03": {
+   "file": "pdodge_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1660,
+   "envelope": "122c71ceeadad6d6dbe7f0efe9d499482b73d8fff4ded5d8c17e495ea2dde6dee9f7f9ecc28c94c6c7a48d7859371b0a0200"
+  },
+  "counter_01": {
+   "file": "counter_01.wav",
+   "style": "tired",
+   "sample_rate": 24000,
+   "duration_ms": 1280,
+   "envelope": "37acf5fffffce8c5b199603047779dd1f1eadfdce2eef7f5e6d0bdaca3a1a193734f2d12040000"
+  },
+  "counter_02": {
+   "file": "counter_02.wav",
+   "style": "tired",
+   "sample_rate": 24000,
+   "duration_ms": 1460,
+   "envelope": "1a598eb8e8f5ddcdc19a55221714194190d8e2cecdd9eaf8faf2e2b791b0e2e1c6b2a49b8f73503017070100"
+  },
+  "counter_03": {
+   "file": "counter_03.wav",
+   "style": "tired",
+   "sample_rate": 24000,
+   "duration_ms": 1970,
+   "envelope": "2a94e9fffffae6ba7d576db1e4e5d8d6d6d8e1d9aa5d1d072c8fded6935c7bccf0ece6d6b088776c4856b9f3e9d9c6af9d93887d71593b210d030000"
+  },
+  "combo_01": {
+   "file": "combo_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1180,
+   "envelope": "2180dffff5ded5dfdaced6ece7c0bce2ebdad9e5ebe3d3c6bdb5a78d735d482d13040000"
+  },
+  "combo_02": {
+   "file": "combo_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1590,
+   "envelope": "43c1f0d4c4ab7e6b95d5dfc9c2ccdce3dab26925082789e3fdfaf3e5bd7c5672b7ecf5debd9e918e8066462712050000"
+  },
+  "combo_03": {
+   "file": "combo_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1490,
+   "envelope": "40c0fffbf0e4dfe2d8b0865c2a2a64ace0e2d4cfd8e7e4e5e7ddd9daceac8a89b8d8c1a296918165401e0a0200"
+  },
+  "gbreak_01": {
+   "file": "gbreak_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1440,
+   "envelope": "0f5bccfaebdad7dad6cdc9c5ae878fd7f4d9bd91513a79d1eddfc9aa8c9cd4dfc1aca39c855d391e0c020000"
+  },
+  "gbreak_02": {
+   "file": "gbreak_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1680,
+   "envelope": "309eeaf3ece4dbdcd9cac1bfb08b6046325dc8f8dbbcc9e8e7d9c392615c6a645876c0f5fff5d9b59481786e5d40230f030000"
+  },
+  "stun_01": {
+   "file": "stun_01.wav",
+   "style": "tired",
+   "sample_rate": 24000,
+   "duration_ms": 1730,
+   "envelope": "2f9ceefffdf4e7dcd1c9cad3d8cdad733d63cdf0cebbd2ede9dbd6d8c399796a7dbce8ce834365c8e1b6998a7b63492f1a0c0300"
+  },
+  "stun_02": {
+   "file": "stun_02.wav",
+   "style": "tired",
+   "sample_rate": 24000,
+   "duration_ms": 2100,
+   "envelope": "52c4fcfffbe9c181555b8dd6eed9d1d3d7dccf9a4d1604074dc3e19e5a3f57a7edfefbefd6c4c8d7e5e9e6d8b8a3badadccab198867b7670664d2d180a0200"
+  },
+  "recover_01": {
+   "file": "recover_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1640,
+   "envelope": "2c95e7fdfffef2d3c6cdc5b9b9ba9d59292220151551b9f2e6b17e8077425ecafbf1e5dccbb5a79f927f6a563c220f030000"
+  },
+  "recover_02": {
+   "file": "recover_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1920,
+   "envelope": "1564d1fae6cdbeaf8e522b478bd0f3efe2e4ebe7dacec6bdad7f3b0f031d74d2f4e9e6dd9c60628dd5fcf8f2e2c9b19e9287755d432812050000"
+  },
+  "tired_01": {
+   "file": "tired_01.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 2210,
+   "envelope": "46c2fffef4e4d8b3a3d8f6e3dcd7cfdae7e3dee1dcb59abdded1c6d2dbd6cec4b1a391581f090301010a43a8ebf0e2e6e7dae4f6f3e3c08c54251320363d2c13040000"
+  },
+  "tired_02": {
+   "file": "tired_02.wav",
+   "style": "calm",
+   "sample_rate": 24000,
+   "duration_ms": 1390,
+   "envelope": "2485e2f8e7dbd9c896625588d7fcf4ddd6d1ab78647babdaf3f4eedcbfa89b88643d2a2b2e2412060100"
+  },
+  "tired_03": {
+   "file": "tired_03.wav",
+   "style": "confident",
+   "sample_rate": 24000,
+   "duration_ms": 1460,
+   "envelope": "2163a4e1fae8d7d3d2d5d9dcdfd2b9904b17072887d9f5fcfffefdf5e9dac4c2c6b19c918570522f180a0200"
+  },
+  "spam_01": {
+   "file": "spam_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1890,
+   "envelope": "54cafcf1e1d0cee1eedcbc935426201f205dcae1988acdefe9e8e0dadddedad4d0d1d3c59e7e9cdef5ebe0cba98b776b6c726f5f411e090200"
+  },
+  "spam_02": {
+   "file": "spam_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2090,
+   "envelope": "0e44a7ebf1e8e7eeebe1dbccb6bfdfe0cfcbc49e58231a180d060301084fc7fff4d6b6b7dceccd99746b706c84c9f8fef8e2c1a79a91877d6f55361a080100"
+  },
+  "idle_01": {
+   "file": "idle_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2150,
+   "envelope": "3cb4f9fdfbfdfaefe8dab0a6d4d9984d35608894baedfaefeaeae5d5a252180501012b93e6fbfbf2d4b5c4e7e7dadfe4d3ad8e7b8dbbb7937d7060482a12040000"
+  },
+  "idle_02": {
+   "file": "idle_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1250,
+   "envelope": "123884dbfffceed9d4dfe6d2a2766285d0e6cbb8a17271bde4d1bbaea7a293714a2810040000"
+  },
+  "idle_03": {
+   "file": "idle_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1140,
+   "envelope": "31a2f0fbf1ecf1f4f8fbf9f4ecddd0cebc957f98dafae5c6b0a8a49b7c4b240e030000"
+  },
+  "filler_01": {
+   "file": "filler_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1030,
+   "envelope": "2c97ebfbe6b99285817d9cd6f7fcf7f4f8f5e3cfc6c5c5bc9d6f46240d0300"
+  },
+  "filler_02": {
+   "file": "filler_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 790,
+   "envelope": "1c68c4f5f6e7e8e6cbc6e9f5dccac0b19978502e14060100"
+  },
+  "filler_03": {
+   "file": "filler_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 740,
+   "envelope": "44c1fffdf2dfd3d7dbd0a676718e947b5d40230d030000"
+  }
+ }
+}

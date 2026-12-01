@@ -1,5 +1,6 @@
 // Copyright Nexora project.
 #include "Tracking/PlayerTrackingSubsystem.h"
+#include "Settings/NexoraUserSettings.h"
 
 #include "Engine/GameInstance.h"
 #include "HAL/PlatformTime.h"
@@ -60,7 +61,14 @@ void UPlayerTrackingSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	if (FParse::Param(CommandLine, TEXT("NoNexoraTracking")))
 	{
 		bEnabled = false;
+		bDisabledByCommandLine = true;
 	}
+	else if (const UNexoraUserSettings* Settings = UNexoraUserSettings::Get(); Settings && !Settings->bWebcamTracking
+		&& !FParse::Param(CommandLine, TEXT("NexoraTrackingSmoke")))
+	{
+		bEnabled = false;
+	}
+	SettingsHandle = UNexoraUserSettings::OnChanged().AddUObject(this, &UPlayerTrackingSubsystem::ApplyUserSettings);
 	if (!bEnabled)
 	{
 		UE_LOG(LogNexoraTracking, Display, TEXT("Webcam tracking receiver disabled; keyboard/gamepad only."));
@@ -74,8 +82,49 @@ void UPlayerTrackingSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	}
 }
 
+void UPlayerTrackingSubsystem::ApplyUserSettings()
+{
+	if (const UNexoraUserSettings* Settings = UNexoraUserSettings::Get())
+	{
+		SetEnabled(Settings->bWebcamTracking);
+	}
+}
+
+void UPlayerTrackingSubsystem::SetEnabled(bool bOn)
+{
+	if (bOn == bEnabled || (bOn && bDisabledByCommandLine))
+	{
+		return;
+	}
+	bEnabled = bOn;
+	if (!bOn)
+	{
+		if (Listener)
+		{
+			Listener->Shutdown();
+		}
+		if (bEffectiveGuard)
+		{
+			bEffectiveGuard = false;
+			OnGuardChanged.Broadcast(false);
+		}
+		if (bConnected)
+		{
+			bConnected = false;
+			OnConnectionChanged.Broadcast(false);
+		}
+		UE_LOG(LogNexoraTracking, Display, TEXT("Webcam tracking turned off in settings; keyboard/gamepad only."));
+	}
+	else
+	{
+		NextListenAttempt = 0.0;
+		UE_LOG(LogNexoraTracking, Display, TEXT("Webcam tracking turned on in settings."));
+	}
+}
+
 void UPlayerTrackingSubsystem::Deinitialize()
 {
+	UNexoraUserSettings::OnChanged().Remove(SettingsHandle);
 	FTSTicker::RemoveTicker(TickHandle);
 	TickHandle.Reset();
 	if (Listener)

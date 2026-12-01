@@ -73,10 +73,16 @@ public:
 	/** Processes queued datagrams now (normally once per frame). Exposed for tests. */
 	void Pump();
 
+	/** Turns the receiver on or off at runtime (Settings > Webcam tracking). -NoNexoraTracking wins. */
+	void SetEnabled(bool bOn);
+
 	static FString DescribeTriState(ETrackingTriState Value, const TCHAR* Yes, const TCHAR* No);
 
 private:
 	bool TickTracking(float DeltaSeconds);
+	void ApplyUserSettings();
+	FDelegateHandle SettingsHandle;
+	bool bDisabledByCommandLine = false;
 	void TryListen(double Now);
 	void ProcessOutcome(const struct FTrackingReceiveOutcome& Outcome, double Now);
 	void UpdateDerivedState(double Now);

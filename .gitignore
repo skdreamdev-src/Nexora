@@ -55,3 +55,9 @@ BlenderAssets/.tools/
 
 # Blender backups
 *.blend1
+
+# Generated audio (AudioAssets/build_audio.py); the imported Unreal assets are committed
+AudioAssets/Build/
+
+# Packaged builds (Scripts/package_game.ps1)
+Packaged/

@@ -53,10 +53,45 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [ ] Export in centimetres so the root bone has no scale (see PROJECT_STATUS)
 - [ ] Animation polish with a person watching (timing, weight); motion-captured or hand-keyed refinements
 
-## Phases G–L
-- [ ] Voice pipeline: STT, dialogue routing, LLM provider abstraction, TTS, fallbacks (G)
-- [ ] AI personality & bounded combat influence (H)
-- [ ] Audio director & mix (I)
-- [ ] UI, settings, accessibility (J)
-- [ ] Profiling, packaging, docs (K)
-- [ ] Additional games via the hub (L)
+## Phase G — voice pipeline
+- [x] Voice Link Protocol v1 (NDJSON over TCP loopback), validated on both sides
+- [x] VoiceService (Python): microphone capture, energy VAD with adaptive floor + push-to-talk, local Whisper STT, Kokoro TTS (SAPI and subtitles-only fallbacks), sentence-by-sentence speech streaming
+- [x] Dialogue model abstraction: Anthropic (official SDK, structured output, refusal fallback), Ollama (local), mock, none; game-side timeout and scripted fallback
+- [x] Persona file shared by game, voice and model prompt; 119 recorded lines (Kokoro), each checked by Whisper
+- [x] Game: link client + voice subsystem (privacy-first mic default), intent classifier, allowlisted voice commands with confirmation, generated-line validator, line selector without repeats, subtitles, lip movement envelope, typed chat (T)
+- [x] Tests: 51 pytest (service), Unreal Nexora.Dialogue.* / Nexora.Voice.*; end-to-end voice smoke (real service, simulated microphone through real VAD and Whisper)
+- [ ] Test with a physical microphone and real players (no microphone on the development machine)
+- [ ] Live test of the Anthropic provider with credentials (tested against a fake Messages API only)
+- [ ] Mouth morph target on the character (the game drives "MouthOpen" when the mesh has it; the mesh does not yet)
+
+## Phase H — personality and bounded combat influence
+- [x] Bounded anger / confidence / focus / respect with decay and moods (calm, provoked, frustrated, confident, tired, respectful) with hysteresis
+- [x] Stimuli from fight events and from what the player says
+- [x] Mood + allowlisted dialogue actions -> clamped tactics in the combat model; the telegraph is never shortened
+- [x] Paced, varied barks (cooldowns, chances, no repeats, idle-nudge cap); session-only memory
+- [x] Tests: bounds under random storms, decay, moods, tactics ranges, statistical influence on attacks, fairness
+- [ ] Playtest the feel of moods with people
+
+## Phase I — audio
+- [x] Licensed sources (Kenney CC0, Kevin MacLeod CC BY 4.0, freesound CC0) with SHA-256 and licence records
+- [x] Scripted build (AudioAssets/build_audio.py): layered impacts, synthesized whooshes, bell from a real ring bell, seamless gym bed (checked for intelligible speech), level-matched music
+- [x] Sound classes, settings mix, dialogue duck; audio director with variation, spatialized opponent sounds, music states
+- [x] Tests: Nexora.Audio.*; audio smoke test records the real mixed output and analyses it
+- [ ] Listening review by a person on good speakers/headphones (the developer machine is remote; levels verified numerically only)
+
+## Phase J — UI, settings, accessibility
+- [x] Slate front end: hub, first-run safety and microphone consent, settings (saved, applied live), calibration with live checks, controls and safety, credits, pause, results, typed chat
+- [x] Settings: audio levels, microphone/push-to-talk/device, opponent voice, AI replies, difficulty/rounds/length, webcam tracking, subtitles + size, reduce flashes, high-contrast telegraph, guard toggle, camera motion
+- [x] Keyboard, gamepad and mouse navigation
+- [x] UI smoke test drives the real menus with key presses (12 steps, screenshots)
+- [ ] Screen-reader support (not available in this UI)
+
+## Phase K — profiling, packaging, docs
+- [x] Smoke tests report frame time and memory; packaging script with packaged-build smoke tests (Scripts/package_game.ps1)
+- [ ] Profile and verify on a target PC with a discrete GPU (this machine: integrated GPU, 3-11 FPS)
+
+## Phase L — more games through the hub
+- [x] Activity registry; hub lists activities with inputs, duration, difficulty
+- [x] "Reflex Lights" drill in its own module (NexoraDrills), depending only on NexoraCore
+- [x] Tests: Nexora.Drills.*, Nexora.Hub.*; drill smoke test
+- [ ] Further activities (footwork, target accuracy) after playtesting

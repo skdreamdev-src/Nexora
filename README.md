@@ -12,45 +12,68 @@ game are original designs.*
 
 ## Status
 
-Early development — see [PROJECT_STATUS.md](PROJECT_STATUS.md) and [TASKS.md](TASKS.md).
-The fight is playable with keyboard or gamepad: rounds, stamina, scoring and a HUD in a blockout
-gym and ring.
+All planned phases (A-L) are implemented and verified by automated tests and in-game smoke
+tests on the development machine; see [PROJECT_STATUS.md](PROJECT_STATUS.md) for what was
+verified and how, and [TASKS.md](TASKS.md) for what still needs people, hardware or credentials
+(a physical webcam and microphone, a discrete-GPU target PC, live AI credentials, playtests).
 
-The opponent is now a rigged, animated character: Tobi "The Metronome" Adeyemi, an original boxer
-built entirely by scripts from CC0 MakeHuman assets
-([character record](Documentation/Characters/Opponent01_Tobi_Adeyemi.md)). He has 13 authored
-clips: loops, four strikes whose wind-up is timed to the combat model with a glowing glove
-telegraph, and hit, block and stagger reactions.
+What you can play:
 
-The webcam tracker is now connected to the game: punches, guard and slips detected by
-`MotionTracking/` arrive over UDP and drive the fight, while keyboard and gamepad stay active.
-This is verified end to end with the tracker's synthetic mode. It has not yet been tried with a
-real webcam, because the development machine has none. Voice, audio, the player's own arms and
-final environment art come in later phases.
+- **Sparring with Tobi "The Metronome" Adeyemi**, an original boxer built by scripts from CC0
+  MakeHuman assets ([character record](Documentation/Characters/Opponent01_Tobi_Adeyemi.md)).
+  Punch, guard and slip with the webcam tracker, keyboard or gamepad. He telegraphs each strike
+  (the glove glows), reacts to every hit, and talks: 119 recorded lines, live replies through an
+  optional dialogue model (Claude, a local Ollama model, or none), voiced by a local neural voice.
+- **He hears you.** Speak (or type with T): the local voice service recognises speech with Whisper;
+  the game understands taunts, questions, praise and voice commands ("pause", "resume", "end the
+  session", which asks to confirm). His mood (anger, confidence, focus, respect) shifts with what
+  you say and how the fight goes, and nudges his tactics within fair, clamped bounds.
+- **Reflex Lights**, a second activity in the hub: a reaction drill with a lamp board.
+- **A real front end**: hub, first-run safety and microphone consent, settings (audio, voice and
+  microphone, gameplay, accessibility), calibration, pause, results and credits, all usable with
+  keyboard, gamepad or mouse.
+- **Sound**: gym ambience, music that follows the fight, layered punches and blocks, a real ring
+  bell, a duck that keeps his voice clear, and volume sliders per category.
+
+![The hub over the gym](Documentation/Media/phase-j-hub.png)
+
+*The hub (UI smoke test capture): activities with their inputs and duration, calibration,
+settings, controls and safety, credits.*
+
+![Talking to the opponent](Documentation/Media/phase-g-voice.png)
+
+*Voice smoke test: the player's words (recognised by Whisper from speech, here synthesized
+and fed through the real detector) and his reply as subtitles; F4 shows the voice link,
+providers, latencies and his mood.*
+
+![Reflex Lights](Documentation/Media/phase-l-drill.png)
+
+*Reflex Lights: the lamp board calls a move; Tobi watches from his corner.*
 
 ![Phase F: the opponent in game: wind-up telegraph, strike, hit reaction and guard](Documentation/Media/phase-f-in-game.png)
 
-*Phase F, captured by the launch smoke test from the animation actually playing: the glowing
-wind-up glove, a strike reaching the player, a head-snap reaction and the high guard.*
+*The opponent's animation states, captured by the launch smoke test from the clips playing.*
 
-![Phase E: the fight driven by the tracker over UDP, with the F3 tracking debug overlay](Documentation/Media/phase-e-tracking.png)
-
-*Phase E tracking smoke test: the Python tracker plays the fight over UDP, and here a tracked
-punch is blocked by the opponent's guard. The F3 overlay shows the link, the tracker's state,
-the last event and its latency, and what the fight did with it.*
+Limits to know: the development machine has an integrated GPU (3-11 FPS), no webcam and no
+microphone, so motion and voice were verified with synthetic input through the real pipelines,
+and visual quality must be judged on a discrete-GPU PC.
 
 ## Repository layout
 
 | Path | What |
 |---|---|
-| `UnrealProject/` | UE 5.8 C++ project (`Nexora.uproject`): `NexoraCore` (shared services) and `NexoraBoxing` (boxing game module) |
-| `MotionTracking/` | Python webcam tracking service (pose → punch/guard/dodge events over local UDP) |
+| `UnrealProject/` | UE 5.8 C++ project (`Nexora.uproject`): `NexoraCore` (shared services: tracking, voice link, dialogue rules, personality, settings, front end, hub), `NexoraBoxing` (the boxing game), `NexoraDrills` (Reflex Lights) |
+| `UnrealProject/Data/Personas/` | Persona files: who the opponent is, his line library and recorded-take envelopes |
+| `MotionTracking/` | Python webcam tracking service (pose -> punch/guard/dodge events over local UDP) |
+| `VoiceService/` | Python voice service: microphone, Whisper speech recognition, Kokoro voice, dialogue model providers ([README](VoiceService/README.md)) |
+| `AudioAssets/` | Licensed audio sources, the scripted audio build, the recorded voice lines |
 | `BlenderAssets/` | Scripted character pipeline (Blender + MPFB): characters, animation clips, exports ([README](BlenderAssets/README.md)) |
 | `Documentation/Characters/` | Character records (identity, construction, licences) |
 | `Documentation/Design/` | The original design pack (vision, rules, gameplay, architecture, roadmap, audio, AI) |
-| `Documentation/Technical/` | Technical specs, e.g. the [tracking event protocol](Documentation/Technical/Tracking_Event_Protocol.md) |
-| `Assets/ASSET_MANIFEST.csv` | Source and licence record for every third-party asset |
-| `Scripts/` | Tooling, including the GitHub auto-sync script |
+| `Documentation/Technical/` | Specs: [tracking event protocol](Documentation/Technical/Tracking_Event_Protocol.md), [voice link protocol](Documentation/Technical/Voice_Link_Protocol.md) |
+| `Documentation/User_Guide.md` | Setting up and playing, safety, privacy, troubleshooting |
+| `Assets/ASSET_MANIFEST.csv`, `CREDITS.md` | Source and licence record for every third-party asset; credits |
+| `Scripts/` | Build, import, test, smoke-test and packaging scripts; the GitHub auto-sync |
 | `ClaudeSessions/` | Redacted exports of the Claude Code sessions that build this project |
 
 ## Requirements (development machine)
@@ -66,46 +89,51 @@ All scripts find UE 5.8 automatically. You can also pass `-EngineDir` or set `NE
 Logs go to `.build-logs/`.
 
 ```powershell
-# 1. Compile the editor target (NexoraCore + NexoraBoxing)
-powershell -ExecutionPolicy Bypass -File Scripts\build_editor.ps1
+# Build and unit tests
+powershell -ExecutionPolicy Bypass -File Scripts\build_editor.ps1        # editor target (all modules)
+powershell -ExecutionPolicy Bypass -File Scripts\run_tests.ps1           # tracker pytest + Unreal "Nexora.*" automation
+VoiceService\.venv\Scripts\python -m pytest VoiceService\tests         # voice service tests
 
-# 2. (Re)generate the gym level from the C++ actors (only needed after layout changes)
-powershell -ExecutionPolicy Bypass -File Scripts\generate_level.ps1
+# Smoke tests: each launches the real game, plays, takes screenshots, exits 0 on PASS
+powershell -ExecutionPolicy Bypass -File Scripts\run_smoke_test.ps1          # scripted fight, animation captures, audio checks
+powershell -ExecutionPolicy Bypass -File Scripts\run_ui_smoke_test.ps1       # drives the menus with key presses
+powershell -ExecutionPolicy Bypass -File Scripts\run_drill_smoke_test.ps1    # Reflex Lights with a scripted player
+powershell -ExecutionPolicy Bypass -File Scripts\run_audio_smoke_test.ps1    # records the game's audio output and analyses it
+powershell -ExecutionPolicy Bypass -File Scripts\run_tracking_smoke_test.ps1 # the real tracker (synthetic landmarks) over UDP
+powershell -ExecutionPolicy Bypass -File Scripts\run_voice_smoke_test.ps1    # the real voice service, simulated microphone
 
-# 3. Run all automated tests: tracker (pytest) + Unreal automation "Nexora.*" (headless)
-powershell -ExecutionPolicy Bypass -File Scripts\run_tests.ps1
-
-# 4. Launch smoke test: plays a scripted fight, saves a screenshot, exits 0 on PASS
-powershell -ExecutionPolicy Bypass -File Scripts\run_smoke_test.ps1
-
-# 5. Tracking smoke test: the real Python tracker (synthetic mode, no camera) plays the fight
-#    over UDP, disconnects and restarts; exits 0 on PASS. Needs MotionTracking\.venv.
-powershell -ExecutionPolicy Bypass -File Scripts\run_tracking_smoke_test.ps1
+# Packaged build (Windows, Development) plus smoke tests of the package
+powershell -ExecutionPolicy Bypass -File Scripts\package_game.ps1
 ```
 
-The launch smoke test also saves `NexoraSmoke_WindUp/Strike/HitReaction/Guard.png`: screenshots
-of the opponent's animation states, taken from the clips actually playing.
-
-Characters are only rebuilt when their design changes; their Unreal assets are committed. To
-rebuild one:
+Content is generated by scripts and committed, so it only needs rebuilding when its sources
+change:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File BlenderAssets\setup_blender_tools.ps1   # once: Blender profile with MPFB + CC0 assets
-powershell -ExecutionPolicy Bypass -File BlenderAssets\build_characters.ps1      # character, clips, previews
-powershell -ExecutionPolicy Bypass -File Scripts\import_characters.ps1           # into /Game/Nexora/Characters
+powershell -ExecutionPolicy Bypass -File Scripts\generate_level.ps1                 # the gym level from the C++ actors
+powershell -ExecutionPolicy Bypass -File BlenderAssets\setup_blender_tools.ps1      # once: Blender profile with MPFB + CC0 assets
+powershell -ExecutionPolicy Bypass -File BlenderAssets\build_characters.ps1         # characters and animation clips
+powershell -ExecutionPolicy Bypass -File Scripts\import_characters.ps1              # into /Game/Nexora/Characters
+VoiceService\.venv\Scripts\python -m nexora_voice render-lines --persona Opponent01 --out AudioAssets\Voice\Opponent01 --check
+VoiceService\.venv\Scripts\python AudioAssets\build_audio.py --check-speech        # effects, bell, ambience, music
+powershell -ExecutionPolicy Bypass -File Scripts\import_audio.ps1                   # into /Game/Nexora/Audio
 ```
 
-To play, open `UnrealProject/Nexora.uproject` in the editor and press Play. You can also run
-`UnrealEditor.exe UnrealProject\Nexora.uproject -game -windowed`.
+To play, open `UnrealProject/Nexora.uproject` in the editor and press Play, run
+`UnrealEditor.exe UnrealProject\Nexora.uproject -game -windowed`, or run the packaged
+`Packaged\Windows\Nexora.exe`. The game opens on the hub; the first start asks about safety
+and the microphone. The full guide: [Documentation/User_Guide.md](Documentation/User_Guide.md).
 
 | Action | Keyboard / mouse | Gamepad |
 |---|---|---|
 | Left / right punch | Q / E, or left / right mouse | LB / RB |
 | Guard (hold) | Space or Left Shift | LT |
 | Slip left / right | A / D or arrow keys | D-pad left / right |
-| Pause | P or Esc | Start / Menu |
+| Pause menu | P or Esc | Start / Menu |
 | Start / restart | Enter | A |
-| Tracking debug overlay | F3 | View / Select |
+| Talk (push-to-talk mode) | hold V | right stick button |
+| Type to the opponent | T, then Enter | |
+| Tracking / voice debug overlays | F3 / F4 | View / Select (F3) |
 
 Combat basics: the opponent telegraphs each strike, and the attacking glove glows. To deal with it,
 guard to block, slip to dodge, or punch late in the wind-up to land a counter. Every punch costs
@@ -127,6 +155,14 @@ status line shows whether it is connected.
 Without a camera, `python -m nexora_tracking synthetic --scenario demo --loop` drives the game
 with generated movements. To change the port, use `-NexoraTrackingPort=N` on the game and
 `--port N` on the tracker. `-NoNexoraTracking` turns the receiver off.
+
+### Talking to the opponent
+
+Start the voice service next to the game (setup: [VoiceService/README.md](VoiceService/README.md)):
+`VoiceService\.venv\Scripts\python -m nexora_voice serve` (add `--llm anthropic` with an
+`ANTHROPIC_API_KEY`, or `--llm ollama`, for free replies; without a model he answers from his
+line library). Turn the microphone on in Settings > Voice. Without the service he still talks
+(recorded lines, subtitles), and you can type to him with T.
 
 ## Auto-sync
 

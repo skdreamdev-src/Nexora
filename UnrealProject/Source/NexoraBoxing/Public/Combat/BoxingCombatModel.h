@@ -37,6 +37,13 @@ public:
 	/** Moves queued events into Out (appending) and clears the queue. */
 	void ConsumeEvents(TArray<FBoxingCombatEvent>& Out);
 
+	/** Personality influence on the opponent's choices; clamped to fair ranges. */
+	void SetTactics(const FOpponentTactics& InTactics) { Tactics = InTactics.Clamped(); }
+	const FOpponentTactics& GetTactics() const { return Tactics; }
+
+	/** Ends the session now (the player asked to stop). Emits SessionFinished. */
+	void FinishSession();
+
 	/** Test/debug hook: puts the opponent into a state for a fixed time. */
 	void ForceOpponentState(EOpponentCombatState State, float DurationSeconds);
 
@@ -55,7 +62,12 @@ private:
 	FBoxingCombatEvent& Emit(EBoxingEventType Type);
 	float RandRange(float Min, float Max);
 
+	float IdleDuration();
+	float WindUpDuration() const { return Config.OpponentWindUpSeconds * Tactics.WindUp; }
+
 	FBoxingCombatConfig Config;
+	FOpponentTactics Tactics;
+	bool bEndedEarly = false;
 	FRandomStream Random;
 	TArray<FBoxingCombatEvent> PendingEvents;
 

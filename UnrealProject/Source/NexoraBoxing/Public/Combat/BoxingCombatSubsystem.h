@@ -48,6 +48,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Nexora|Combat")
 	FBoxingCombatSnapshot GetSnapshot() const;
 
+	/** Ends the session early (player request); the results screen follows. */
+	UFUNCTION(BlueprintCallable, Category = "Nexora|Combat")
+	void FinishSession();
+
+	/** Personality influence on the opponent (clamped to fair ranges by the model). */
+	void SetOpponentTactics(const FOpponentTactics& Tactics) { Model.SetTactics(Tactics); }
+
 	/** Broadcast for every combat event, in order, on the game thread. */
 	UPROPERTY(BlueprintAssignable, Category = "Nexora|Combat")
 	FOnBoxingCombatEvent OnCombatEvent;

@@ -29,6 +29,11 @@ public:
 
 	void ToggleTrackingDebug() { bShowTrackingDebug = !bShowTrackingDebug; }
 	bool IsTrackingDebugVisible() const { return bShowTrackingDebug; }
+	void ToggleVoiceDebug() { bShowVoiceDebug = !bShowVoiceDebug; }
+
+	/** Subtitle size multiplier (accessibility setting). */
+	float SubtitleScale = 1.f;
+	bool bSubtitlesEnabled = true;
 
 private:
 	UFUNCTION()
@@ -40,6 +45,10 @@ private:
 	void DrawTextAt(const FString& Text, float X, float Y, UFont* Font, float Scale, const FLinearColor& Color, float AlignX = 0.f);
 	void DrawTrackingStatus(const FBoxingCombatSnapshot& S, float W, float H);
 	void DrawTrackingDebug(float W, float H);
+	void DrawSubtitles(float W, float H);
+	void DrawVoiceStatus(float W, float H);
+	void DrawVoiceDebug(float W, float H);
+	void DrawLinesPanel(const TArray<TPair<FString, FLinearColor>>& Lines, float X, float Y, bool bRightAligned);
 
 	TWeakObjectPtr<UBoxingCombatSubsystem> Combat;
 
@@ -51,4 +60,5 @@ private:
 	double LastWarningTime = -100.0;
 	float UIScale = 1.f;
 	bool bShowTrackingDebug = false;
+	bool bShowVoiceDebug = false;
 };

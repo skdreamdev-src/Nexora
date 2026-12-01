@@ -14,6 +14,10 @@
 #include "Tracking/PlayerTrackingSubsystem.h"
 #include "Tracking/TrackingProtocol.h"
 #include "UI/NexoraBoxingHUD.h"
+#include "Voice/NexoraVoiceSubsystem.h"
+#include "Game/NexoraBoxingGameMode.h"
+#include "Settings/NexoraUserSettings.h"
+#include "UI/NexoraFrontEnd.h"
 
 namespace
 {
@@ -51,6 +55,9 @@ void ANexoraBoxingPlayerController::CreateInputObjects()
 	PauseAction = MakeAction(TEXT("IA_Pause"));
 	StartAction = MakeAction(TEXT("IA_Start"));
 	TrackingDebugAction = MakeAction(TEXT("IA_ToggleTrackingDebug"));
+	TalkAction = MakeAction(TEXT("IA_Talk"));
+	VoiceDebugAction = MakeAction(TEXT("IA_ToggleVoiceDebug"));
+	ChatAction = MakeAction(TEXT("IA_Chat"));
 
 	MappingContext = NewObject<UInputMappingContext>(this, TEXT("IMC_BoxingFallback"));
 	auto Map = [this](UInputAction* Action, std::initializer_list<FKey> Keys)
@@ -68,6 +75,9 @@ void ANexoraBoxingPlayerController::CreateInputObjects()
 	Map(PauseAction, { EKeys::P, EKeys::Escape, EKeys::Gamepad_Special_Right });
 	Map(StartAction, { EKeys::Enter, EKeys::Gamepad_FaceButton_Bottom });
 	Map(TrackingDebugAction, { EKeys::F3, EKeys::Gamepad_Special_Left });
+	Map(TalkAction, { EKeys::V, EKeys::Gamepad_RightThumbstick });
+	Map(VoiceDebugAction, { EKeys::F4 });
+	Map(ChatAction, { EKeys::T });
 }
 
 void ANexoraBoxingPlayerController::SetupInputComponent()
@@ -90,6 +100,10 @@ void ANexoraBoxingPlayerController::SetupInputComponent()
 	Input->BindAction(PauseAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnPause);
 	Input->BindAction(StartAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnStartOrRestart);
 	Input->BindAction(TrackingDebugAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnToggleTrackingDebug);
+	Input->BindAction(TalkAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnTalkPressed);
+	Input->BindAction(TalkAction, ETriggerEvent::Completed, this, &ANexoraBoxingPlayerController::OnTalkReleased);
+	Input->BindAction(VoiceDebugAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnToggleVoiceDebug);
+	Input->BindAction(ChatAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnChat);
 }
 
 void ANexoraBoxingPlayerController::BeginPlay()
@@ -203,6 +217,32 @@ void ANexoraBoxingPlayerController::OnToggleTrackingDebug()
 	}
 }
 
+void ANexoraBoxingPlayerController::OnTalkPressed()
+{
+	UGameInstance* GameInstance = GetGameInstance();
+	if (UNexoraVoiceSubsystem* Voice = GameInstance ? GameInstance->GetSubsystem<UNexoraVoiceSubsystem>() : nullptr)
+	{
+		Voice->SetTalkKeyDown(true);
+	}
+}
+
+void ANexoraBoxingPlayerController::OnTalkReleased()
+{
+	UGameInstance* GameInstance = GetGameInstance();
+	if (UNexoraVoiceSubsystem* Voice = GameInstance ? GameInstance->GetSubsystem<UNexoraVoiceSubsystem>() : nullptr)
+	{
+		Voice->SetTalkKeyDown(false);
+	}
+}
+
+void ANexoraBoxingPlayerController::OnToggleVoiceDebug()
+{
+	if (ANexoraBoxingHUD* BoxingHUD = GetHUD<ANexoraBoxingHUD>())
+	{
+		BoxingHUD->ToggleVoiceDebug();
+	}
+}
+
 void ANexoraBoxingPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
@@ -240,12 +280,18 @@ void ANexoraBoxingPlayerController::OnRightPunch()
 
 void ANexoraBoxingPlayerController::OnGuardPressed()
 {
-	bGuardHeld = true;
+	const UNexoraUserSettings* S = UNexoraUserSettings::Get();
+	bGuardHeld = (S && S->bToggleGuard) ? !bGuardHeld : true;
 	ApplyGuard();
 }
 
 void ANexoraBoxingPlayerController::OnGuardReleased()
 {
+	const UNexoraUserSettings* S = UNexoraUserSettings::Get();
+	if (S && S->bToggleGuard)
+	{
+		return; // toggle mode: the next press lowers it
+	}
 	bGuardHeld = false;
 	ApplyGuard(); // stays up while the tracker reports guard
 }
@@ -268,9 +314,25 @@ void ANexoraBoxingPlayerController::OnDodgeRight()
 
 void ANexoraBoxingPlayerController::OnPause()
 {
+	if (ANexoraBoxingGameMode* GM = GetWorld()->GetAuthGameMode<ANexoraBoxingGameMode>())
+	{
+		GM->ShowPauseMenu(); // pauses the fight; Esc / Resume in the menu continues
+		return;
+	}
 	if (UBoxingCombatSubsystem* Combat = GetCombat())
 	{
 		Combat->TogglePause();
+	}
+}
+
+void ANexoraBoxingPlayerController::OnChat()
+{
+	if (UNexoraFrontEndSubsystem* FrontEnd = GetGameInstance()->GetSubsystem<UNexoraFrontEndSubsystem>())
+	{
+		if (!FrontEnd->IsOpen())
+		{
+			FrontEnd->OpenChat(NSLOCTEXT("NexoraBoxing", "ChatPrompt", "Say something to Tobi, then Enter (Esc to cancel)"));
+		}
 	}
 }
 
@@ -281,7 +343,14 @@ void ANexoraBoxingPlayerController::OnStartOrRestart()
 		const FBoxingCombatSnapshot S = Combat->GetSnapshot();
 		if (S.Phase == EBoxingSessionPhase::Finished || S.Phase == EBoxingSessionPhase::NotStarted)
 		{
-			Combat->StartSession();
+			if (ANexoraBoxingGameMode* GM = GetWorld()->GetAuthGameMode<ANexoraBoxingGameMode>())
+			{
+				GM->StartFight(); // with the player's settings
+			}
+			else
+			{
+				Combat->StartSession();
+			}
 		}
 		else if (S.bPaused)
 		{

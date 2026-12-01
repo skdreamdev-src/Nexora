@@ -16,6 +16,14 @@
 			"AdditionalDependencies": [
 				"NexoraCore"
 			]
+		},
+		{
+			"Name": "NexoraDrills",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"NexoraCore"
+			]
 		}
 	],
 	"Plugins": [

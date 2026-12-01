@@ -1,0 +1,61 @@
+# Nexora voice service - default configuration (Documentation/Technical/Voice_Link_Protocol.md).
+# Every key is optional; omitted keys use the built-in defaults (identical to these values).
+# Unknown keys are rejected to catch typos. Secrets never go in this file: the Anthropic
+# provider reads ANTHROPIC_API_KEY (or an `ant auth login` profile) from the environment.
+
+persona_dir = "../UnrealProject/Data/Personas"   # persona files shared with the game
+
+[link]
+host = "127.0.0.1"          # loopback only: the link has no authentication
+port = 47781
+max_line_bytes = 4194304    # 4 MiB per NDJSON line (speech audio is base64 inside)
+ping_interval_s = 2.0
+peer_timeout_s = 6.0
+
+[mic]
+sample_rate = 16000         # capture rate requested from the device (falls back to the device rate)
+block_ms = 20
+device = ""                 # "" = system default; the game's settings choose a device by name
+
+[vad]
+start_db = 12.0             # speech starts this far above the adaptive noise floor...
+stop_db = 7.0               # ...and continues while above floor + stop_db
+min_level_dbfs = -50.0      # quieter than this is never speech
+start_blocks = 3            # 3 x 20 ms loud blocks to start
+hangover_ms = 450           # silence that ends an utterance
+pre_roll_ms = 250           # audio kept from before the start
+min_speech_ms = 250         # shorter bursts (clicks, coughs) are dropped
+max_utterance_ms = 8000     # longer speech is cut and sent
+noise_floor_init_dbfs = -60.0
+noise_adapt_per_s = 3.0     # dB/s the floor may rise in steady noise (fans, traffic)
+ptt_tail_ms = 200           # audio kept after push-to-talk is released
+
+[stt]
+provider = "faster-whisper" # faster-whisper | none
+model = "base.en"           # Whisper size: tiny.en (fastest, more errors), base.en, small (most accurate, ~3x slower). Downloaded once to the Hugging Face cache
+compute_type = "int8"
+language = "en"
+beam_size = 1
+initial_prompt = "Boxing sparring with Tobi, The Metronome. Jab, cross, hook, uppercut. Pause, resume."
+max_no_speech_prob = 0.6
+
+[tts]
+provider = "kokoro"         # kokoro | sapi | none
+kokoro_model = "%LOCALAPPDATA%/NexoraTools/voice/kokoro/kokoro-v1.0.onnx"
+kokoro_voices = "%LOCALAPPDATA%/NexoraTools/voice/kokoro/voices-v1.0.bin"
+voice = ""                  # "" = the persona's voice
+speed = 1.0
+max_seconds = 15.0
+target_rms_dbfs = -20.0     # common speech level for every line
+peak_dbfs = -1.0
+
+[llm]
+provider = "none"           # anthropic | ollama | mock | none  (none = scripted replies only)
+model = "claude-opus-5-5"   # Anthropic model id; any current Claude model id works here
+effort = "low"              # short in-character lines need little reasoning; keeps replies fast
+max_tokens = 1024
+timeout_s = 6.0
+fallbacks = "default"       # Anthropic server-side refusal fallback; "" to disable
+ollama_url = "http://127.0.0.1:11434"
+ollama_model = "llama3.2"
+mock_delay_s = 0.3

@@ -1,0 +1,107 @@
+# Nexora user guide
+
+Nexora is a set of interactive games you play by moving and speaking. The first one is a
+sparring session with Tobi "The Metronome" Adeyemi, a fictional boxer who sees your punches
+through a webcam, hears what you say and talks back. Keyboard and gamepad always work too.
+
+## What you need
+
+| | Needed for | Notes |
+|---|---|---|
+| Windows 10/11 PC with a discrete GPU | everything | Integrated graphics run it, slowly (3-11 FPS on an Intel UHD 630) |
+| Webcam (USB, 720p is plenty) | moving to play | Optional: keyboard and gamepad always work |
+| Microphone | talking to him | Optional: you can type to him (T) |
+| Python 3.12 | the tracker and the voice service | Both are separate local programs; the game runs without them |
+| An Anthropic API key, or Ollama | free AI replies | Optional: without one he answers from his line library |
+
+## Before you play: space and safety
+
+- Clear about 2 x 2 metres. Nothing within arm's reach: walls, furniture, screens, people, pets.
+- You never touch anything. Punches go into the air towards the screen.
+- Warm up, stop if anything hurts, take breaks between rounds. Nexora's "stamina" is a game
+  value from the fight, not a measurement of your body.
+- The first start shows this once and asks about the microphone.
+
+## Starting
+
+1. Start the game (packaged: `Nexora.exe`; development: see the main README).
+2. Optional, in two other windows:
+   - Webcam tracker: `MotionTracking\.venv\Scripts\python -m nexora_tracking run --preview`
+   - Voice service: `VoiceService\.venv\Scripts\python -m nexora_voice serve`
+     (`--llm anthropic` with `ANTHROPIC_API_KEY` set, or `--llm ollama`, for free replies).
+3. In the hub, open **Calibration**: stand 1.5-2.5 m from the camera with your face and both
+   hands in view, hold your guard still while it calibrates, then try each move until all five
+   checks are ticked. Say "hello Tobi" to test the microphone.
+4. Choose **Sparring** (or **Reflex Lights**).
+
+## Playing the sparring session
+
+| Move | Webcam | Keyboard / mouse | Gamepad |
+|---|---|---|---|
+| Left / right punch | punch straight at the screen | Q / E, mouse buttons | LB / RB |
+| Guard | both hands up by your face | hold Space | hold LT |
+| Slip | lean head and shoulders left / right | A / D, arrows | D-pad |
+| Pause menu | | P or Esc | Start |
+| Talk | just speak (or hold V with push-to-talk) | | right stick button |
+| Type to him | | T, Enter to send | |
+
+He telegraphs each punch: his attacking glove glows and the screen says INCOMING. Guard to
+block, slip to make him miss, or punch in the second half of the wind-up to counter. Every
+punch costs stamina; guard up to recover. Rounds, round length and difficulty are in Settings.
+
+**Talking.** Taunt him, ask him things, praise him, or just talk. He answers in his own voice
+and remembers how the session is going: taunts and abuse make him angrier (he presses, but
+his punches are still fully telegraphed), praise and respect calm him, a good counter dents
+his confidence. Voice commands work any time: "pause", "resume", "start the fight", "end the
+session" (he asks you to confirm with "yes"). Subtitles show what he says and what the game
+heard you say.
+
+## Reflex Lights
+
+A lamp board calls a move: punch the lit pad (left/right), slip towards the amber arrow, or
+raise your guard for the red lamp. Answer before the lamp fades. The window gets shorter as
+your streak grows and longer after a miss. Results show your average and best reaction time.
+
+## Settings
+
+- **Audio**: master, music, ambience, opponent voice, combat effects, interface. Music and
+  ambience step back automatically while he speaks.
+- **Voice and microphone**: microphone on/off, push-to-talk, device, opponent voice (off =
+  subtitles only), AI replies (off = scripted lines only).
+- **Gameplay**: difficulty (Easy: longer warnings and softer hits; Hard: faster, busier
+  opponent), rounds, round length, webcam tracking on/off.
+- **Accessibility and comfort**: subtitles and their size, reduce flashes (no red flash when
+  hit), high-contrast warnings (brighter glow and an on-screen arrow for the attacking hand),
+  guard toggles instead of hold, camera motion (less sway and shake).
+
+## Privacy
+
+- The microphone is off until you allow it, and the voice service closes the device when it is
+  turned off. Speech recognition (Whisper) runs on your computer; audio is never stored or sent.
+- With AI replies on and the Anthropic provider chosen, the recognised **text** of what you
+  said and a short fight summary are sent to that service for each reply. With Ollama or no
+  model, nothing leaves your computer.
+- The webcam is used only by the tracker on your computer; images are not stored or sent. The
+  tracker sends the game only move events (punch, guard, slip) over the local loopback.
+- The game keeps dialogue context for the current session only.
+
+## Troubleshooting
+
+| Symptom | What to do |
+|---|---|
+| "Webcam tracking: waiting for the tracker" | Start the tracker; both use port 47777 by default. F3 shows the link. |
+| "TRACKING LOST" | Step back into the camera view, face and both hands visible, light in front of you. |
+| "Voice service: not running" | Start `nexora_voice serve`; F4 shows the link and each provider's state. |
+| "microphone UNAVAILABLE" | Check the device in Windows sound settings and in Settings > Voice > Microphone device. |
+| He replies with stock lines only | AI replies are off, no model is configured, or the model took longer than 2.6 s (his line library takes over). F4 shows why. |
+| No sound when the window is in the background | Windows games mute when unfocused; click the game window. |
+| Low frame rate | Lower Windows display resolution or use a PC with a discrete GPU; quality is set automatically on first start. |
+
+## Known issues
+
+- Not yet tested with a physical webcam or microphone, or by players: thresholds for punches
+  and speech may need tuning on real hardware.
+- His voice has no emotion control; mood shows in tempo and word choice, not tone.
+- His mouth does not move yet (the character has no mouth shape); subtitles carry the words.
+- Your own arms are simple shapes.
+- No screen-reader support in the menus.

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexora-voice"
+version = "0.1.0"
+description = "Voice service for the Nexora boxing game: microphone, speech recognition, voice synthesis, dialogue model (Voice Link Protocol v1)"
+requires-python = ">=3.12"
+# Exact, tested pins live in requirements.txt.
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+full = ["faster-whisper==1.2.1", "kokoro-onnx==0.6.1", "sounddevice==0.5.6", "anthropic==2.15.0"]
+
+[project.scripts]
+nexora-voice = "nexora_voice.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

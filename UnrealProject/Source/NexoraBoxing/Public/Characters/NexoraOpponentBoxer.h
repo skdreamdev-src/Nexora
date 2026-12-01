@@ -13,6 +13,8 @@ class USkeletalMesh;
 class USkeletalMeshComponent;
 class UMaterialInstanceDynamic;
 class UBoxingCombatSubsystem;
+class UAudioComponent;
+class USoundBase;
 
 /**
  * The opponent boxer. Actor origin = between the feet; the boxer faces its +X axis.
@@ -75,6 +77,21 @@ public:
 	/** Current animation layers (character mode), for tests and debugging. */
 	const TArray<FBoxerAnimLayer>& GetAnimLayers() const { return Layers; }
 
+	// ----- Voice (Phase G): the opponent's lines play from his head, the mouth follows the audio.
+	/** Plays a line; Envelope (0..255 at EnvelopeFps) drives the mouth. Stops any line playing. */
+	void PlaySpeech(USoundBase* Sound, const TArray<uint8>& Envelope, int32 EnvelopeFps, float Seconds);
+	void StopSpeech();
+	/** Appends to the line playing (its next sentence arrived): more mouth envelope and time. */
+	void ExtendSpeech(const TArray<uint8>& MoreEnvelope, float MoreSeconds);
+	bool IsSpeaking() const;
+	/** 0..1 mouth opening right now (also applied to the "MouthOpen" morph target when the mesh has it). */
+	float GetMouthOpen() const { return MouthOpen; }
+	UAudioComponent* GetVoiceComponent() const { return Voice; }
+
+	/** 0..1 telegraph (wind-up glow) and the hand it is on, for HUD accessibility cues. */
+	float GetTelegraph() const { return bCharacterMode ? Director.GetTelegraph() : 0.f; }
+	EBoxingHand GetTelegraphHand() const { return Director.GetAttackHand(); }
+
 private:
 	UFUNCTION()
 	void HandleCombatEvent(const FBoxingCombatEvent& Event);
@@ -88,6 +105,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<USkeletalMeshComponent> Body;
+	UPROPERTY(VisibleAnywhere, Category = "Voice") TObjectPtr<UAudioComponent> Voice;
 	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> GloveMaterials;
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<USceneComponent> BodyPivot; // at the pelvis
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<UStaticMeshComponent> Shorts;
@@ -128,4 +146,13 @@ private:
 	TArray<FBoxerAnimLayer> Layers;
 	float LastTelegraph = -1.f;
 	bool bLoggedTelegraph = false;
+
+	// Speech
+	void UpdateMouth(float DeltaSeconds);
+	TArray<uint8> SpeechEnvelope;
+	int32 SpeechFps = 30;
+	double SpeechStart = -1.0;
+	float SpeechSeconds = 0.f;
+	float MouthOpen = 0.f;
+	bool bHasMouthMorph = false;
 };

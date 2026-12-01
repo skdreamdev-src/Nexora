@@ -6,6 +6,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Visual/NexoraShapeKit.h"
+#include "Settings/NexoraUserSettings.h"
 
 using namespace NexoraShapes;
 
@@ -138,6 +139,13 @@ void ANexoraBoxerPawn::Tick(float DeltaSeconds)
 		Rot.Pitch += 6.f * Shake;
 		Rot.Yaw += FMath::Sin(Clock * 53.f) * 2.f * Shake;
 	}
+	// Comfort setting: hit shake scales to zero; the slip keeps a third of its motion so it stays readable.
+	const UNexoraUserSettings* Settings = UNexoraUserSettings::Get();
+	const float Motion = Settings ? FMath::Clamp(Settings->CameraMotionScale, 0.f, 1.f) : 1.f;
+	Offset *= FMath::Lerp(0.35f, 1.f, Motion);
+	Rot.Pitch *= Motion;
+	Rot.Yaw *= Motion;
+	Rot.Roll *= FMath::Lerp(0.2f, 1.f, Motion);
 	CameraRig->SetRelativeLocationAndRotation(FVector(0, 0, RigBaseZ) + Offset, Rot);
 
 	UpdateGloves(DeltaSeconds, S);

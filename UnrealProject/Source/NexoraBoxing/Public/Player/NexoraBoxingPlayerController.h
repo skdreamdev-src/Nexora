@@ -25,6 +25,9 @@ class UPlayerTrackingSubsystem;
  *  Pause         P, Escape               Menu/Start
  *  Start/restart Enter                   A / Cross
  *  Tracking debug F3                     View / Select
+ *  Talk (hold)   V (push-to-talk mode)    Right stick press
+ *  Voice debug   F4
+ *  Type to him   T (Enter sends, Esc cancels)
  *
  * Webcam tracking (UPlayerTrackingSubsystem) feeds the same combat entry points:
  * punches and slips are applied as they arrive; guard is held while either the
@@ -71,6 +74,10 @@ private:
 	void OnPause();
 	void OnStartOrRestart();
 	void OnToggleTrackingDebug();
+	void OnTalkPressed();
+	void OnTalkReleased();
+	void OnToggleVoiceDebug();
+	void OnChat();
 
 	void BindTracking();
 	void UnbindTracking();
@@ -88,6 +95,9 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> PauseAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> StartAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> TrackingDebugAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> TalkAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> VoiceDebugAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ChatAction;
 
 	TWeakObjectPtr<UPlayerTrackingSubsystem> Tracking;
 	FDelegateHandle TrackingEventHandle;

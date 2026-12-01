@@ -1,6 +1,7 @@
 // Copyright Nexora project.
 #include "UI/NexoraBoxingHUD.h"
 
+#include "AI/BoxingDialogueSubsystem.h"
 #include "Combat/BoxingCombatSubsystem.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -13,6 +14,11 @@
 #include "Player/NexoraBoxingPlayerController.h"
 #include "Tracking/PlayerTrackingSubsystem.h"
 #include "Tracking/TrackingProtocol.h"
+#include "Voice/NexoraVoiceSubsystem.h"
+#include "Characters/NexoraOpponentBoxer.h"
+#include "EngineUtils.h"
+#include "Settings/NexoraUserSettings.h"
+#include "UI/NexoraFrontEnd.h"
 
 namespace
 {
@@ -33,6 +39,7 @@ void ANexoraBoxingHUD::BeginPlay()
 {
 	Super::BeginPlay();
 	bShowTrackingDebug = FParse::Param(FCommandLine::Get(), TEXT("NexoraTrackingDebug"));
+	bShowVoiceDebug = FParse::Param(FCommandLine::Get(), TEXT("NexoraVoiceDebug"));
 	if (UBoxingCombatSubsystem* Subsystem = GetWorld()->GetSubsystem<UBoxingCombatSubsystem>())
 	{
 		Combat = Subsystem;
@@ -149,9 +156,22 @@ void ANexoraBoxingHUD::DrawHUD()
 		return;
 	}
 	const FBoxingCombatSnapshot S = Combat->GetSnapshot();
+	const UNexoraUserSettings* Settings = UNexoraUserSettings::Get();
+	if (Settings)
+	{
+		bSubtitlesEnabled = Settings->bSubtitles;
+		SubtitleScale = Settings->SubtitleScale;
+	}
+	const UNexoraFrontEndSubsystem* FrontEnd = GetGameInstance() ? GetGameInstance()->GetSubsystem<UNexoraFrontEndSubsystem>() : nullptr;
+	const bool bMenuOpen = FrontEnd && FrontEnd->IsOpen();
+	if (bMenuOpen)
+	{
+		DrawSubtitles(W, H); // menus cover the fight; captions stay readable
+		return;
+	}
 
-	// Red flash when hit.
-	const float Flash = FMath::Clamp(1.f - static_cast<float>(Now - HitFlashTime) / 0.45f, 0.f, 1.f);
+	// Red flash when hit (off with "reduce flashes").
+	const float Flash = (Settings && Settings->bReduceFlashes) ? 0.f : FMath::Clamp(1.f - static_cast<float>(Now - HitFlashTime) / 0.45f, 0.f, 1.f);
 	if (Flash > 0.f)
 	{
 		DrawRect(FLinearColor(0.8f, 0.f, 0.f, 0.35f * Flash), 0, 0, W, H);
@@ -212,6 +232,18 @@ void ANexoraBoxingHUD::DrawHUD()
 	{
 		const float Pulse = 0.6f + 0.4f * FMath::Sin(static_cast<float>(Now) * 20.f);
 		DrawTextAt(TEXT("INCOMING - GUARD, SLIP OR COUNTER"), W * 0.5f, H * 0.72f, Medium, UIScale * 1.2f, Warm * Pulse, 0.5f);
+		// High-contrast option: a big arrow on the side of the attacking hand (his right hand is on the player's left).
+		if (Settings && Settings->bHighContrastTelegraph)
+		{
+			for (TActorIterator<ANexoraOpponentBoxer> It(GetWorld()); It; ++It)
+			{
+				const bool bHisLeft = It->GetTelegraphHand() == EBoxingHand::Left;
+				const float X = bHisLeft ? W * 0.68f : W * 0.32f;
+				DrawRect(FLinearColor(1.f, 0.55f, 0.1f, 0.35f * Pulse), X - 70.f * UIScale, H * 0.42f, 140.f * UIScale, 140.f * UIScale);
+				DrawTextAt(bHisLeft ? TEXT(">>") : TEXT("<<"), X, H * 0.42f + 30.f * UIScale, Large, UIScale * 2.6f, FLinearColor::White, 0.5f);
+				break;
+			}
+		}
 	}
 
 	// Call-out in the centre.
@@ -235,7 +267,7 @@ void ANexoraBoxingHUD::DrawHUD()
 		const int32 N = FMath::CeilToInt(S.PhaseTimeRemaining);
 		DrawTextAt(N > 0 ? FString::FromInt(N) : TEXT("FIGHT!"), W * 0.5f, H * 0.38f, Large, UIScale * 4.f, FLinearColor::White, 0.5f);
 	}
-	else if (S.Phase == EBoxingSessionPhase::Finished || S.Phase == EBoxingSessionPhase::NotStarted)
+	else if ((S.Phase == EBoxingSessionPhase::Finished || S.Phase == EBoxingSessionPhase::NotStarted) && !bMenuOpen && !FrontEnd)
 	{
 		const float PW = 620.f * UIScale, PH = 330.f * UIScale;
 		const float X = W * 0.5f - PW * 0.5f, Y = H * 0.5f - PH * 0.5f;
@@ -264,21 +296,190 @@ void ANexoraBoxingHUD::DrawHUD()
 		DrawTextAt(TEXT("Press ENTER (gamepad A) to fight"), W * 0.5f, Y + PH - 50.f * UIScale, Medium, UIScale * 1.1f, Warm, 0.5f);
 	}
 
-	if (S.bPaused)
+	if (S.bPaused && !bMenuOpen)
 	{
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.55f), 0, 0, W, H);
 		DrawTextAt(TEXT("PAUSED"), W * 0.5f, H * 0.4f, Large, UIScale * 2.5f, FLinearColor::White, 0.5f);
 		DrawTextAt(TEXT("P / Esc / Start to resume"), W * 0.5f, H * 0.4f + 90.f * UIScale, Medium, UIScale * 1.1f, Dim, 0.5f);
 	}
 
+	if (bMenuOpen)
+	{
+		DrawSubtitles(W, H); // menus cover the rest; captions stay readable
+		return;
+	}
 	// Controls hint and input status.
-	DrawTextAt(TEXT("Q / E punch    SPACE guard    A / D slip    P pause    F3 tracking debug"), W - 30.f * UIScale, H - 44.f * UIScale, Small, UIScale * 1.1f, Dim, 1.f);
+	DrawTextAt(TEXT("Q / E punch    SPACE guard    A / D slip    P pause    T type    V talk    F3 / F4 debug"), W - 30.f * UIScale, H - 44.f * UIScale, Small, UIScale * 1.1f, Dim, 1.f);
 	DrawTrackingStatus(S, W, H);
+	DrawVoiceStatus(W, H);
+	DrawSubtitles(W, H);
 	if (bShowTrackingDebug)
 	{
 		DrawTrackingDebug(W, H);
 	}
+	else if (bShowVoiceDebug)
+	{
+		DrawVoiceDebug(W, H);
+	}
 }
+
+void ANexoraBoxingHUD::DrawSubtitles(float W, float H)
+{
+	const UBoxingDialogueSubsystem* Dialogue = GetWorld()->GetSubsystem<UBoxingDialogueSubsystem>();
+	if (!Dialogue || !bSubtitlesEnabled)
+	{
+		return;
+	}
+	TArray<FNexoraSubtitle> Subs = Dialogue->GetSubtitles();
+	if (Subs.Num() == 0)
+	{
+		return;
+	}
+	UFont* Font = GEngine->GetMediumFont();
+	const float Scale = UIScale * 1.15f * SubtitleScale;
+	const double Now = FPlatformTime::Seconds();
+	// The opponent's line at the bottom, the player's words (what the game heard) above it.
+	Subs.Sort([](const FNexoraSubtitle& A, const FNexoraSubtitle& B) { return A.bPlayer && !B.bPlayer; });
+	float Y = H - 150.f * UIScale * FMath::Max(1.f, SubtitleScale);
+	for (int32 i = Subs.Num() - 1; i >= 0; --i)
+	{
+		const FNexoraSubtitle& Sub = Subs[i];
+		const float Alpha = FMath::Clamp(static_cast<float>(FMath::Min(Now - Sub.Start, Sub.End - Now)) / 0.2f, 0.f, 1.f);
+		const FString Name = Sub.Speaker + TEXT(":  ");
+		const FString Text = Sub.bPlayer ? FString::Printf(TEXT("\"%s\""), *Sub.Text) : Sub.Text;
+		float NW = 0.f, TW = 0.f, TH = 0.f;
+		GetTextSize(Name, NW, TH, Font, Scale);
+		GetTextSize(Text, TW, TH, Font, Scale);
+		const float Total = NW + TW;
+		const float Pad = 14.f * UIScale;
+		const float X = W * 0.5f - Total * 0.5f;
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.62f * Alpha), X - Pad, Y - Pad * 0.5f, Total + 2.f * Pad, TH + Pad);
+		FLinearColor NameColor = Sub.bPlayer ? Dim : Accent;
+		FLinearColor TextColor = Sub.bPlayer ? FLinearColor(0.85f, 0.87f, 0.9f) : FLinearColor::White;
+		NameColor.A = TextColor.A = Alpha;
+		DrawTextAt(Name, X, Y, Font, Scale, NameColor);
+		DrawTextAt(Text, X + NW, Y, Font, Scale, TextColor);
+		Y -= TH + Pad * 1.6f;
+	}
+}
+
+void ANexoraBoxingHUD::DrawVoiceStatus(float W, float H)
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UNexoraVoiceSubsystem* Voice = GameInstance ? GameInstance->GetSubsystem<UNexoraVoiceSubsystem>() : nullptr;
+	if (!Voice)
+	{
+		return;
+	}
+	const FNexoraVoiceStatus V = Voice->GetStatus();
+	FString Line;
+	FLinearColor Color(0.5f, 0.55f, 0.6f);
+	if (!V.bEnabled)
+	{
+		Line = TEXT("Voice: off   |   recorded lines + subtitles");
+	}
+	else if (!V.bConnected)
+	{
+		Line = TEXT("Voice service: not running   |   the opponent uses recorded lines");
+	}
+	else if (!Voice->IsMicrophoneEnabled())
+	{
+		Line = TEXT("Voice: connected   |   microphone OFF (enable it in settings)");
+	}
+	else
+	{
+		const FString& Mic = V.MicState;
+		Line = FString::Printf(TEXT("Voice: microphone %s%s"), *Mic.ToUpper(), Voice->IsPushToTalk() ? TEXT("   (hold V to talk)") : TEXT(""));
+		Color = Mic == TEXT("hearing") ? Good : Mic == TEXT("unavailable") ? Danger : Mic == TEXT("processing") ? Warm : Accent;
+		if (Mic == TEXT("unavailable") && !V.MicDetail.IsEmpty())
+		{
+			Line += FString::Printf(TEXT(" - %s"), *V.MicDetail.Left(70));
+		}
+	}
+	UFont* Small = GEngine->GetSmallFont();
+	DrawTextAt(Line, W - 30.f * UIScale, H - 100.f * UIScale, Small, UIScale * 1.0f, Color, 1.f);
+	if (V.bConnected && Voice->IsMicrophoneEnabled() && (V.MicState == TEXT("hearing") || V.MicState == TEXT("listening")))
+	{
+		// Input level meter: the player can see that the game hears them.
+		const float MW = 120.f * UIScale, MH = 6.f * UIScale;
+		const float X = W - 30.f * UIScale - MW, Y = H - 112.f * UIScale;
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), X, Y, MW, MH);
+		DrawRect(Color, X, Y, MW * FMath::Clamp(V.MicLevel, 0.f, 1.f), MH);
+	}
+}
+
+void ANexoraBoxingHUD::DrawLinesPanel(const TArray<TPair<FString, FLinearColor>>& Lines, float X, float Y, bool bRightAligned)
+{
+	UFont* Small = GEngine->GetSmallFont();
+	const float Scale = UIScale * 1.05f;
+	const float LineH = 24.f * UIScale;
+	float MaxW = 0.f;
+	for (const TPair<FString, FLinearColor>& L : Lines)
+	{
+		float TW = 0.f, TH = 0.f;
+		GetTextSize(L.Key, TW, TH, Small, Scale);
+		MaxW = FMath::Max(MaxW, TW);
+	}
+	const float Pad = 12.f * UIScale;
+	const float PanelW = MaxW + 2.f * Pad;
+	const float PX = bRightAligned ? X - PanelW : X;
+	DrawPanel(PX, Y, PanelW, Lines.Num() * LineH + 2.f * Pad, 0.78f);
+	float LineY = Y + Pad;
+	for (const TPair<FString, FLinearColor>& L : Lines)
+	{
+		DrawTextAt(L.Key, PX + Pad, LineY, Small, Scale, L.Value);
+		LineY += LineH;
+	}
+}
+
+void ANexoraBoxingHUD::DrawVoiceDebug(float W, float H)
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UNexoraVoiceSubsystem* Voice = GameInstance ? GameInstance->GetSubsystem<UNexoraVoiceSubsystem>() : nullptr;
+	const UBoxingDialogueSubsystem* Dialogue = GetWorld()->GetSubsystem<UBoxingDialogueSubsystem>();
+	const FNexoraVoiceStatus V = Voice ? Voice->GetStatus() : FNexoraVoiceStatus();
+	TArray<TPair<FString, FLinearColor>> Lines;
+	auto Add = [&Lines](const FString& Text, const FLinearColor& Color) { Lines.Add({ Text, Color }); };
+	auto Provider = [](const TCHAR* Label, const FVoiceProviderInfo& P)
+	{
+		return FString::Printf(TEXT("%s   %s   %s   %s"), Label, P.Provider.IsEmpty() ? TEXT("-") : *P.Provider,
+			P.bReady ? TEXT("ready") : TEXT("not ready"), *P.Detail.Left(60));
+	};
+	Add(TEXT("VOICE & PERSONALITY DEBUG   (F4 to hide)"), Accent);
+	Add(FString::Printf(TEXT("Link        %s   %s   connections %d   invalid %d"), *V.Endpoint, V.bConnected ? TEXT("CONNECTED") : TEXT("service not running"),
+		V.Connections, V.Invalid), V.bConnected ? Good : Warm);
+	if (V.bConnected)
+	{
+		Add(FString::Printf(TEXT("Service     %s"), *V.Service), Dim);
+		Add(Provider(TEXT("Speech in  "), V.Stt), V.Stt.bReady ? Dim : Warm);
+		Add(Provider(TEXT("Voice      "), V.Tts), V.Tts.bReady ? Dim : Warm);
+		Add(Provider(TEXT("AI replies "), V.Llm), V.Llm.bReady ? Dim : Warm);
+		Add(FString::Printf(TEXT("Microphone  %s   level %.2f   %s"), *V.MicState, V.MicLevel, *V.MicDetail.Left(60)), Dim);
+	}
+	if (V.LastHeardTime >= 0.0)
+	{
+		Add(FString::Printf(TEXT("Heard       \"%s\"   conf %.2f"), *V.LastHeard.Left(60), V.LastHeardConfidence), FLinearColor::White);
+	}
+	Add(FString::Printf(TEXT("Latency     speech-in %d ms   voice %d ms   AI reply %d ms   timeouts %d"), V.LastSttMs, V.LastTtsMs, V.LastLlmMs, V.RequestsTimedOut), Dim);
+	if (Dialogue)
+	{
+		const FBoxingDialogueStats& St = Dialogue->GetBrain().GetStats();
+		const FBoxingDialogueAudioStats& A = Dialogue->GetAudioStats();
+		const FOpponentPersonality& P = Dialogue->GetBrain().GetPersonality();
+		const FPersonalityState& PS = P.GetState();
+		const FOpponentTactics T = Dialogue->GetBrain().GetTactics();
+		Add(FString::Printf(TEXT("Dialogue    heard %d   last intent %s   commands %d   AI lines %d ok / %d rejected   fallbacks %d"),
+			St.Utterances, St.LastIntent.IsEmpty() ? TEXT("-") : *St.LastIntent, St.Commands, St.GeneratedAccepted, St.GeneratedRejected, St.Fallbacks), Dim);
+		Add(FString::Printf(TEXT("Spoken      recorded %d   synthesized %d   subtitles only %d   barks %d (%d held back)"),
+			A.RecordedTakesPlayed, A.SynthesizedPlayed, A.SubtitleOnly, St.Barks, St.BarksSuppressed), Dim);
+		Add(FString::Printf(TEXT("Mood        %s   anger %.0f   confidence %.0f   focus %.0f   respect %.0f"), FOpponentPersonality::MoodName(P.GetMood()),
+			PS.Anger, PS.Confidence, PS.Focus, PS.Respect), Warm);
+		Add(FString::Printf(TEXT("Tactics     attack x%.2f   guard x%.2f   idle x%.2f   wind-up x%.2f   gap x%.2f"), T.AttackChance, T.GuardChance,
+			T.IdleTime, T.WindUp, T.AttackGap), Dim);
+	}
+	DrawLinesPanel(Lines, W - 30.f * UIScale, 104.f * UIScale, true);
+}
+
 
 void ANexoraBoxingHUD::DrawTrackingStatus(const FBoxingCombatSnapshot& S, float W, float H)
 {

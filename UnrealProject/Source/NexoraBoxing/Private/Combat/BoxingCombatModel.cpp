@@ -24,6 +24,7 @@ void FBoxingCombatModel::Reset(const FBoxingCombatConfig& InConfig, int32 InSeed
 	PhaseDuration = PhaseRemaining = 0.f;
 	Round = 0;
 	Score = Combo = BestCombo = 0;
+	bEndedEarly = false;
 	PunchesThrown = PunchesLanded = PunchesBlocked = CounterHits = HitsTaken = StrikesBlocked = StrikesDodged = 0;
 	ResetFighters();
 }
@@ -83,7 +84,7 @@ void FBoxingCombatModel::BeginRound(int32 RoundNumber)
 	const int32 KeepScore = Score;
 	ResetFighters();
 	Score = KeepScore;
-	EnterOpponentState(EOpponentCombatState::Idle, RandRange(Config.OpponentIdleMinSeconds, Config.OpponentIdleMaxSeconds));
+	EnterOpponentState(EOpponentCombatState::Idle, IdleDuration());
 	EnterPhase(EBoxingSessionPhase::Fighting, Config.RoundDurationSeconds);
 	Emit(EBoxingEventType::RoundStarted);
 }
@@ -176,7 +177,7 @@ void FBoxingCombatModel::TickOpponent(float Dt)
 
 	// Aggression clock: an idle or covering opponent always fires back eventually.
 	const bool bCanStartAttack = OpponentState == EOpponentCombatState::Idle || OpponentState == EOpponentCombatState::Guarding;
-	if (bCanStartAttack && Now - LastAttackStartTime >= Config.MaxAttackGapSeconds)
+	if (bCanStartAttack && Now - LastAttackStartTime >= Config.MaxAttackGapSeconds * Tactics.AttackGap)
 	{
 		GuardHitsTaken = 0;
 		StartOpponentAttack();
@@ -193,13 +194,13 @@ void FBoxingCombatModel::TickOpponent(float Dt)
 		break;
 	case EOpponentCombatState::Guarding:
 		GuardHitsTaken = 0;
-		if (Random.FRand() < Config.OpponentRetaliateChance)
+		if (Random.FRand() < FMath::Min(0.95f, Config.OpponentRetaliateChance * Tactics.Retaliate))
 		{
 			StartOpponentAttack();
 		}
 		else
 		{
-			EnterOpponentState(EOpponentCombatState::Idle, RandRange(Config.OpponentIdleMinSeconds, Config.OpponentIdleMaxSeconds));
+			EnterOpponentState(EOpponentCombatState::Idle, IdleDuration());
 		}
 		break;
 	case EOpponentCombatState::WindUp:
@@ -210,7 +211,7 @@ void FBoxingCombatModel::TickOpponent(float Dt)
 		EnterOpponentState(EOpponentCombatState::Recovering, Config.OpponentRecoverSeconds);
 		break;
 	case EOpponentCombatState::Recovering:
-		EnterOpponentState(EOpponentCombatState::Idle, RandRange(Config.OpponentIdleMinSeconds, Config.OpponentIdleMaxSeconds));
+		EnterOpponentState(EOpponentCombatState::Idle, IdleDuration());
 		break;
 	case EOpponentCombatState::Stunned:
 		OpponentStamina = Config.OpponentMaxStamina * Config.StunRecoverStaminaFraction;
@@ -223,25 +224,27 @@ void FBoxingCombatModel::TickOpponent(float Dt)
 void FBoxingCombatModel::ChooseNextOpponentAction()
 {
 	const float Roll = Random.FRand();
-	if (Roll < Config.OpponentAttackChance)
+	const float AttackChance = FMath::Min(0.95f, Config.OpponentAttackChance * Tactics.AttackChance);
+	const float GuardChance = FMath::Min(1.f - AttackChance, Config.OpponentGuardChance * Tactics.GuardChance);
+	if (Roll < AttackChance)
 	{
 		StartOpponentAttack();
 	}
-	else if (Roll < Config.OpponentAttackChance + Config.OpponentGuardChance)
+	else if (Roll < AttackChance + GuardChance)
 	{
 		GuardHitsTaken = 0;
 		EnterOpponentState(EOpponentCombatState::Guarding, RandRange(Config.OpponentGuardMinSeconds, Config.OpponentGuardMaxSeconds));
 	}
 	else
 	{
-		EnterOpponentState(EOpponentCombatState::Idle, RandRange(Config.OpponentIdleMinSeconds, Config.OpponentIdleMaxSeconds));
+		EnterOpponentState(EOpponentCombatState::Idle, IdleDuration());
 	}
 }
 
 void FBoxingCombatModel::StartOpponentAttack()
 {
 	LastAttackStartTime = Now;
-	EnterOpponentState(EOpponentCombatState::WindUp, Config.OpponentWindUpSeconds);
+	EnterOpponentState(EOpponentCombatState::WindUp, WindUpDuration());
 	Emit(EBoxingEventType::OpponentWindUp);
 }
 
@@ -438,6 +441,35 @@ FBoxingCombatEvent& FBoxingCombatModel::Emit(EBoxingEventType Type)
 	return E;
 }
 
+float FBoxingCombatModel::IdleDuration()
+{
+	return RandRange(Config.OpponentIdleMinSeconds, Config.OpponentIdleMaxSeconds) * Tactics.IdleTime;
+}
+
+void FBoxingCombatModel::FinishSession()
+{
+	if (Phase == EBoxingSessionPhase::NotStarted || Phase == EBoxingSessionPhase::Finished)
+	{
+		return;
+	}
+	if (bPaused)
+	{
+		bPaused = false;
+		Emit(EBoxingEventType::PauseChanged).bFlag = false;
+	}
+	if (bGuard)
+	{
+		bGuard = false;
+		Emit(EBoxingEventType::GuardChanged).bFlag = false;
+	}
+	DodgeEndTime = -1.0;
+	Combo = 0;
+	bEndedEarly = true;
+	EnterOpponentState(EOpponentCombatState::Idle, 1000.f);
+	EnterPhase(EBoxingSessionPhase::Finished, 0.f);
+	Emit(EBoxingEventType::SessionFinished);
+}
+
 float FBoxingCombatModel::RandRange(float Min, float Max)
 {
 	return Min + (Max - Min) * Random.FRand();
@@ -480,5 +512,8 @@ FBoxingCombatSnapshot FBoxingCombatModel::MakeSnapshot() const
 	S.HitsTaken = HitsTaken;
 	S.StrikesBlocked = StrikesBlocked;
 	S.StrikesDodged = StrikesDodged;
+	S.Tactics = Tactics;
+	S.OpponentWindUpSeconds = WindUpDuration();
+	S.bEndedEarly = bEndedEarly;
 	return S;
 }

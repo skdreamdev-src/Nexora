@@ -4,6 +4,7 @@
 #include "Animation/AnimSequence.h"
 #include "Characters/NexoraBoxerAnimInstance.h"
 #include "Combat/BoxingCombatSubsystem.h"
+#include "Components/AudioComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -17,6 +18,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Visual/NexoraShapeKit.h"
+#include "Settings/NexoraUserSettings.h"
 
 using namespace NexoraShapes;
 
@@ -33,6 +35,7 @@ namespace
 ANexoraOpponentBoxer::ANexoraOpponentBoxer()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	Tags.Add(TEXT("NexoraCharacter")); // other activities find characters by this tag, not by class
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);
@@ -43,6 +46,10 @@ ANexoraOpponentBoxer::ANexoraOpponentBoxer()
 	Body->SetGenerateOverlapEvents(false);
 	Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 	CharacterMesh = TSoftObjectPtr<USkeletalMesh>(FSoftObjectPath(TEXT("/Game/Nexora/Characters/Opponent01/SK_Opponent01.SK_Opponent01")));
+	Voice = CreateDefaultSubobject<UAudioComponent>(TEXT("Voice"));
+	Voice->SetupAttachment(Body, TEXT("head"));
+	Voice->bAutoActivate = false;
+	Voice->bAllowSpatialization = true;
 	BodyPivot = CreateDefaultSubobject<USceneComponent>(TEXT("BodyPivot"));
 	BodyPivot->SetupAttachment(Root);
 	BodyPivot->SetRelativeLocation(FVector(0, 0, PelvisZ));
@@ -210,7 +217,9 @@ void ANexoraOpponentBoxer::UpdateCharacter(float DeltaSeconds, const FBoxingComb
 	{
 		if (UMaterialInstanceDynamic* Mid = GloveMaterials[I])
 		{
-			Mid->SetVectorParameterValue(TEXT("Emissive"), I == Hand ? TelegraphColor * (TelegraphNits * Telegraph) : FLinearColor::Black);
+			const UNexoraUserSettings* Settings = UNexoraUserSettings::Get();
+			const float Boost = Settings && Settings->bHighContrastTelegraph ? 2.5f : 1.f;
+			Mid->SetVectorParameterValue(TEXT("Emissive"), I == Hand ? TelegraphColor * (TelegraphNits * Boost * Telegraph) : FLinearColor::Black);
 		}
 	}
 	if (Telegraph > 0.5f && !bLoggedTelegraph)
@@ -278,6 +287,7 @@ void ANexoraOpponentBoxer::Tick(float DeltaSeconds)
 	}
 
 	const FBoxingCombatSnapshot Snapshot = Combat.IsValid() ? Combat->GetSnapshot() : FBoxingCombatSnapshot();
+	UpdateMouth(DeltaSeconds);
 	if (bCharacterMode)
 	{
 		UpdateCharacter(DeltaSeconds, Snapshot);
@@ -482,4 +492,81 @@ void ANexoraOpponentBoxer::ApplyLook(float HitFlash, float WindUpGlow)
 	ApplySurface(Shorts, ShortsColor, 0.6f);
 	ApplySurface(Waistband, FLinearColor(0.75f, 0.75f, 0.75f), 0.5f);
 	ApplySurface(Hair, FLinearColor(0.015f, 0.01f, 0.008f), 0.8f);
+}
+
+// ---------------------------------------------------------------- speech
+
+void ANexoraOpponentBoxer::PlaySpeech(USoundBase* Sound, const TArray<uint8>& Envelope, int32 EnvelopeFps, float Seconds)
+{
+	StopSpeech();
+	SpeechEnvelope = Envelope;
+	SpeechFps = FMath::Max(1, EnvelopeFps);
+	SpeechSeconds = Seconds;
+	SpeechStart = GetWorld() ? GetWorld()->GetRealTimeSeconds() : 0.0;
+	bHasMouthMorph = bCharacterMode && Body->GetSkeletalMeshAsset() && Body->GetSkeletalMeshAsset()->FindMorphTarget(TEXT("MouthOpen"));
+	if (Sound)
+	{
+		Voice->SetSound(Sound);
+		Voice->Play();
+	}
+}
+
+void ANexoraOpponentBoxer::StopSpeech()
+{
+	if (Voice && Voice->IsPlaying())
+	{
+		Voice->Stop();
+	}
+	SpeechStart = -1.0;
+}
+
+void ANexoraOpponentBoxer::ExtendSpeech(const TArray<uint8>& MoreEnvelope, float MoreSeconds)
+{
+	if (SpeechStart < 0.0)
+	{
+		return;
+	}
+	// The envelope is indexed by time: pad it to the current end before appending.
+	const int32 EndFrame = FMath::CeilToInt(SpeechSeconds * SpeechFps);
+	if (SpeechEnvelope.Num() < EndFrame)
+	{
+		SpeechEnvelope.AddZeroed(EndFrame - SpeechEnvelope.Num());
+	}
+	SpeechEnvelope.Append(MoreEnvelope);
+	SpeechSeconds += MoreSeconds;
+}
+
+bool ANexoraOpponentBoxer::IsSpeaking() const
+{
+	return SpeechStart >= 0.0 && GetWorld() && GetWorld()->GetRealTimeSeconds() - SpeechStart < SpeechSeconds;
+}
+
+void ANexoraOpponentBoxer::UpdateMouth(float DeltaSeconds)
+{
+	float Target = 0.f;
+	if (SpeechStart >= 0.0 && GetWorld())
+	{
+		const double T = GetWorld()->GetRealTimeSeconds() - SpeechStart;
+		if (T >= SpeechSeconds)
+		{
+			SpeechStart = -1.0;
+			// A procedural (synthesized) wave keeps its component alive: stop it at the end of the line.
+			if (Voice && Voice->IsPlaying())
+			{
+				Voice->Stop();
+			}
+		}
+		else if (SpeechEnvelope.Num() > 0)
+		{
+			const int32 Frame = FMath::Clamp(FMath::FloorToInt(T * SpeechFps), 0, SpeechEnvelope.Num() - 1);
+			Target = SpeechEnvelope[Frame] / 255.f;
+		}
+	}
+	// Quick to open, a little slower to close: reads as speech rather than flapping.
+	const float Rate = Target > MouthOpen ? 30.f : 14.f;
+	MouthOpen = FMath::FInterpTo(MouthOpen, Target, DeltaSeconds, Rate);
+	if (bHasMouthMorph)
+	{
+		Body->SetMorphTarget(TEXT("MouthOpen"), MouthOpen * 0.85f);
+	}
 }

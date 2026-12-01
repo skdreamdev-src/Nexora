@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-01 (Phases G-L)_
 
 ## Environment (Phase A — inspected 2026-11-30)
 
@@ -172,30 +172,110 @@ _Last updated: 2026-12-01_
   - **Windows PowerShell 5.1:** a native program's stderr becomes terminating errors under
     `ErrorActionPreference=Stop`, so Blender runs through `Start-Process` with redirect files.
 
+- **Phase G, voice pipeline (2026-12-01): verified end to end with the real voice service.**
+  - Voice Link Protocol v1 (`Documentation/Technical/Voice_Link_Protocol.md`): NDJSON over TCP
+    on 127.0.0.1:47781, validated on both sides; the game never waits for it.
+  - `VoiceService/` (Python):
+    - microphone capture (sounddevice), an energy voice-activity detector with an adaptive
+      floor and push-to-talk;
+    - local Whisper speech recognition (faster-whisper `base.en`; `small` measured about 3x
+      slower under the game's load);
+    - Kokoro-82M voice (`bm_george`), streamed sentence by sentence so speech starts after
+      the first sentence; Windows System.Speech as a fallback; subtitles if neither works;
+    - dialogue providers: Anthropic (official SDK, structured JSON, `effort=low`, server-side
+      refusal fallback, no retries), Ollama (local), mock (tests), none;
+    - 51 pytest tests.
+  - The persona file (`UnrealProject/Data/Personas/Opponent01.json`) is the single source for
+    the game, the voice and the model prompt. Its 119 lines were recorded with Kokoro and
+    transcribed back with Whisper; one ambiguous line was reworded until all 119 matched.
+  - Game side (`NexoraCore` + `NexoraBoxing`): link client and voice subsystem (microphone off
+    until the player allows it), intent classifier (taunt, boast, praise, respect, questions,
+    abuse, commands), allowlisted voice commands (pause, resume, start; ending the session
+    asks to confirm), a validator for generated lines (length, sentences, markup, profanity,
+    persona taboo words, "as an AI", repeats, action allowlist), a line selector without
+    repeats, subtitles for both speakers, a mouth envelope per line, typed chat (T).
+  - Voice smoke test (`Scripts/run_voice_smoke_test.ps1`): the real service speaks seven
+    phrases with another voice, with background noise and at real-time pace, into its own
+    detector and Whisper. Result: 7/7 understood (confidence 0.78-0.96), "pause" and "resume"
+    applied, 4 model replies (mock provider) validated and spoken, recorded takes played,
+    subtitles for both sides. Speech recognition took 2.0-4.5 s per phrase while the game ran
+    (5-10 s with `small`); two of the synthesized replies arrived after the 3.5 s budget and
+    were shown as subtitles, as designed.
+- **Phase H, personality and bounded combat influence (2026-12-01): verified by tests.**
+  - Four bounded values (anger, confidence, focus, respect) move with what is said and what
+    happens in the fight, decay to the persona's baseline, and give a mood with hysteresis.
+  - Mood and validated dialogue actions ("press", "cover_up", "taunt", "back_off", 6 s) map to
+    clamped tactics in the combat model: attack/guard/retaliate chances, idle time, attack gap,
+    wind-up 1.0-1.2x. The telegraph is never shortened.
+  - Barks follow fight events with cooldowns, chances and a 6 s chatter gap; at most two idle
+    nudges per quiet spell; nothing while paused.
+  - Tests: bounds under 5,000 random stimuli, decay, mood transitions, tactics ranges for every
+    mood and action, provoked attacks more and tired less (statistically, same seeds), the
+    model-reply path (accept, reject, timeout, late answer, filler), commands and confirmation.
+- **Phase I, audio (2026-12-01): verified, including a recording of the game's output.**
+  - Sources with licences and SHA-256 in `AudioAssets/Sources/SOURCES.md`: Kenney impact and
+    interface packs (CC0), two Kevin MacLeod tracks (CC BY 4.0, credited in `CREDITS.md` and in
+    the game), a real boxing bell and two gym recordings from freesound (CC0).
+  - `AudioAssets/build_audio.py`: layered punches (Kenney + synthesized body thump + short room
+    tail), synthesized whooshes, the cleanest single bell strike found automatically (one ring
+    to start a round, three to end it), a 90 s seamless gym bed (Whisper found no intelligible
+    speech in either recording), level-matched music.
+  - Sound classes, a settings mix and a dialogue duck; `UBoxingAudioDirector` plays effects
+    with variation (no variant twice in a row, pitch and level spread), opponent sounds
+    spatialized at the ring, music crossfaded by session state.
+  - Audio smoke test: the scripted fight with sound, the master output recorded and analysed:
+    -29 dBFS RMS, peak -8 dBFS (no clipping), the bed never below -36 dBFS, 16 combat
+    transients, the duck engaged and released with each line.
+- **Phase J, UI, settings, accessibility (2026-12-01): verified by driving the real menus.**
+  - Slate front end in `NexoraCore`: hub, first-run safety and microphone consent, settings,
+    calibration (live tracker and microphone checks), controls and safety, credits, pause,
+    results, typed chat. Keyboard, gamepad and mouse.
+  - `UNexoraUserSettings` (GameUserSettings.ini): audio levels, microphone, push-to-talk, device,
+    opponent voice, AI replies, difficulty, rounds, round length, webcam tracking, subtitles and
+    size, reduce flashes, high-contrast telegraph, guard toggle, camera motion. Applied live.
+  - UI smoke test (`Scripts/run_ui_smoke_test.ps1`): 12 steps with simulated key presses, from
+    the first-run screen to the fight, pause, results and back to the hub; screenshots in
+    `Documentation/Media/phase-j-*.png`. The player's settings are restored afterwards.
+- **Phase K, profiling, packaging, docs (2026-12-01).** Smoke results report frame time and
+  memory (about 2.3 GB, 3-9 FPS on this integrated GPU). `Scripts/package_game.ps1` packages
+  for Windows and smoke-tests the package. User guide: `Documentation/User_Guide.md`.
+- **Phase L, more games (2026-12-01): verified.**
+  - Activity registry and hub; "Reflex Lights" in its own module `NexoraDrills`, which depends
+    only on `NexoraCore` (characters are found by tag, not by the boxing class).
+  - Drill smoke test: a scripted player answering after 350 ms (every tenth answer wrong):
+    11 cues, 10 hits, 1 wrong, 387 ms average, the board lit, results shown.
+- Problems found and fixed in Phases G-L:
+  - The first voice smoke run: Whisper `small` took 5-10 s per phrase under the game's load
+    and one-shot synthesis missed the budget. Fixed with `base.en` and sentence streaming.
+  - A test helper returned pointers into a temporary array (dangling); found by a failing test.
+  - The idle nudge fired on the first frame (clock starting at 0) and repeated every 15 s.
+  - Unreal mutes its output when the window is not focused, so the first audio recording was
+    silent. The audio test now runs with `UnfocusedVolumeMultiplier=1`; players keep the
+    default (muted in the background).
+  - Settings: a first UI test pressed Left on every frame while the mouse cursor (which moves
+    focus) was over other rows; the damaged values then survived a migration because
+    `LoadConfig` keeps in-memory values for keys missing from the file. Fixed: explicit focus,
+    one key press, full settings snapshot and restore in the test, the version cleared before
+    each load, literal defaults.
+  - The drill's gloves were just outside the view (smaller than the boxing gloves).
+
 ## In progress
-- Nothing running. Next: Phase G (voice pipeline: speech recognition, dialogue routing, LLM
-  provider abstraction, text-to-speech, fallbacks).
+- Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or
+  people (see TASKS.md and the limitations below).
 
-## Known limitations of the tracker
-- **Never run against a real camera** (none on this machine). Recognition accuracy is unknown;
-  punch detection leans on MediaPipe's noisy wrist depth (`z`) and all thresholds are tuned on
-  synthetic data — they must be re-tuned with real footage.
-- Uses `opencv-contrib-python` (mediapipe dependency; GUI needed for preview), not the headless build.
-- Pose model licence must be confirmed before release (see `Assets/ASSET_MANIFEST.csv`).
-
-## Known limitations of the tracking integration
-- Not yet used with a real webcam or by a person: the tracker's recognition quality is unknown
-  (see above). Everything from the UDP datagram onwards is verified.
-- Events are dispatched once per frame, so input latency includes up to one frame. That is
-  100-170 ms at this machine's 6-10 FPS; anything over 500 ms is dropped.
-- There is no calibration screen in the game yet: the tracker's preview window guides
-  calibration, and the HUD only says "calibrating" or "tracking lost". A calibration widget
-  is planned for Phase J.
-- Starting, restarting and pausing still need keyboard or gamepad, since there is no gesture
-  for them. The tracker is started separately (`python -m nexora_tracking run`); the game does
-  not launch it.
-- The overlay's datagrams/s only counts datagrams already processed, so during very long frames
-  (over 1 s) it can read 0 while heartbeats are arriving.
+## Known limitations of voice, personality, audio and UI
+- No physical microphone or webcam on the development machine: both were verified with
+  synthetic input through the real pipelines. Thresholds may need tuning with real players.
+- The Anthropic provider is tested against a local fake of the Messages API, not the live API
+  (no credentials on this machine). The default model is configurable in `VoiceService/config`.
+- On this CPU, speech recognition takes 2-4.5 s and synthesis about 1 s per second of speech
+  while the game runs; on a faster PC both drop sharply. Late synthesized lines fall back to
+  subtitles.
+- The character has no mouth shape yet: the game computes the mouth envelope and drives a
+  "MouthOpen" morph target when the mesh has one.
+- The voice has no emotion control; mood shows in tempo and wording only.
+- Audio levels were verified numerically, not by listening on good speakers.
+- No screen-reader support in the menus.
 
 ## Known limitations of the character and animation
 - The animation is scripted pose-to-pose (IK keys, Bezier easing), not motion capture. It reads

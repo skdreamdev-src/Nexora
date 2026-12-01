@@ -71,6 +71,13 @@ void UBoxingCombatSubsystem::TogglePause()
 	SetCombatPaused(!Model.IsPaused());
 }
 
+void UBoxingCombatSubsystem::FinishSession()
+{
+	Model.FinishSession();
+	UE_LOG(LogNexora, Log, TEXT("Boxing session ended early by the player."));
+	FlushEvents();
+}
+
 FBoxingCombatSnapshot UBoxingCombatSubsystem::GetSnapshot() const
 {
 	return Model.MakeSnapshot();
