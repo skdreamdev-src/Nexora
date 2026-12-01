@@ -22,6 +22,12 @@ The same credit is shown in the game (hub > Credits).
 - Boxing bell: TRP, https://freesound.org/s/571096/, CC0.
 - Gym ambience: gladkiy, https://freesound.org/s/338289/, and Pfannkuchn, https://freesound.org/s/360629/, CC0.
 
+## Made for Nexora
+
+- The Beat Pads track, the referee whistle, the ball kick (with a Kenney layer) and the quiz
+  chimes are synthesized by `AudioAssets/build_audio.py`; the 18 Corner Quiz questions and Tobi's
+  quiz lines are original.
+
 ## Voice and speech
 
 - Opponent voice: Kokoro-82M by hexgrad (Apache-2.0), run with kokoro-onnx (MIT).

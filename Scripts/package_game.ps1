@@ -4,7 +4,8 @@
 
   Output: <repo>\Packaged\Windows\Nexora.exe (gitignored). Calls AutomationTool.exe directly
   (RunUAT.bat mis-parses the parentheses in this workspace's path). After packaging it runs
-  the packaged game with -NexoraSmokeTest and then -NexoraUiSmoke, and reports both results.
+  the packaged game with -NexoraSmokeTest and -NexoraUiSmoke, then each of the hub's other seven
+  games (Scripts\run_games_smoke_test.ps1 -Packaged), and reports the results.
 
   -Configuration Development|Shipping   (Shipping strips logs and the console; the smoke tests
                                          need Development to read their result line)
@@ -74,4 +75,8 @@ foreach ($mode in @(@{ Flag = "-NexoraSmokeTest"; Tag = "NEXORA_SMOKE_TEST" }, @
 }
 if ($results -contains $false) { exit 1 }
 Write-Host "Packaged game: both smoke tests PASS"
+# The hub's seven other games, each launched from the hub inside the package.
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "run_games_smoke_test.ps1") -Packaged
+if ($LASTEXITCODE -ne 0) { Write-Host "Packaged game: a game's smoke test failed"; exit 1 }
+Write-Host "Packaged game: all smoke tests PASS"
 exit 0

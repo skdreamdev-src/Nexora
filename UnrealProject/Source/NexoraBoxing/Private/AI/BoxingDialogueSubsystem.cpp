@@ -2,6 +2,7 @@
 #include "AI/BoxingDialogueSubsystem.h"
 
 #include "Characters/NexoraOpponentBoxer.h"
+#include "Game/NexoraBoxingGameMode.h"
 #include "Combat/BoxingCombatSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -104,6 +105,13 @@ void UBoxingDialogueSubsystem::LoadVoiceTakes()
 void UBoxingDialogueSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+	if (!Cast<ANexoraBoxingGameMode>(InWorld.GetAuthGameMode()))
+	{
+		// Another game runs in this world (the hub's drills, the quiz): no boxing talk.
+		bActive = false;
+		UE_LOG(LogNexora, Log, TEXT("Dialogue: inactive (not a boxing session)"));
+		return;
+	}
 	if (UBoxingCombatSubsystem* C = InWorld.GetSubsystem<UBoxingCombatSubsystem>())
 	{
 		Combat = C;
@@ -169,6 +177,10 @@ ANexoraOpponentBoxer* UBoxingDialogueSubsystem::FindOpponent() const
 void UBoxingDialogueSubsystem::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (!bActive)
+	{
+		return;
+	}
 	UBoxingCombatSubsystem* C = Combat.Get();
 	const FBoxingCombatSnapshot Snap = C ? C->GetSnapshot() : FBoxingCombatSnapshot();
 	const UNexoraVoiceSubsystem* V = Voice.Get();
@@ -219,6 +231,10 @@ void UBoxingDialogueSubsystem::HandleUtterance(const FNexoraUtterance& U)
 
 void UBoxingDialogueSubsystem::SubmitTypedLine(const FString& Text)
 {
+	if (!bActive)
+	{
+		return;
+	}
 	if (UNexoraVoiceSubsystem* V = Voice.Get())
 	{
 		V->SubmitTypedLine(Text); // broadcasts back to HandleUtterance

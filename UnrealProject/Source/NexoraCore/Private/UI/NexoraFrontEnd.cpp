@@ -21,6 +21,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SSpacer.h"
+#include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
@@ -398,19 +399,47 @@ TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildFrame(const FText& Title, con
 	return O;
 }
 
+TSharedRef<SWidget> UNexoraFrontEndSubsystem::MakeItem(const FNexoraMenuItem& Item)
+{
+	const FText Hint = Item.Hint;
+	TFunction<void()> Action = Item.Action;
+	return SNew(SNexoraItem)
+		.Label(Item.Label)
+		.Detail(Item.Detail)
+		.Accent(Item.Accent)
+		.OnActivate([this, Action]() { if (PlayUiSound) PlayUiSound(TEXT("select")); if (Action) Action(); })
+		.OnFocus([this, Hint]() { FocusedHint = Hint; if (PlayUiSound) PlayUiSound(TEXT("move")); });
+}
+
+TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildHub(const TArray<FNexoraMenuItem>& Games, const TArray<FNexoraMenuItem>& System)
+{
+	TSharedRef<SUniformGridPanel> Grid = SNew(SUniformGridPanel).SlotPadding(FMargin(5.f, 4.f));
+	for (int32 i = 0; i < Games.Num(); ++i)
+	{
+		TSharedRef<SWidget> W = MakeItem(Games[i]);
+		if (!FirstFocus.IsValid())
+		{
+			FirstFocus = W;
+		}
+		Grid->AddSlot(i % 2, i / 2)[W];
+	}
+	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	for (const FNexoraMenuItem& Item : System)
+	{
+		Row->AddSlot().FillWidth(1.f).Padding(5.f, 0.f)[MakeItem(Item)];
+	}
+	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Grid]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)[Row];
+	return BuildFrame(LOCTEXT("HubTitle", "NEXORA"), FText::Format(LOCTEXT("HubSub", "{0} games. Move, speak, play. Choose one."), Games.Num()), Box, false, 1180.f);
+}
+
 TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildItems(const TArray<FNexoraMenuItem>& Items, TSharedPtr<SWidget>& OutFirst)
 {
 	TSharedRef<SScrollBox> List = SNew(SScrollBox).ScrollWhenFocusChanges(EScrollWhenFocusChanges::AnimatedScroll);
 	for (const FNexoraMenuItem& Item : Items)
 	{
-		const FText Hint = Item.Hint;
-		TFunction<void()> Action = Item.Action;
-		TSharedRef<SNexoraItem> W = SNew(SNexoraItem)
-			.Label(Item.Label)
-			.Detail(Item.Detail)
-			.Accent(Item.Accent)
-			.OnActivate([this, Action]() { if (PlayUiSound) PlayUiSound(TEXT("select")); if (Action) Action(); })
-			.OnFocus([this, Hint]() { FocusedHint = Hint; if (PlayUiSound) PlayUiSound(TEXT("move")); });
+		TSharedRef<SWidget> W = MakeItem(Item);
 		if (!OutFirst.IsValid())
 		{
 			OutFirst = W;
@@ -458,16 +487,12 @@ void UNexoraFrontEndSubsystem::ReplaceWith(const FNexoraMenu& Menu)
 
 void UNexoraFrontEndSubsystem::ShowHub()
 {
-	FNexoraMenu M;
-	M.Name = TEXT("hub");
-	M.Title = LOCTEXT("HubTitle", "NEXORA");
-	M.Subtitle = LOCTEXT("HubSub", "Interactive games. Move, speak, play. Choose an activity.");
-	M.bDim = false;
+	TArray<FNexoraMenuItem> Games, System;
 	for (const FNexoraActivity& A : FNexoraActivityRegistry::GetAll())
 	{
 		FNexoraMenuItem I;
 		I.Label = A.Title;
-		I.Detail = FText::Format(LOCTEXT("Card", "{0}\n{1}   |   {2}   |   {3}"), A.Tagline, A.Inputs, A.Duration, A.Difficulty);
+		I.Detail = FText::Format(LOCTEXT("Card", "{0}\n{1}   |   {2}"), A.Tagline, A.Inputs, A.Duration);
 		I.Hint = A.Description;
 		I.Accent = A.Accent;
 		const FName Id = A.Id;
@@ -480,12 +505,12 @@ void UNexoraFrontEndSubsystem::ShowHub()
 			}
 			FNexoraActivityRegistry::Launch(GetGameInstance(), Id);
 		};
-		M.Items.Add(I);
+		Games.Add(I);
 	}
-	M.Items.Add({ LOCTEXT("Calib", "Calibration"), LOCTEXT("CalibHint", "Set up the webcam and microphone, and check that your moves are seen."), FText(), [this]() { ShowCalibration(); } });
-	M.Items.Add({ LOCTEXT("Settings", "Settings"), LOCTEXT("SettingsHint", "Audio, voice and microphone, gameplay, accessibility."), FText(), [this]() { ShowSettings(); } });
-	M.Items.Add({ LOCTEXT("Controls", "Controls and safety"), LOCTEXT("ControlsHint", "Keys, gamepad, webcam moves, voice commands, play space."), FText(), [this]() { ShowControls(); } });
-	M.Items.Add({ LOCTEXT("Credits", "Credits"), LOCTEXT("CreditsHint", "Music, sounds, voice and the people whose free work this game uses."), FText(), [this]()
+	System.Add({ LOCTEXT("Calib", "Calibration"), LOCTEXT("CalibHint", "Set up the webcam and microphone, and check that your moves are seen."), FText(), [this]() { ShowCalibration(); } });
+	System.Add({ LOCTEXT("Settings", "Settings"), LOCTEXT("SettingsHint", "Audio, voice and microphone, gameplay, accessibility."), FText(), [this]() { ShowSettings(); } });
+	System.Add({ LOCTEXT("Controls", "Controls and safety"), LOCTEXT("ControlsHint", "Keys, gamepad, webcam moves, voice commands, play space."), FText(), [this]() { ShowControls(); } });
+	System.Add({ LOCTEXT("Credits", "Credits"), LOCTEXT("CreditsHint", "Music, sounds, voice and the people whose free work this game uses."), FText(), [this]()
 	{
 		FNexoraMenu C;
 		C.Name = TEXT("credits");
@@ -496,17 +521,24 @@ void UNexoraFrontEndSubsystem::ShowHub()
 			LOCTEXT("Cr2", "Sound effects and interface sounds: Kenney (kenney.nl), CC0. Boxing bell: TRP (freesound.org/s/571096), CC0. Gym ambience: gladkiy (freesound.org/s/338289) and Pfannkuchn (freesound.org/s/360629), CC0."),
 			LOCTEXT("Cr3", "Opponent voice: Kokoro-82M by hexgrad (Apache-2.0), run with kokoro-onnx. Speech recognition: Whisper by OpenAI via faster-whisper (MIT)."),
 			LOCTEXT("Cr4", "Character base: MakeHuman / MPFB assets (CC0). Pose tracking: Google MediaPipe (Apache-2.0)."),
-			LOCTEXT("Cr5", "Characters, persona, dialogue, animation and game design are original to the Nexora project; any resemblance to real people is unintended."),
+			LOCTEXT("Cr5", "Characters, persona, dialogue, quiz questions, animation and game design are original to the Nexora project; any resemblance to real people is unintended."),
+			LOCTEXT("Cr6", "The Beat Pads track, the whistle, the kick and the quiz chimes are synthesized for Nexora by AudioAssets/build_audio.py."),
 		};
 		C.Items.Add({ LOCTEXT("Back", "Back"), FText(), FText(), [this]() { Back(); } });
 		ShowMenu(C);
 	} });
-	M.Items.Add({ LOCTEXT("Quit", "Quit"), LOCTEXT("QuitHint", "Close Nexora."), FText(), [this]()
+	System.Add({ LOCTEXT("Quit", "Quit"), LOCTEXT("QuitHint", "Close Nexora."), FText(), [this]()
 	{
 		UKismetSystemLibrary::QuitGame(GetGameInstance(), GetGameInstance()->GetFirstLocalPlayerController(), EQuitPreference::Quit, false);
 	} });
-	M.OnBack = []() {}; // the hub is the root
-	ReplaceWith(M);
+	FScreen S;
+	S.Name = TEXT("hub");
+	S.Items = Games;
+	S.Items.Append(System);
+	S.OnBack = []() {}; // the hub is the root
+	S.Build = [this, Games, System]() { return BuildHub(Games, System); };
+	Stack.Reset();
+	Push(MoveTemp(S));
 }
 
 void UNexoraFrontEndSubsystem::ShowControls()

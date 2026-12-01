@@ -393,19 +393,192 @@ def build_music(report):
     report["music"] = made
 
 
+# --------------------------------------------------------------------------- the hub's games
+
+BEAT_BPM = 112.0       # must match FBeatConfig (UnrealProject/Source/NexoraDrills/Public/Games/BeatPadsModel.h)
+BEAT_COUNT_IN = 4
+BEAT_BARS = 32
+
+
+def tone(freq, seconds, rate=RATE, harmonics=((1, 1.0),), decay=6.0):
+    t = np.arange(int(rate * seconds)) / rate
+    x = sum(a * np.sin(2 * math.pi * freq * h * t) for h, a in harmonics)
+    return (x * np.exp(-t * decay)).astype(np.float32)
+
+
+def bandlimited(kind, freq, t, cutoff):
+    """A saw or square wave with only the harmonics below `cutoff` (a filtered synth tone, vectorised)."""
+    x = np.zeros_like(t)
+    k = 1
+    while k * freq < cutoff:
+        if kind == "saw":
+            x += ((-1) ** (k + 1)) * np.sin(2 * math.pi * k * freq * t) / k
+        elif k % 2 == 1:
+            x += np.sin(2 * math.pi * k * freq * t) / k
+        k += 1
+    return (x * (2 / math.pi if kind == "saw" else 4 / math.pi)).astype(np.float32)
+
+
+def whistle(seconds=0.75, seed=0):
+    """A referee's pea whistle: a ~2.9 kHz tone with the pea's fast warble, and breath noise."""
+    rng = np.random.default_rng(300 + seed)
+    t = np.arange(int(RATE * seconds)) / RATE
+    warble = 1 + 0.035 * np.sin(2 * math.pi * 27 * t + rng.uniform(0, 6)) + 0.01 * np.sin(2 * math.pi * 61 * t)
+    phase = 2 * math.pi * np.cumsum(2900 * warble) / RATE
+    body = np.sin(phase) + 0.25 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase)
+    am = 0.75 + 0.25 * np.sin(2 * math.pi * 27 * t)
+    breath = biquad(rng.normal(0, 1, len(t)).astype(np.float32), "bandpass", 3000, q=0.8) * 0.25
+    env = np.minimum(1, t / 0.025) * np.minimum(1, (seconds - t) / 0.06)
+    return fade(((body * am + breath) * env).astype(np.float32), 2, 20)
+
+
+def build_games(report):
+    """Sounds for the hub's games: ball kick, whistle, quiz chimes (all original or CC0-based)."""
+    out = OUT / "Sfx"
+    made = {}
+    kick = with_room(layer(kenney("impactSoft_heavy_000"), thump(62, 150, -6, 2)), 0.08)
+    write(out / "SFX_Kick.wav", to_peak(fade(trim(kick), 1, 30), -3.0))
+    made["SFX_Kick"] = "Kenney impactSoft_heavy_000 + synthesized thump"
+    write(out / "SFX_Whistle.wav", to_peak(with_room(whistle(), 0.15), -4.0))
+    made["SFX_Whistle"] = "synthesized pea whistle"
+    # Quiz: a bright rising two-note chime for right, a soft falling buzz for wrong.
+    bell = ((1, 1.0), (2, 0.35), (3, 0.12), (4.2, 0.05))
+    right = np.zeros(int(RATE * 0.9), np.float32)
+    for i, f in enumerate((880.0, 1318.5)):
+        n = tone(f, 0.75, harmonics=bell, decay=5.0)
+        right[int(i * 0.14 * RATE): int(i * 0.14 * RATE) + len(n)] += n[: len(right) - int(i * 0.14 * RATE)]
+    write(out / "SFX_QuizRight.wav", to_peak(with_room(right, 0.12), -6.0))
+    wrong = np.zeros(int(RATE * 0.6), np.float32)
+    for i, f in enumerate((233.1, 185.0)):
+        t = np.arange(int(RATE * 0.26)) / RATE
+        n = (bandlimited("square", f, t, 900) * 0.5 + np.sin(2 * math.pi * f * t) * 0.5) * np.exp(-t * 4)
+        wrong[int(i * 0.24 * RATE): int(i * 0.24 * RATE) + len(n)] += n
+    write(out / "SFX_QuizWrong.wav", to_peak(fade(wrong, 2, 40), -8.0))
+    made["SFX_QuizRight"] = made["SFX_QuizWrong"] = "synthesized chime"
+    report["games"] = made
+
+
+def build_beat_track(report):
+    """Beat Pads' track: an original, fully synthesized training beat at exactly BEAT_BPM.
+    A four-beat count-in (sticks), then BEAT_BARS bars whose sections follow the chart: warm-up
+    (kick and hats), groove (+ clap and bass), slips (+ arpeggio), combos (+ pad), finale (all)."""
+    rate = 48000
+    beat = 60.0 / BEAT_BPM
+    total_beats = BEAT_COUNT_IN + BEAT_BARS * 4
+    n = int((total_beats * beat + 2.5) * rate)
+    L = np.zeros(n, np.float32)
+    R = np.zeros(n, np.float32)
+    rng = np.random.default_rng(112)
+
+    def put(x, t, gain=1.0, pan=0.0):
+        i = int(round(t * rate))
+        if i >= n:
+            return
+        x = x[: n - i] * gain
+        L[i: i + len(x)] += x * math.sqrt(0.5 * (1 - pan))
+        R[i: i + len(x)] += x * math.sqrt(0.5 * (1 + pan))
+
+    cache = {}
+
+    def variant(name, make, count=4):
+        key = (name, rng.integers(0, count) if count > 1 else 0)
+        if key not in cache:
+            cache[key] = make()
+        return cache[key]
+
+    def kick():
+        return variant("kick", make_kick, 1)
+
+    def clap():
+        return variant("clap", make_clap)
+
+    def hat(open_=False):
+        return variant("hat_open" if open_ else "hat", lambda: make_hat(open_))
+
+    def sticks():
+        return variant("sticks", make_sticks, 1)
+
+    def make_kick():
+        t = np.arange(int(0.42 * rate)) / rate
+        f = 45 + 85 * np.exp(-t * 28)
+        body = np.sin(2 * math.pi * np.cumsum(f) / rate) * np.exp(-t * 7)
+        click = rng.normal(0, 1, len(t)) * np.exp(-t * 400) * 0.3
+        return (body + click).astype(np.float32)
+
+    def make_clap():
+        t = np.arange(int(0.25 * rate)) / rate
+        noise = rng.normal(0, 1, len(t)).astype(np.float32)
+        bursts = sum(np.exp(-np.maximum(t - d, 0) * 60) * (t >= d) for d in (0.0, 0.011, 0.022))
+        x = biquad(noise, "bandpass", 1500, q=0.9) * (bursts * 0.5 + np.exp(-t * 18) * 0.5)
+        return (x + 0.25 * np.sin(2 * math.pi * 190 * t) * np.exp(-t * 30)).astype(np.float32)
+
+    def make_hat(open_):
+        t = np.arange(int((0.28 if open_ else 0.06) * rate)) / rate
+        x = biquad(rng.normal(0, 1, len(t)).astype(np.float32), "highpass", 7000, q=0.7)
+        return (x * np.exp(-t * (12 if open_ else 70))).astype(np.float32)
+
+    def make_sticks():
+        t = np.arange(int(0.08 * rate)) / rate
+        return (np.sin(2 * math.pi * 2200 * t) * np.exp(-t * 60) + biquad(rng.normal(0, 1, len(t)).astype(np.float32), "bandpass", 3500) * np.exp(-t * 90) * 0.5).astype(np.float32)
+
+    def saw(freq, seconds, cutoff, decay=3.0):
+        t = np.arange(int(seconds * rate)) / rate
+        return (bandlimited("saw", freq, t, cutoff) * np.minimum(1, t / 0.005) * np.exp(-t * decay)).astype(np.float32)
+
+    # A minor: Am - F - C - G, one chord per bar.
+    roots = [110.0, 87.31, 130.81, 98.0]
+    chords = [(220.0, 261.63, 329.63), (174.61, 220.0, 261.63), (261.63, 329.63, 392.0), (196.0, 246.94, 293.66)]
+    for b in range(BEAT_COUNT_IN):
+        put(sticks(), b * beat, 0.6 if b < 3 else 0.8)
+    start = BEAT_COUNT_IN * beat
+    for bar in range(BEAT_BARS):
+        p = bar / BEAT_BARS
+        section = 0 if p < 0.125 else 1 if p < 0.375 else 2 if p < 0.625 else 3 if p < 0.875 else 4
+        t0 = start + bar * 4 * beat
+        chord = bar % 4
+        for step in range(8):  # eighth notes
+            t = t0 + step * beat / 2
+            if step % 2 == 0:
+                put(kick(), t, 0.9 if step in (0, 4) else (0.6 if section >= 3 and step == 6 else 0.0))
+            put(hat(open_=(step == 7 and section >= 1)), t, 0.18 if step % 2 else 0.12, pan=0.3)
+            if section >= 1 and step in (2, 6):
+                put(clap(), t, 0.42, pan=-0.1)
+            if section >= 1:
+                note = roots[chord] * (2 if step in (3, 7) and section >= 3 else 1)
+                put(saw(note, beat / 2 * 0.95, 600 + 300 * section), t, 0.28)
+        if section >= 2:  # sixteenth-note arpeggio over the chord
+            for k in range(16):
+                f = chords[chord][k % 3] * (2 if (k // 3) % 2 else 1)
+                put(tone(f, 0.2, harmonics=((1, 1.0), (3, 0.2)), decay=14), t0 + k * beat / 4, 0.07, pan=0.4 if k % 2 else -0.4)
+        if section >= 3:  # a soft pad
+            pad = sum(saw(f, 4 * beat, 900, decay=0.4) * 0.3 for f in chords[chord])
+            put(np.asarray(pad, np.float32) * np.minimum(1, np.arange(len(pad)) / (0.3 * rate)), t0, 0.12)
+    put(kick(), start + BEAT_BARS * 4 * beat, 1.0)  # the last hit
+    put(clap(), start + BEAT_BARS * 4 * beat, 0.5)
+    stereo = np.stack([L, R])
+    stereo = to_rms(stereo, -16.0, ceiling=-1.0)
+    write(OUT / "Music" / "MUS_BeatPads.wav", stereo, rate=rate)
+    report["beat_track"] = {"bpm": BEAT_BPM, "count_in_beats": BEAT_COUNT_IN, "bars": BEAT_BARS,
+                            "seconds": round(stereo.shape[1] / rate, 2), "first_note_s": round(start, 4), "peak_db": round(peak_db(stereo), 2)}
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--check-speech", action="store_true", help="exclude spans with intelligible speech from the ambience (Whisper)")
-    p.add_argument("--only", choices=["effects", "bell", "ui", "ambience", "music"], default=None)
+    p.add_argument("--only", choices=["effects", "bell", "ui", "ambience", "music", "games", "beat"], default=None)
     args = p.parse_args(argv)
     report = {}
     steps = {"effects": build_effects, "bell": build_bell, "ui": build_ui,
-             "ambience": lambda r: build_ambience(r, args.check_speech), "music": build_music}
+             "ambience": lambda r: build_ambience(r, args.check_speech), "music": build_music,
+             "games": build_games, "beat": build_beat_track}
     for name, fn in steps.items():
         if args.only in (None, name):
             print(f"building {name} ...", flush=True)
             fn(report)
-    (OUT / "build_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    path = OUT / "build_report.json"
+    if args.only and path.exists():
+        report = {**json.loads(path.read_text(encoding="utf-8")), **report}
+    path.write_text(json.dumps(report, indent=1), encoding="utf-8")
     files = sorted(str(f.relative_to(OUT)) for f in OUT.rglob("*.wav"))
     print(f"NEXORA_AUDIO_BUILD result=PASS files={len(files)}")
     print(json.dumps(report, indent=1)[:3000])

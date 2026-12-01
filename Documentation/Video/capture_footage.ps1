@@ -2,8 +2,8 @@
 .SYNOPSIS
   Records game footage for the guide video, frame by frame, from the packaged game.
 
-  Runs Packaged\Windows\Nexora.exe twice (the scripted fight, then Reflex Lights launched from
-  the hub) with -dumpmovie (every frame saved as an image) and -UseFixedTimeStep -FPS=30 (each
+  Runs Packaged\Windows\Nexora.exe once per clip (the scripted fight, then each of the other
+  seven games launched from the hub) with -dumpmovie (every frame saved as an image) and -UseFixedTimeStep -FPS=30 (each
   frame advances the game exactly 1/30 s), so the footage is smooth 30 fps however slowly this
   PC renders. -NexoraCueLog logs every sound with its frame number; make_guide_video.py rebuilds
   the soundtrack from that log. The voice service runs during the fight, as with Play Nexora.
@@ -12,7 +12,7 @@
   Needs the packaged game (Scripts\package_game.ps1).
 #>
 [CmdletBinding()]
-param([string[]]$Clips = @("fight", "drill"), [int]$TimeoutMinutes = 40)
+param([string[]]$Clips = @("fight", "drill", "range", "slip", "circuit", "keeper", "quiz", "beat"), [int]$TimeoutMinutes = 40)
 
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -27,6 +27,12 @@ $common = @("-NoNexoraTracking", "-windowed", "-ResX=1280", "-ResY=720", "-nosou
 $modes = @{
     fight = @("-NexoraSmokeTest")
     drill = @("-NexoraDrillSmoke", "-NexoraHubLaunch=ReflexLights", "-NoNexoraVoice")
+    range = @("-NexoraDrillSmoke", "-NexoraHubLaunch=TargetRange", "-NoNexoraVoice")
+    slip = @("-NexoraDrillSmoke", "-NexoraHubLaunch=SlipLine", "-NoNexoraVoice")
+    circuit = @("-NexoraDrillSmoke", "-NexoraHubLaunch=TrainingCircuit", "-NoNexoraVoice")
+    keeper = @("-NexoraDrillSmoke", "-NexoraHubLaunch=Goalkeeper", "-NoNexoraVoice")
+    quiz = @("-NexoraDrillSmoke", "-NexoraHubLaunch=CornerQuiz", "-NoNexoraVoice")
+    beat = @("-NexoraDrillSmoke", "-NexoraHubLaunch=BeatPads", "-NoNexoraVoice")
 }
 
 $voice = $null
@@ -59,7 +65,7 @@ foreach ($clip in $Clips) {
     $frames = @(Get-ChildItem -Path $shots -Recurse -Filter "MovieFrame*.png" -ErrorAction SilentlyContinue | Sort-Object Name)
     foreach ($f in $frames) { Move-Item -LiteralPath $f.FullName -Destination (Join-Path $dest "frames") }
     $cues = @(Select-String -Path $log -Pattern "NEXORA_CUE " -ErrorAction SilentlyContinue).Count
-    $result = Select-String -Path $log -Pattern "(NEXORA_SMOKE_TEST|NEXORA_DRILL_SMOKE) result=\w+" -ErrorAction SilentlyContinue | Select-Object -Last 1
+    $result = Select-String -Path $log -Pattern "(NEXORA_SMOKE_TEST|NEXORA_GAME_SMOKE activity=\w+) result=\w+" -ErrorAction SilentlyContinue | Select-Object -Last 1
     $minutes = [math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
     Write-Host ("  {0}: {1} frames ({2:N1} s of footage), {3} cue log lines, {4}, exit {5}, {6} min" -f $clip, $frames.Count, ($frames.Count / 30.0), $cues,
         $(if ($result) { $result.Matches[0].Value } else { "no result line" }), $g.ExitCode, $minutes)

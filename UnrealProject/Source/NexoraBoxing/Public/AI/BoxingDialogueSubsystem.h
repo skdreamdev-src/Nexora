@@ -88,6 +88,8 @@ private:
 
 	FNexoraPersona Persona;
 	bool bPersonaLoaded = false;
+	/** Only active in a boxing session; other games (the quiz, the drills) handle talk themselves. */
+	bool bActive = true;
 	FBoxingDialogueBrain Brain;
 	FBoxingDialogueAudioStats AudioStats;
 

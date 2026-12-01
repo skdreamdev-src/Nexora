@@ -1,5 +1,7 @@
-// Nexora - drills module (Phase L): "Reflex Lights", a reaction drill. Depends only on the shared
-// services in NexoraCore (input from webcam tracking, menus, settings, the hub), not on boxing.
+// Nexora - games module: the hub's seven games besides boxing (Reflex Lights, Target Range, Slip
+// Line, Training Circuit, Goalkeeper, Corner Quiz, Beat Pads) on a shared drill framework. Depends
+// only on the shared services in NexoraCore (input, tracking, voice, menus, settings, the hub,
+// the persona file), not on boxing.
 
 using UnrealBuildTool;
 
@@ -10,6 +12,6 @@ public class NexoraDrills : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "NexoraCore" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "Json" });
 	}
 }

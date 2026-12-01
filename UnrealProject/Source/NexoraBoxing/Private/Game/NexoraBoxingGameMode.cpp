@@ -154,7 +154,7 @@ void ANexoraBoxingGameMode::OpenFrontEnd()
 		return true;
 	};
 	// Test hook: -NexoraHubLaunch=<activity id> picks that entry in the hub, exactly as a player
-	// would (Scripts/run_drill_smoke_test.ps1 starts Reflex Lights this way).
+	// would (Scripts/run_games_smoke_test.ps1 starts each game this way).
 	FString HubLaunch;
 	if (FParse::Value(FCommandLine::Get(), TEXT("NexoraHubLaunch="), HubLaunch))
 	{
@@ -883,6 +883,17 @@ void ANexoraBoxingGameMode::UiSmokeStep()
 		{
 			FinishUiSmokeTest(TEXT("the boxing activity is not listed in the hub"));
 			return;
+		}
+		{
+			// All eight games are in the hub.
+			const TArray<FNexoraActivity> Games = FNexoraActivityRegistry::GetAll();
+			const TArray<FString> Labels = F->GetItemLabels();
+			const int32 Listed = Games.FilterByPredicate([&Labels](const FNexoraActivity& A) { return Labels.Contains(A.Title.ToString()); }).Num();
+			if (Games.Num() < 8 || Listed != Games.Num())
+			{
+				FinishUiSmokeTest(FString::Printf(TEXT("%d games registered, %d listed in the hub; expected 8"), Games.Num(), Listed));
+				return;
+			}
 		}
 		if (UiShot(TEXT("Hub")))
 		{

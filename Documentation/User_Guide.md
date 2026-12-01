@@ -37,7 +37,7 @@ A narrated guide video shows all of this: [Video/Nexora_Guide.mp4](Video/Nexora_
 3. In the hub, open **Calibration**: stand 1.5-2.5 m from the camera with your face and both
    hands in view, hold your guard still while it calibrates, then try each move until all five
    checks are ticked. Say "hello Tobi" to test the microphone.
-4. Choose **Sparring** (or **Reflex Lights**).
+4. Choose a game: **Sparring**, or one of the seven others (see "The other games" below).
 
 ## Playing the sparring session
 
@@ -61,11 +61,22 @@ his confidence. Voice commands work any time: "pause", "resume", "start the figh
 session" (he asks you to confirm with "yes"). Subtitles show what he says and what the game
 heard you say.
 
-## Reflex Lights
+## The other games
 
-A lamp board calls a move: punch the lit pad (left/right), slip towards the amber arrow, or
-raise your guard for the red lamp. Answer before the lamp fades. The window gets shorter as
-your streak grows and longer after a miss. Results show your average and best reaction time.
+Every game uses the same moves (webcam, keyboard or gamepad): left / right punch (Q / E),
+guard (hold Space), slip left / right (A / D). P or Esc pauses; the results screen offers
+"Again" or "Back to the hub". Settings > Difficulty makes each game slower and more forgiving
+(Easy) or faster (Hard).
+
+| Game | How to play |
+|---|---|
+| **Reflex Lights** (reaction, 1 min) | A lamp board calls a move: punch the lit pad (left/right), slip towards the amber arrow, or raise your guard for the red lamp. Answer before the lamp fades. The window shrinks as your streak grows and grows after a miss. Results show your average and best reaction time. |
+| **Target Range** (accuracy, 45 s) | Discs slide along a rail through a glowing frame in front of each fist. Punch with that fist while a disc is inside its frame; the nearer the centre, the more points ("PERFECT"). Gold discs score double. Red discs must be let through: hitting one costs points. |
+| **Slip Line** (footwork, up to 75 s) | Padded bags swing toward you along three lanes. Slip away from the side a bag comes at (a floor arrow and the screen show the way); slip either way for one at your head; meet a heavy red bag with your guard. A slip protects you for half a second, so time it. Three lives. Nothing touches you: the bags are on screen only. |
+| **Training Circuit** (timed workout, 2 min) | Four 20-second stations on a heavy bag, 5 s rest between: speed punches (alternate hands), slip rhythm (alternate sides), guard and counter (hold the guard; when the board's light turns green, punch left then right), combo finisher (copy the four-move combos shown on screen). Each station earns bronze, silver or gold. |
+| **Goalkeeper** (sports skill, 1 min) | A ball machine shoots ten penalties. Its lamp shows where it is aiming just before it kicks. Once the ball is in the air, dive that way with a punch or slip (left or right), or catch a high ball in the middle with your guard. Moving before the kick does nothing; faster saves score more. (With Settings > High-contrast warnings the aim is also written on screen.) |
+| **Corner Quiz** (talk, about 4 min) | Tobi reads eight questions about boxing, training and safety, each with answers A, B and C. Answer by saying the letter or the answer (microphone on), by typing (T, then Enter), with the keys 1 2 3, or with a move: left punch A, guard B, right punch C. You have 15 seconds after each question; Tobi tells you if you were right and why. |
+| **Beat Pads** (rhythm, 70 s) | An original 112 BPM training track plays; rings close onto five pads in time with it. Hit each pad as its ring closes: left / right punch for the big pads, guard for the top pad, slips for the side pads. Within 70 ms of the beat is perfect, within 140 ms good. Every 10 in a row raises the multiplier. |
 
 ## Settings
 

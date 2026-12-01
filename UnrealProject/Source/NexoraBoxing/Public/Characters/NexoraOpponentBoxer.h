@@ -6,6 +6,7 @@
 #include "Characters/BoxerAnimMixer.h"
 #include "Characters/OpponentAnimDirector.h"
 #include "Combat/BoxingCombatTypes.h"
+#include "Characters/NexoraTalker.h"
 #include "NexoraOpponentBoxer.generated.h"
 
 class UStaticMeshComponent;
@@ -28,7 +29,7 @@ class USoundBase;
  * Render check: -NexoraForceTelegraph keeps both gloves at full telegraph glow.
  */
 UCLASS()
-class NEXORABOXING_API ANexoraOpponentBoxer : public AActor
+class NEXORABOXING_API ANexoraOpponentBoxer : public AActor, public INexoraTalker
 {
 	GENERATED_BODY()
 
@@ -84,6 +85,9 @@ public:
 	/** Appends to the line playing (its next sentence arrived): more mouth envelope and time. */
 	void ExtendSpeech(const TArray<uint8>& MoreEnvelope, float MoreSeconds);
 	bool IsSpeaking() const;
+	// INexoraTalker: other games (the quiz) make him speak through this.
+	virtual void TalkerSpeak(USoundBase* Sound, const TArray<uint8>& Envelope, int32 EnvelopeFps, float Seconds) override { PlaySpeech(Sound, Envelope, EnvelopeFps, Seconds); }
+	virtual bool TalkerIsSpeaking() const override { return IsSpeaking(); }
 	/** 0..1 mouth opening right now (also applied to the "MouthOpen" morph target when the mesh has it). */
 	float GetMouthOpen() const { return MouthOpen; }
 	/** True when the character mesh has the "MouthOpen" morph target (the mouth moves visibly). */

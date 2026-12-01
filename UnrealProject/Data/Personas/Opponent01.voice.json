@@ -835,6 +835,363 @@
    "sample_rate": 24000,
    "duration_ms": 740,
    "envelope": "44c1fffdf2dfd3d7dbd0a676718e947b5d40230d030000"
+  },
+  "quiz_intro_01": {
+   "file": "quiz_intro_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 7990,
+   "envelope": "176dd6fffbf2e4bd743a60c7f6ede3dfd3bea17d552d1005020101011970d8efb66423153c8dd8e6c48f564677b8d0bea69990898272522b0f04010101010101011c76dafdf5e1bc948ab1e3e7ba734d7ccaeeeae4e1d1b1abd2eddecdcbcdcecfcebb957c707ebaecefddd4d3c184370c03020102194a7cb5ebfffefcf1d69f561b0f307fd9f5e0dbca7c56a2e1c77c35113399e3d58b3a2162c9f1ddc3a07a737e7141170c0d0d0a08050334a5f1fff6c166373a375ebdf8f6ddc1a69fc3e7e0cecdcdb9905f6abbdfc29ca5dbeee0d4cccbc6bfccdcd3bb91583253add2af8a7283c3ddbf9c86755d3f2310050100"
+  },
+  "quiz_right_01": {
+   "file": "quiz_right_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 900,
+   "envelope": "1e70ccf8fffff9ede3d7d2d4c69f6a3a2f517c9184603819070100"
+  },
+  "quiz_right_02": {
+   "file": "quiz_right_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 940,
+   "envelope": "2d98ebfdf4d5aa988c7174aee9fdf5ddb5836473887a5d42230b020000"
+  },
+  "quiz_right_03": {
+   "file": "quiz_right_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 970,
+   "envelope": "1e62958789d2f9eedbc3cff1fdfbfafbf5e1d0cbc8c2b48d552910030000"
+  },
+  "quiz_right_04": {
+   "file": "quiz_right_04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1640,
+   "envelope": "32a3f1f8e2ccc9cdbf9863381b2a85e1fffbf0dcc7bfc3cccdcbc9c1b8a6867256386fcee1bd9a7d5f41302b261c0f040000"
+  },
+  "quiz_right_05": {
+   "file": "quiz_right_05.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1110,
+   "envelope": "268be5fff6ddbd9179a5d3dcd9d8e1e5cc9d7585ccf5e5c9b7b1a883491f0c020000"
+  },
+  "quiz_wrong_01": {
+   "file": "quiz_wrong_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1090,
+   "envelope": "31a1f0fff4dbbb906d563a3963a5dadacbcecfc7ba9f765e606459472f16070100"
+  },
+  "quiz_wrong_02": {
+   "file": "quiz_wrong_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1440,
+   "envelope": "40bffff6e1cec4bdbfc6c5ac71302a5ea0e1f5e2dfe4d5b1835c65aae8f0dbc0aa9e96938667422611040000"
+  },
+  "quiz_wrong_03": {
+   "file": "quiz_wrong_03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 970,
+   "envelope": "45c2fffef4decfd4e1eef8fcf7eadacecdc9baaea8987a57391f0d020000"
+  },
+  "quiz_wrong_04": {
+   "file": "quiz_wrong_04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1370,
+   "envelope": "42c0fff8e4cea7662d1e488dc6ebecc6957149304c8edaf1d6c9d0d2cabbab9e95887154351c0b020000"
+  },
+  "quiz_timeout_01": {
+   "file": "quiz_timeout_01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1060,
+   "envelope": "3e92e2f8e9dddde2ebf7fdf1dee5ece0dedec28b522a253e54594e3518060000"
+  },
+  "quiz_timeout_02": {
+   "file": "quiz_timeout_02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 1890,
+   "envelope": "4f9fe4fffef8deae897c85b5e9f6e9dedfe5e6e7e9e7d28f3c0f0301298fe3fcfefbebe0e2d8bf904f3b7fd3e4c8a992867b674c3018090100"
+  },
+  "quiz_outro_high": {
+   "file": "quiz_outro_high.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2450,
+   "envelope": "3991e3eca64a1c52c2f8ebd1c1c0c6cabe935b557d8a7553280d0301013bb5f5d6938fd7f7ebeef8f9ecd3af753e4ba0dfdccccdc085484079d3faf1e7d6bda491837b755b3316060000"
+  },
+  "quiz_outro_mid": {
+   "file": "quiz_outro_mid.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2260,
+   "envelope": "36aaf4fadda078849fc1ded3c4bfb9ccdfbdabdaf4e2d7dad9cfc8c09f6125090201010e3786dcfae2aa70637c825f63bdfaeed9dee7d9c3b4a8998c806e53331a0a0200"
+  },
+  "quiz_outro_low": {
+   "file": "quiz_outro_low.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2290,
+   "envelope": "47c3fff8ebe6edf1e9ddd2c18d5056a0dbe1dbd4cdc4a27c60568cd6e6d6ceccc8beb2aaaba887491706020101012d98ecf5e4e9f4f1ede9d7bca69990826c4c2c16080200"
+  },
+  "quiz_q01": {
+   "file": "quiz_q01.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 7160,
+   "envelope": "6ad4fffffcefddccc0bfc1b89860293ca1dfb06983d4eacda26e78cbf4e3c59e99c6d8a95f304b7c90b7e8f0e0cda666280b0b2573d0ece1e5f3f7e9d5c2babdbfc3c9bdb0bdd6e3dccfcbcfd3d7dbdad5cdbcaba0998a6a3b1505020202020201010101166bd5fff7ce794866a0dffdf3ebedebdfd8d2bc9868434e6a633f1a0702010101010141c0fffdf6ece1b96e404175cefcfbfdfefbf3e3dbded5aa67475d6c552f1105020102329ce7e0af8b7b82b4ebf6e4d3b5783b2258bee0d2cfd2dad2a79acdeedcbda58e724c29305c71654821080100"
+  },
+  "quiz_q01_x": {
+   "file": "quiz_q01_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3350,
+   "envelope": "154596e3fffdf4eff4f6ede0d3d1e4e7bd744f697e6e461a05020101010141c0fffffaece1dbcba360231b56ace6ede0dbd8d5dfece8ded7d2d4d9dcd5b8b0cddadbe3e5eaf5f2e6e4d9c0c6e6e4cbc9d6d6b3693f577fb9ece6bb917a6a563e2612050000"
+  },
+  "quiz_q02": {
+   "file": "quiz_q02.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 6250,
+   "envelope": "1664c9f9fcf8fafefef6e7d7c7bec0bcbacdd4b18596d6e6dde6ebe3d2b07a401e1444a5b47e75aeebfbefe3dfdedee0dad0ced0d1cfcec7beb19c85683c14050302020101010133a5f2fffdd9823b5bc5fae6ad8bb6e8dbab828ccdebb25955abded0bbad9e875b260b0402010101010141c0fffffdfaf7f2f0ede4d9d1d3e1eef5efe5e0dac99e5e3628160802010101012f9cedf5ce9d83768ed3faf5e2ceb78048516e8cd4fcf9f7f1dfc3ab99805d342e587672603b14030000"
+  },
+  "quiz_q02_x": {
+   "file": "quiz_q02_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2920,
+   "envelope": "48c4fef9e7cfc3c9d1cfc0b5b9c3bd986c50300f2e97eaf6e1c89653476795d2e3cfcad1d0bfa99b8f6b310d03010101012487e3fffbedcc9b8baaa8664166afe4dfb4addff8e9ded5c5af9c92846c564e514b3316060100"
+  },
+  "quiz_q03": {
+   "file": "quiz_q03.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 7100,
+   "envelope": "5fcfeedae7f1dbd4e5e5d7c6b8c3e0efdfc9c4c8cac1b6a77d40180a0301011c76dafffff7d9b19b906e4f81d9f4ddab65290e0a2173d5f0d8b8928177546bbec2a1bde3ececefeae2d3beb4a5a8d7eee0d2bfa9998e86795c351506030304040403020101011160cffffdf6ece2ce9e5b3362c8cf6b1d081d65b7e4f3e4c9cde5e7cfb9c1c6b7aa9a6a2c0a04020201010101309eeef3cfa590869cdbf6e4d4cdc8a8642307309bd497659abe896aa3d9b25c4898d9b998bfdfdbe0f0f4ebe0d7cdc5b3a9cbe9d9bda99a89766c624d321a090200"
+  },
+  "quiz_q03_x": {
+   "file": "quiz_q03_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 4420,
+   "envelope": "3fbcfdfaf0f1fafceaccbdbfc5c3b9b2a881411405061256c8f9e7d2c6b18c582b4aa9edf8d8a88b683a50abe9edd8af713e3168cbfaf3e5dbd9e0e9e8ddd1c3c1c3b8cbe3d7cdc8b4a0938a806b46200a030101010101010130a0ddb889818db8e7d99160604a2041aae7d9c8dcf2e6ab6e8dd6e6dbd4ccc1b0906032140d161911060100"
+  },
+  "quiz_q04": {
+   "file": "quiz_q04.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 5410,
+   "envelope": "40c0efcaa882443b8ee1ebd1baa09082563a5897d6e5d0c6d9edebd3a6767bb0b1663c7ed6ddb07a6ba9ecf9e5d4dfede9e5e2d9d7ded9c4aea7a5925f24080301010101013eb9fbfcdf96504e72a0def7e6dbcdaa847879766c50290d04010101010345c2fffae2a65a56a9d79e76afc38682d1fbe8bc7c47281307020101268be4fde3ad877883baecefdfdadacfb39eb4e0f3e0c0ab9f8f786151493c240f030000"
+  },
+  "quiz_q04_x": {
+   "file": "quiz_q04_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2590,
+   "envelope": "3eb6ebb5768dd0d284518cc9a2627bd4faecdbbc8b69553616070201010443b7d58b5788dcf6e7dde4e7dee7edca8c4e303a4e6eb2edfff9e5d7dee5eef9fef5cfaba69780736c634b2b12050100"
+  },
+  "quiz_q05": {
+   "file": "quiz_q05.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 7150,
+   "envelope": "309fecf5edddd6e8e9d2bec1d7d29f573f647ea1deedc8863f3479cecd7b2f2a7ad3edd191556995a4caece4d9d7cfcad9e3d8cecbcac8c4bbaea290632a0a0301010101010b51c4fcfce7ad758fc29880c3c78c9be0eeaf5315042585deefd0b2acc2e5f5ebdfdbd9d2c8bb924c160502010101064ac4fffcf4e9dac2935c6bbbd3a3768ad6fde8d3d7d4cedfece9e0cda56e39203460756a481e08050606050403011e76d4f7dea9857580b7e9ead7cec9bea7744875ccd9b4b9e6f9ebdebe814d303d8ddbe2c19e826c48437490826c513013040000"
+  },
+  "quiz_q05_x": {
+   "file": "quiz_q05_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3560,
+   "envelope": "1c629bbee9fefaf0dacad8dbc8bdbcc0cac7966593d2b1726388cfd88f432f5573584a94e3e6c4aebde4f8eedfded6bca99f8d61280a0301010101021251b0f0fcf6f4f8ebd1d4e5dcc69b531e10120e1e5b89a5ddfffffce9d9e6ede0cbb6a59a8e7f776f55341a080100"
+  },
+  "quiz_q06": {
+   "file": "quiz_q06.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 7950,
+   "envelope": "68c9c392b0e1d4a9846e8fd9d97b61b4e8e6ddc2803e50a7e4e4c9a18178637bd1f9eee5dfdbd7cfc7b8883f0f03010101012f9deefffffae09f50231c55c2f1e3dad9d9d5d2d0b188a3cececfaa583461b7ebe9dfe6e7c5a09486716c6e68532e0f030303040403020101010f5ecefff9e9d9cecbdaf2fcf9f8e9d0cedadde0ded5ceced0c5caebf5dabb98786583cee0c7b9824569caf1dab38e7a6869adecf3e0b3806f91b3a9907f75726036120403030303020101043aaaf2ebbb8e7a7293d8f3e6ddd9d3b473310d020e429de4f2d8ab8b94bbe4efd59764586aaae7e4be9d846e5d5b666a65533110020000"
+  },
+  "quiz_q06_x": {
+   "file": "quiz_q06_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3600,
+   "envelope": "67ccd9b0928fbcefeea949120b49bcfbfffcf2e6d9cdc7bab7d7ecded4d2c0c0e5f0d6b8aec4d1c69c59262f85d9ece5dfd4c9c5c8cac2b5aca59a886737120401010101010241b8bd7492e3f6e0c19e8e84613b53ade0b8755e709edcfbf3ddc2a7918375644d321b0b0200"
+  },
+  "quiz_q07": {
+   "file": "quiz_q07.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 5740,
+   "envelope": "34a6e4bb8e96b8d4d4d5eae5c8c8e5ead6c3b9cbd19c545aace8eee6e0d5cdd7ddd1c5a86a3966ccedccaa91704f3f2c12050101010101012d98ebfffffff8e5d5ccc3bfbcbac3cbb2702d1012140c050201010548c3fffcf3e6cb8f42132a8be2eab29ecfd9c2d2e5caa1a9dcfbf6e5dfe0dbcfc3c0b5843d150c090603021d74d3f5dcb195878fbdeaebdad0cbba9e88808876405cc3d17c2b2f8dd8dec4a88b707b9c977c6142210b020000"
+  },
+  "quiz_q07_x": {
+   "file": "quiz_q07_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2770,
+   "envelope": "5fcffff9e6d1c8cccbb98f50241f26367cd0e3d5d4d8d1b48f724929251b0b0401010101144b99e2f8e6d8d9e1dcddeff3e3d6be957a90c8e1dcceb99d7584cbd9a98fa1c4ebfae0b791724f3e44391e0b020000"
+  },
+  "quiz_q08": {
+   "file": "quiz_q08.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 5560,
+   "envelope": "37acf5eeddebefdbb99ab1dbbf6f4066c5f2e5d9dadfe2ded1d6e0cba5a0c7cf954f477491b3e7faf2eae7e4dbd2cbbe94605f9edce2d5d3d0cecfbe9767310e04020101010101023db6fafcdf925160a6e2ecdccfa2544fafe7c4855841260e0502010101012c96eafef6e6cb94564b88dbf8eae6efe6cbbfbaad9b8a7f7867421b080301012f9cedf9d9a7887a91d2f3e8ddd2b2753a356ab6eae5ba8f6c4e43473618070100"
+  },
+  "quiz_q08_x": {
+   "file": "quiz_q08_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2570,
+   "envelope": "3db7d88c5d77b4ebfbeedfdde6e3d9dad9ccc0ad917c6d5a3715060201010244c1fffbf0ece1bfb9d0d0d3e4e7e0ddded3b692714b428adbe9e1edf3e1d0dbe8c49398ae9c7247322f210e030000"
+  },
+  "quiz_q09": {
+   "file": "quiz_q09.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 6930,
+   "envelope": "79dcfffffce4b6a1b6cfcc9d84b5d1d1e8e4b6775c7a8d744f71cef2e3d7d2c8b094806f573515060238aef1d19c8f7e4f2c56bfedc8b3daf7e6d1dbebe4d6b6794250a5e7ecdccab1906847321b090302020303020201011261cefefffffaead9be7e40353c322b64cbf5da9c523c4736190a04010101010135a9f4fffdf5e9dfe0e7e5dbd2bc874e342e2a499fe8f0d095553f3c240e050201010947b3f3f5d3a487728bd3f0e1d6d6d2b7afd1e0d5d4c38d53342454c2f1c9833e2863bddbc1bed0c7a6898380776b502f17080100"
+  },
+  "quiz_q09_x": {
+   "file": "quiz_q09_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3260,
+   "envelope": "42c1fffff1b8633a44423265cddb854130322e418dddefe6e3e3e5dbc0a58e7c63331005020101010131a1e8d8aa8697d8f1ddd7ca92481b49bff8f0ecf0f1f2f1eae3e2dfcfb7a4a6c8f0ebb8a2c5e4e7ebf2eddac3ae987d563e4e573d1e0a0200"
+  },
+  "quiz_q10": {
+   "file": "quiz_q10.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 8030,
+   "envelope": "52c3d0a7c5e5e3e7d9b38d718cd4ecd9d2b9712c1143b7f3e2bf9a9ccdd49546264c778dbce9e4c0b4dcf5e7d3c9c2a25d1e0501010101010138aef6fffffcf8f8fdfff3dcd1d2d2d3cfc2b1986f5e9bdfcb97aadae1e2f0ede0cd9d635a747587cbf0e3d4c7b7acaba58858290d04030302020101010140bffffcf3e9e2daba763a2e52a0e7fcf5eff1e5b68890c6eef0e7dedde3d6a59bd8f3be68240f306d877c613511060505050402011f7ad8fbe4b18b7883baeef6e7ddd8ca9d551b06022e9aebf0dacaa66265c3f3eff3f0cb7e3d58b4e5e2dad5c8ac8b756583d3ecba8d94b4b292776a5c575f5e431f090100"
+  },
+  "quiz_q10_x": {
+   "file": "quiz_q10_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 4870,
+   "envelope": "50c3e2b7929fd9f0dfcca4724a25195ec9f0e9eaececeae9e8dfd7d4d2cab79c886e4f73cbdf9d81b7dbd5d1dae0d3c2b28d593b3d5081c4d9cfcfcdc7c1b9acaab7c2c4a6693c2d4ea8e8d899562e354b39160501010101010101010141c0fffffffff7e6e4efe5d4d4dee2dec0752605010b50c1fbfffff9eacc8d47282f4677c5f2ead4c0b4a38b7e796950351c09020000"
+  },
+  "quiz_q11": {
+   "file": "quiz_q11.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 8370,
+   "envelope": "72d8fffce8b17e99e0f3d9cbbf8d5c82d9f7e0aa7173afdbdabd8f6b61676a86c9ecce9a5f2c54b8dfd8d0a7591e0e0c0a0805033bb2db9887d2f7d5afbce4ecedf1e0c9c7cfd3d6ccc1d3e4dacdd2dcd6cbc6c7d0d7d2d0dbe7ead7b9b8cdcbc4cbbe987387ceedddba854d2a261f0e0401010101010101011a73d9fffff3bd6c33224bafe2cab7bbc8ccaa662512327fd3ebded2c5b4936e687064441d080201010101010b55cafffcf5e9d5b16e30367dcdf1e7d6d3cfa15c64b9efefe0d8d4c99e6e6b6f59331204020101012588e1f5d4a587788dcef7f2dfcbb78b5a5478b9eae9bfa4c8c3704a8ed6d0af9c8d7a5d4b5e6f69522c0d020000"
+  },
+  "quiz_q11_x": {
+   "file": "quiz_q11_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2890,
+   "envelope": "51a6e9fdf3e2d9d8bf846aa5dfe8f2faf3f1faf6e4e2e9dccabb8f441204010101012d99ecfff9e8d5ccccd3d9d7c188402a6ac3eef5f8f3e7dfdfd1ae9184704a56ade1deeaf3e1d2d7ddc69b8b8b7b644d351b090100"
+  },
+  "quiz_q12": {
+   "file": "quiz_q12.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 5730,
+   "envelope": "2583e0fffef2dacfcfc8bcb3c0e3edd0b4aaabc1e2ecdbc3b1badcf6f7e7cdc5cecdd0d8c7a39172384eb6ebe8e1d9cba35d4895d4a55361c0e5caa5706bbae2c7985e344ca4d8d3cab9976c483f3a200902010101010101012f9cedfffffefefcf2ddcbc1bab4aea07b421504010141c0fffaecc87f3f324478cbfafaeee4ded5c7a7692809030101010c4eb9f3e1b08d7a93d8f7e7d9c8944e2957c2eed0b3a29382746553412f1d0d0300"
+  },
+  "quiz_q12_x": {
+   "file": "quiz_q12_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2300,
+   "envelope": "144091e1fff6e1cdc1c0c6c6b9bad9efe0c8bab7b6c7e4e7ddd4c6b08d57240b04010101268ad1ab79a2e8fdf0dad0d2d0b6897399d9ead4bcaa9f98927e5735251a0d0300"
+  },
+  "quiz_q13": {
+   "file": "quiz_q13.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 6730,
+   "envelope": "6dcfd6bcd4e4dcd8ae6b5388d7ebd5d1c8b3c4d7994b61bdece1d1b08874512556caf9ebdcd3cfc7a25e1f050201010101012b94e9fcd882333a8ed7e6d5b28a7a9eddeed7d7ebece5d59c645b79b7e6e3c89e642d12161a110703020101010101319feffff9ece1ddceaeb1e3e08c5666663c4dadd7af8c6c4367c8efebe6c9a2753c1c1a140a0606050402010f55bff8ecbb8f7a6f8ed8faebdcd7d4ccbeb5bdcfdfe5ddd3cfced1d7d5bdbbd8dac6a45d2853b7d7c5cccdb2a5bfd1c1a99482736557442e17070100"
+  },
+  "quiz_q13_x": {
+   "file": "quiz_q13_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3590,
+   "envelope": "35a8ce885d8edefaf0e4ddd1a9a4daedbc6822092a88d9ecddc6a37f80b5e6e4c7bedaf0decbd9d69a5a4f77bceae8d2ab70341514160e0502010101010345c2ffeeb48bb3edf7e7c680426bd0f1ddd2d5dad8ba796eb9effbfffbe4b78c7181acad917d715f412815060100"
+  },
+  "quiz_q14": {
+   "file": "quiz_q14.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 5640,
+   "envelope": "75d0c8a6cae7e5efefe2d8d4cdc0babea96d372d71cbe4d8c497573470bda56d89d8e2943e193f9ce8f7e7dcd1bca38067674f281b13070201010101011364d1fffffcf8fcf6e0d4d8deded6ceccd0d6d9d7d0ba986f421e0c04012486e2f9e9d9d3d7e0e0d1ae693d528cd2f2e5d8d3b5743d2a1f120905020101011768cdf5dba9877880b1e4e9d5c9c3b8aaa6b3d3efefddbc7d4964aed8d7c1a795877a6e63636d694d280d020000"
+  },
+  "quiz_q14_x": {
+   "file": "quiz_q14_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2390,
+   "envelope": "48c2fef9e3b4755e81bae1dcd3ddddac623929180a04010101319de5f2fafffef8d7986763684959bcf2e1c6b6c3e4f4eadcd7c9925c5b7cb4eaf0d2af9a8b7f7862452d16070100"
+  },
+  "quiz_q15": {
+   "file": "quiz_q15.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 6870,
+   "envelope": "75d9d9b6dbf9efecda9672aadfe6eaeeebe9f6f9e9c281606d5863bdeae7f1f7ecbb6a3c6fd0f5e8dcd7d9d9dcdcca93565681a8cdd8d7e9f7ebcab1c4ebf6eeddc5af966a34110502010101012a93e9fff6d7b19c6f56a0e7cb753c69c2e9eeefeef0eedebc92767a7f5e3127210c03030303020101010141c0fffdf6ebdaaa572b58afe4e0c5a4938a7187d2f5ebe6dfcbd0e3dab97a300a0301010101268be5fadeb2958896caf1eddad0d1caa894beeff4e8e6e7d7c6d3eae7d3b68f86b8e4d7b4957b5f4133312b1d0d030000"
+  },
+  "quiz_q15_x": {
+   "file": "quiz_q15_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3200,
+   "envelope": "215f84615cb9faf2bb5f1b071151b7f5fffcf5eee4dbd8c89f7e73552e2a28130602010101012386e2fef7efe5d0b3b5dae2d1cacbced0c5b2b3bdb6b6d4f4f8e5d6bf815c92dff6cf773e6fcaf8fcefd3bcbcbcac9e988d80766444240d0200"
+  },
+  "quiz_q16": {
+   "file": "quiz_q16.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 7250,
+   "envelope": "63d1fffffdeec6804f668595c4f2fdf5e7dbcfc4c0c9d2bc7930224886d3f0e6dcccd0e8e5cdc2c7d4ddd8c1b3c4cfb5814a336db28937317ed3e5d3be8d64748e87663a1605020201010101010135a7f3fffefcf6f2f2ead5c3c2cbd2c9c5dff8fffaf2f3ebc5a2a0a1824c2317160d05020201010101010950c7fff7e8e2e3ddd0cdcfb88884cbf7eed7b8986c63aceff6e8ded9d5d1ceccc1a6845b2c0e05030201012281ddf7d9ab8b7e8fc6eeebdddad3ae67270a043cb2f7f9f0e6e1e1c889657564325ccaf4dfc5b8b7b6a890755b3e2f342911040000"
+  },
+  "quiz_q16_x": {
+   "file": "quiz_q16_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3080,
+   "envelope": "46c3fbf1dbb19ec3ecebd2bcb19c778bd6f4e2d8dde4dfd9dad1b89b74431b08030101012991e8fae2a6615d86815369cbfcf5e7c78d512c140702268ae4fffbf1eae6e2e3e6edf2eeedede3ddd7c1a6968c7e70707672603c16030000"
+  },
+  "quiz_q17": {
+   "file": "quiz_q17.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 7630,
+   "envelope": "5fcff9f0e4d4dcece0c6afb4cec9995429487a8bafe1e3bf9a827e653254bed386323190e6f7eae0d1a8652812120d050101010101268ae4fff3bb7589ccb45f4281c2983e2670d3f7e5c285404497d7e3caa28a6c4062c3e0cecfd7ccb09d96897958270a0302020201010101013db8fbf9ead7ad7888c4ad593e5a8fdaf6e2d6d4c8c9e3e9d4c6c3c4c6bcbcdef0ded3cdbeaea59e968e8573491b080604030201063fadf3ebbd95807a9bdbf2e5dcd6cfb0702e0b031258bdf6fffffffcf4eddfbeacb9cfe0e7e2d5b16b2c2f7fd8f6e0bcb6cccfcac2b2a4947e603c2d3b361a070100"
+  },
+  "quiz_q17_x": {
+   "file": "quiz_q17_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 3470,
+   "envelope": "115dcde08a4f7acff2eae0cd985556a3e2f2dfb492744760c2e8d2cad5dfd6c7bbb3afa67f3e110401010101033fb5f8fdf3ddb77e4f413b3364c6eddfc99e6c54462910050e386d78566bcbfeeee0eefaf1d8b3b3e3fdf6eed8b9b3b8ab948276674b2e1809020000"
+  },
+  "quiz_q18": {
+   "file": "quiz_q18.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 6870,
+   "envelope": "6cd5fffff9d58a4e69c0e8c47b6fafc4c6dfcb8a555c7d805d407cd5eadfd7cdb8967d7464421c0803010242c0e3b3988294d7ebd0c3c9c188493767c6f5e8dedcd3b2725d92995d4a84d7f3dbb9987a6a6a6a65522e0f030101010101010101010d57c9fefffffcebd1a865343256a2dad3c4c6c9c7c2c1baa27b4213033bb5f6f2eae3dadee4d9cfc7aa7c657bb2dfdfd3d2cbbeb3aba5905f2a0d0504030201207cdaf5d29c7d7285c1ede9dad1b7742b0d3897dcf3ecc9b6c3c6af97aedcdabca594826e666351331a0a020000"
+  },
+  "quiz_q18_x": {
+   "file": "quiz_q18_x.wav",
+   "style": "neutral",
+   "sample_rate": 24000,
+   "duration_ms": 2970,
+   "envelope": "42bffefffffef4e0d4d1d0dad1a297c6dfd2cdd1d1cfcdcfc8ad78350e0843b9f9fcfcf7e6dcdedbc796696352270c030101010e3c7a84668cdefef6d4904a1a36a1ecf2e7e6ece9eaf7fef7d0a8a59982796d56391d0a020000"
   }
  }
 }

@@ -38,7 +38,19 @@ What you can play:
   the game understands taunts, questions, praise and voice commands ("pause", "resume", "end the
   session", which asks to confirm). His mood (anger, confidence, focus, respect) shifts with what
   you say and how the fight goes, and nudges his tactics within fair, clamped bounds.
-- **Reflex Lights**, a second activity in the hub: a reaction drill with a lamp board.
+- **Seven more games in the hub, eight kinds in all** (each its own rules model, props, sounds,
+  tests and smoke test, on a shared framework in the `NexoraDrills` module):
+
+  | Game | Kind | In one line |
+  |---|---|---|
+  | Sparring | fighting an AI boxer | the boxing session above |
+  | Reflex Lights | reaction | answer each lamp with the right move before it fades |
+  | Target Range | accuracy and timing | punch each disc while it is inside the frame in front of your fist; let red ones pass |
+  | Slip Line | footwork and dodging | slip the swinging bags, guard the heavy red ones; three lives |
+  | Training Circuit | timed fitness challenge | four 20 s stations (speed punches, slips, guard and counter, combos), a medal at each |
+  | Goalkeeper | sports skill | save ten penalties from a ball machine by reading its aim lamp |
+  | Corner Quiz | dialogue and knowledge | Tobi reads eight questions aloud; answer A, B or C by voice, typing or moves |
+  | Beat Pads | rhythm | hit five pads on the beat of an original 112 BPM track |
 - **A real front end**: hub, first-run safety and microphone consent, settings (audio, voice and
   microphone, gameplay, accessibility), calibration, pause, results and credits, all usable with
   keyboard, gamepad or mouse.
@@ -107,7 +119,7 @@ VoiceService\.venv\Scripts\python -m pytest VoiceService\tests         # voice s
 # Smoke tests: each launches the real game, plays, takes screenshots, exits 0 on PASS
 powershell -ExecutionPolicy Bypass -File Scripts\run_smoke_test.ps1          # scripted fight, animation captures, audio checks
 powershell -ExecutionPolicy Bypass -File Scripts\run_ui_smoke_test.ps1       # drives the menus with key presses
-powershell -ExecutionPolicy Bypass -File Scripts\run_drill_smoke_test.ps1    # Reflex Lights with a scripted player
+powershell -ExecutionPolicy Bypass -File Scripts\run_games_smoke_test.ps1    # the seven other games, each with a scripted player
 powershell -ExecutionPolicy Bypass -File Scripts\run_audio_smoke_test.ps1    # records the game's audio output and analyses it
 powershell -ExecutionPolicy Bypass -File Scripts\run_tracking_smoke_test.ps1 # the real tracker (synthetic landmarks) over UDP
 powershell -ExecutionPolicy Bypass -File Scripts\run_voice_smoke_test.ps1    # the real voice service, simulated microphone

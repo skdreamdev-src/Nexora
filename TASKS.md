@@ -98,7 +98,13 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] Activity registry; hub lists activities with inputs, duration, difficulty
 - [x] "Reflex Lights" drill in its own module (NexoraDrills), depending only on NexoraCore
 - [x] Tests: Nexora.Drills.*, Nexora.Hub.*; drill smoke test
-- [ ] Further activities (footwork, target accuracy) after playtesting
+- [x] Eight kinds of game in the hub: Sparring (fight), Reflex Lights (reaction), Target Range (accuracy), Slip Line (footwork), Training Circuit (timed fitness), Goalkeeper (sports skill), Corner Quiz (dialogue and knowledge), Beat Pads (rhythm)
+- [x] Shared drill framework (base game mode, pawn, input incl. typed and spoken answers, HUD, pause and results, smoke-test flow); Reflex Lights moved onto it
+- [x] Hub as a grid of game cards (all eight fit on one screen); the UI smoke test checks all eight are listed
+- [x] Corner Quiz: 18 original questions in Tobi's persona file, 51 new recorded lines (checked with Whisper), answers by voice, typing, keys or moves; Tobi talks through a core "talker" interface (no dependency on boxing)
+- [x] Beat Pads: an original synthesized 112 BPM track (kicks within 5 ms of the grid), chart generated from the tempo
+- [x] Tests: Nexora.Games.* (session clock and each game's rules, quiz answer parsing and every real question); games smoke test (each game launched from the hub, scripted player, fixed 30 fps game clock) in the editor and in the package
+- [ ] Playtest the seven games with people and tune their timing and difficulty
 
 ## Player onboarding
 - [x] One-click launcher `Play Nexora.cmd` (voice service, webcam tracker when a webcam is present, the game; helpers stopped when the game closes)

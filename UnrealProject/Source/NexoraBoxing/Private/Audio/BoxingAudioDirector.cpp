@@ -5,6 +5,7 @@
 #include "Combat/BoxingCombatSubsystem.h"
 #include "Components/AudioComponent.h"
 #include "Engine/World.h"
+#include "GameFramework/GameModeBase.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "NexoraLog.h"
@@ -141,8 +142,13 @@ void UBoxingAudioDirector::OnWorldBeginPlay(UWorld& InWorld)
 		F->PlayUiSound = [Self](const TCHAR* Which) { if (Self.IsValid()) Self->PlayUi(Which); };
 	}
 	AmbienceComponent = StartLoop(Ambience, 1.f);
-	CalmComponent = StartLoop(MusicCalm, 1.f);
-	FightComponent = StartLoop(MusicFight, 0.f);
+	// A game with its own soundtrack (Beat Pads) tags its game mode "NexoraOwnMusic": no gym music then.
+	const AGameModeBase* Mode = InWorld.GetAuthGameMode();
+	if (!(Mode && Mode->ActorHasTag(TEXT("NexoraOwnMusic"))))
+	{
+		CalmComponent = StartLoop(MusicCalm, 1.f);
+		FightComponent = StartLoop(MusicFight, 0.f);
+	}
 	ApplyVolumes();
 }
 

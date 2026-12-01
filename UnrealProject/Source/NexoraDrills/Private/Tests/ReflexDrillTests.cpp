@@ -138,11 +138,19 @@ bool FNexoraReflexFairTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNexoraHubTest, "Nexora.Hub.ActivitiesRegistered", NexoraDrillTest::Flags)
 bool FNexoraHubTest::RunTest(const FString& Parameters)
 {
-	FNexoraActivity Boxing, Drill;
-	TestTrue(TEXT("boxing registered"), FNexoraActivityRegistry::Find(TEXT("Boxing"), Boxing));
-	TestTrue(TEXT("drill registered"), FNexoraActivityRegistry::Find(TEXT("ReflexLights"), Drill));
+	// Eight games: boxing plus the seven of the drills module.
+	for (const TCHAR* Id : { TEXT("Boxing"), TEXT("ReflexLights"), TEXT("TargetRange"), TEXT("SlipLine"), TEXT("TrainingCircuit"),
+		TEXT("Goalkeeper"), TEXT("CornerQuiz"), TEXT("BeatPads") })
+	{
+		FNexoraActivity Found;
+		TestTrue(FString::Printf(TEXT("%s registered"), Id), FNexoraActivityRegistry::Find(Id, Found));
+	}
 	const TArray<FNexoraActivity> All = FNexoraActivityRegistry::GetAll();
+	TestEqual(TEXT("eight games in the hub"), All.Num(), 8);
 	TestTrue(TEXT("boxing first"), All.Num() >= 2 && All[0].Id == TEXT("Boxing"));
+	TSet<FString> Titles;
+	for (const FNexoraActivity& A : All) Titles.Add(A.Title.ToString());
+	TestEqual(TEXT("distinct titles"), Titles.Num(), All.Num());
 	for (const FNexoraActivity& A : All)
 	{
 		TestFalse(FString::Printf(TEXT("%s has a title, inputs and duration"), *A.Id.ToString()), A.Title.IsEmpty() || A.Inputs.IsEmpty() || A.Duration.IsEmpty());

@@ -102,6 +102,9 @@ private:
 	TSharedRef<SWidget> BuildMenu(const FNexoraMenu& Menu);
 	TSharedRef<SWidget> BuildFrame(const FText& Title, const FText& Subtitle, TSharedRef<SWidget> Content, bool bDim, float Width);
 	TSharedRef<SWidget> BuildItems(const TArray<FNexoraMenuItem>& Items, TSharedPtr<SWidget>& OutFirst);
+	TSharedRef<SWidget> MakeItem(const FNexoraMenuItem& Item);
+	/** The hub: the games as a two-column grid of cards, the other entries in a row below. */
+	TSharedRef<SWidget> BuildHub(const TArray<FNexoraMenuItem>& Games, const TArray<FNexoraMenuItem>& System);
 	TSharedRef<SWidget> BuildSettings();
 	TSharedRef<SWidget> BuildCalibration();
 	void ApplyTrackingEvent(const FTrackingMessage& Message);
