@@ -47,6 +47,9 @@ All commands: `.venv\Scripts\python -m nexora_tracking <command> [options]`
 
 ### Testing the Unreal receiver without a camera
 
+The game's receiver is `UPlayerTrackingSubsystem` (`UnrealProject/Source/NexoraCore`). Start
+the game, run one of these, and press F3 in the game to watch each event arrive:
+
 ```powershell
 # Streams calibration, punches, guard, dodges, tracking lost/restored to 127.0.0.1:7777 in real time (~15 s)
 .venv\Scripts\python -m nexora_tracking synthetic --scenario demo
@@ -59,6 +62,10 @@ To watch the stream yourself without Unreal, run `listen` in one terminal and
 punches faster than the cooldown, rapid dodges, glitches and occlusions. Use it
 to check that the receiver copes with bursts. The tracker still stays under
 60 msg/s.
+
+`..\Scripts\run_tracking_smoke_test.ps1` automates this: it launches the game, streams one
+`demo` session, stops for longer than the 2 s connection timeout, restarts the tracker, and
+passes only if both sessions reached the fight with nothing rejected.
 
 ### Live mode
 
@@ -200,6 +207,11 @@ is injected with a fake clock. They cover:
 * end-to-end loopback over a real UDP socket, where every datagram is
   validated by a reference receiver model
 * the `synthetic` and `listen` CLIs run as subprocesses
+* protocol conformance: 137 vectors in
+  `../Documentation/Technical/Tracking_Protocol_v1_Vectors.json`, each a raw datagram plus the
+  verdict the spec requires. They are generated from a hand-written list by
+  `scripts/make_protocol_vectors.py` (`--check` reports a stale file). The Unreal test
+  `Nexora.Tracking.Protocol.ConformanceVectors` checks the C++ receiver against the same file.
 
 ## Known limitations
 
@@ -251,6 +263,7 @@ Transitive pins are listed in `requirements.txt`.
 MotionTracking/
   config/default.toml          documented configuration
   scripts/download_model.py    model fetch + SHA-256 verification
+  scripts/make_protocol_vectors.py  cross-language protocol conformance vectors
   src/nexora_tracking/
     protocol.py    wire format, enums, validator, session/seq
     transport.py   non-blocking UDP sender, heartbeat scheduler, emitter (min_confidence, rate cap)

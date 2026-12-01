@@ -268,7 +268,14 @@ def _is_integral(v: Any) -> bool:
 
 
 def _is_number(v: Any) -> bool:
-    return (isinstance(v, (int, float)) and not isinstance(v, bool)) and math.isfinite(v)
+    """A finite JSON number, never bool. Python ints are exact (no float
+    conversion), so a huge integer such as 400 digits is a number that simply
+    fails the range check instead of raising OverflowError."""
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        return True
+    return isinstance(v, float) and math.isfinite(v)
 
 
 def validate_fields(data: Any) -> list[str]:

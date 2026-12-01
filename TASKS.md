@@ -10,7 +10,7 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] Folder layout, design docs, asset manifest
 - [x] Tracking protocol spec
 - [x] Git repo, ignore/LFS rules, GitHub auto-sync
-- [x] Build/test scripts (`Scripts/build_editor.ps1`, `generate_level.ps1`, `run_tests.ps1`, `run_smoke_test.ps1`)
+- [x] Build/test scripts (`Scripts/build_editor.ps1`, `generate_level.ps1`, `run_tests.ps1`, `run_smoke_test.ps1`, `run_tracking_smoke_test.ps1`)
 
 ## Phase C — minimal playable baseline
 - [x] UE project skeleton (NexoraCore, NexoraBoxing)
@@ -29,8 +29,15 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [ ] Confirm pose model licence
 
 ## Phase E — tracking → Unreal
-- [ ] `UPlayerTrackingSubsystem` UDP receiver per protocol (validation, rate limit, seq, heartbeat)
-- [ ] Debug overlay; keyboard fallback
+- [x] `UPlayerTrackingSubsystem` UDP receiver per protocol: loopback-only listener thread, strict parser, receiver rules 1-7 (`FTrackingReceiver`), port retry, config + command-line overrides
+- [x] Cross-language conformance vectors (137), checked by both the Python and the C++ validator
+- [x] Tracker actions into `UBoxingCombatSubsystem` via the player controller; guard = key OR tracker; keyboard/gamepad always active
+- [x] Late-action expiry (> 500 ms arrival → game thread), counted
+- [x] HUD status line, tracking-lost / calibrating warnings, F3 debug overlay; `LogNexoraTracking` logs
+- [x] 7 automation tests `Nexora.Tracking.*` (incl. real loopback socket)
+- [x] End-to-end smoke test with the real Python tracker, disconnect and restart (`Scripts/run_tracking_smoke_test.ps1`)
+- [ ] Play with a real webcam (needs a camera; see Phase D re-tuning)
+- [ ] In-game calibration screen (planned with Phase J UI)
 
 ## Phases F–L
 - [ ] Combat system & opponent animation (F)

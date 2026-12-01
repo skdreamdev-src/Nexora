@@ -4,11 +4,32 @@
 #include "Combat/BoxingCombatSubsystem.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "HAL/PlatformTime.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "NexoraLog.h"
+#include "Tracking/PlayerTrackingSubsystem.h"
+#include "Tracking/TrackingProtocol.h"
+#include "UI/NexoraBoxingHUD.h"
+
+namespace
+{
+	const TCHAR* RejectReasonText(EBoxingRejectReason Reason)
+	{
+		switch (Reason)
+		{
+		case EBoxingRejectReason::None: return TEXT("accepted");
+		case EBoxingRejectReason::NotFighting: return TEXT("ignored: no round running");
+		case EBoxingRejectReason::Paused: return TEXT("ignored: paused");
+		case EBoxingRejectReason::Cooldown: return TEXT("ignored: cooldown");
+		case EBoxingRejectReason::Stamina: return TEXT("ignored: out of stamina");
+		}
+		return TEXT("?");
+	}
+}
 
 void ANexoraBoxingPlayerController::CreateInputObjects()
 {
@@ -29,6 +50,7 @@ void ANexoraBoxingPlayerController::CreateInputObjects()
 	DodgeRightAction = MakeAction(TEXT("IA_DodgeRight"));
 	PauseAction = MakeAction(TEXT("IA_Pause"));
 	StartAction = MakeAction(TEXT("IA_Start"));
+	TrackingDebugAction = MakeAction(TEXT("IA_ToggleTrackingDebug"));
 
 	MappingContext = NewObject<UInputMappingContext>(this, TEXT("IMC_BoxingFallback"));
 	auto Map = [this](UInputAction* Action, std::initializer_list<FKey> Keys)
@@ -45,6 +67,7 @@ void ANexoraBoxingPlayerController::CreateInputObjects()
 	Map(DodgeRightAction, { EKeys::D, EKeys::Right, EKeys::Gamepad_DPad_Right });
 	Map(PauseAction, { EKeys::P, EKeys::Escape, EKeys::Gamepad_Special_Right });
 	Map(StartAction, { EKeys::Enter, EKeys::Gamepad_FaceButton_Bottom });
+	Map(TrackingDebugAction, { EKeys::F3, EKeys::Gamepad_Special_Left });
 }
 
 void ANexoraBoxingPlayerController::SetupInputComponent()
@@ -66,6 +89,7 @@ void ANexoraBoxingPlayerController::SetupInputComponent()
 	Input->BindAction(DodgeRightAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnDodgeRight);
 	Input->BindAction(PauseAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnPause);
 	Input->BindAction(StartAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnStartOrRestart);
+	Input->BindAction(TrackingDebugAction, ETriggerEvent::Started, this, &ANexoraBoxingPlayerController::OnToggleTrackingDebug);
 }
 
 void ANexoraBoxingPlayerController::BeginPlay()
@@ -82,16 +106,111 @@ void ANexoraBoxingPlayerController::BeginPlay()
 	}
 	SetInputMode(FInputModeGameOnly());
 	SetShowMouseCursor(false);
+	BindTracking();
+}
+
+void ANexoraBoxingPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	UnbindTracking();
+	Super::EndPlay(EndPlayReason);
+}
+
+void ANexoraBoxingPlayerController::BindTracking()
+{
+	UGameInstance* GameInstance = GetGameInstance();
+	UPlayerTrackingSubsystem* Subsystem = GameInstance ? GameInstance->GetSubsystem<UPlayerTrackingSubsystem>() : nullptr;
+	if (!Subsystem)
+	{
+		return;
+	}
+	Tracking = Subsystem;
+	TrackingEventHandle = Subsystem->OnTrackingEvent.AddUObject(this, &ANexoraBoxingPlayerController::HandleTrackingEvent);
+	TrackingGuardHandle = Subsystem->OnGuardChanged.AddUObject(this, &ANexoraBoxingPlayerController::HandleTrackingGuard);
+	bTrackerGuard = Subsystem->IsGuardActive();
+}
+
+void ANexoraBoxingPlayerController::UnbindTracking()
+{
+	if (UPlayerTrackingSubsystem* Subsystem = Tracking.Get())
+	{
+		Subsystem->OnTrackingEvent.Remove(TrackingEventHandle);
+		Subsystem->OnGuardChanged.Remove(TrackingGuardHandle);
+	}
+	Tracking.Reset();
+	bTrackerGuard = false;
+}
+
+void ANexoraBoxingPlayerController::HandleTrackingEvent(const FTrackingMessage& Message)
+{
+	UBoxingCombatSubsystem* Combat = GetCombat();
+	if (!Combat)
+	{
+		return;
+	}
+	// "Left"/"right" are the player's anatomical sides (the tracker un-mirrors), as for the keys.
+	EBoxingRejectReason Result = EBoxingRejectReason::None;
+	switch (Message.Event)
+	{
+	case ETrackingEventType::LeftPunch:
+	case ETrackingEventType::RightPunch:
+		Result = Combat->ThrowPunch(Message.Event == ETrackingEventType::LeftPunch ? EBoxingHand::Left : EBoxingHand::Right);
+		++TrackerStats.Punches;
+		TrackerStats.PunchesAccepted += Result == EBoxingRejectReason::None ? 1 : 0;
+		break;
+	case ETrackingEventType::DodgeLeft:
+	case ETrackingEventType::DodgeRight:
+		Result = Combat->Dodge(Message.Event == ETrackingEventType::DodgeLeft ? EBoxingDodgeDirection::Left : EBoxingDodgeDirection::Right);
+		++TrackerStats.Dodges;
+		TrackerStats.DodgesAccepted += Result == EBoxingRejectReason::None ? 1 : 0;
+		break;
+	default:
+		return; // guard arrives through HandleTrackingGuard; state events are shown by the HUD
+	}
+	TrackerStats.LastAction = NexoraTracking::EventName(Message.Event);
+	TrackerStats.LastResult = RejectReasonText(Result);
+	TrackerStats.LastActionTime = FPlatformTime::Seconds();
+}
+
+void ANexoraBoxingPlayerController::HandleTrackingGuard(bool bGuard)
+{
+	bTrackerGuard = bGuard;
+	ApplyGuard();
+	if (bGuard)
+	{
+		++TrackerStats.GuardRaises;
+		const UBoxingCombatSubsystem* Combat = GetCombat();
+		const bool bApplied = Combat && Combat->GetSnapshot().bGuardActive;
+		TrackerStats.GuardApplied += bApplied ? 1 : 0;
+		TrackerStats.LastAction = TEXT("GUARD_ON");
+		TrackerStats.LastResult = bApplied ? TEXT("guard up") : TEXT("guard held until the round runs");
+		TrackerStats.LastActionTime = FPlatformTime::Seconds();
+	}
+}
+
+void ANexoraBoxingPlayerController::ApplyGuard()
+{
+	if (UBoxingCombatSubsystem* Combat = GetCombat())
+	{
+		Combat->SetGuard(bGuardHeld || bTrackerGuard);
+	}
+}
+
+void ANexoraBoxingPlayerController::OnToggleTrackingDebug()
+{
+	if (ANexoraBoxingHUD* BoxingHUD = GetHUD<ANexoraBoxingHUD>())
+	{
+		BoxingHUD->ToggleTrackingDebug();
+	}
 }
 
 void ANexoraBoxingPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
-	// A guard held through the countdown (or a pause) is applied once fighting is possible.
+	// A guard held through the countdown (or a pause), from either input, is applied once fighting is possible.
 	if (UBoxingCombatSubsystem* Combat = GetCombat())
 	{
 		const FBoxingCombatSnapshot S = Combat->GetSnapshot();
-		if (bGuardHeld && !S.bGuardActive && S.Phase == EBoxingSessionPhase::Fighting && !S.bPaused)
+		if ((bGuardHeld || bTrackerGuard) && !S.bGuardActive && S.Phase == EBoxingSessionPhase::Fighting && !S.bPaused)
 		{
 			Combat->SetGuard(true);
 		}
@@ -122,19 +241,13 @@ void ANexoraBoxingPlayerController::OnRightPunch()
 void ANexoraBoxingPlayerController::OnGuardPressed()
 {
 	bGuardHeld = true;
-	if (UBoxingCombatSubsystem* Combat = GetCombat())
-	{
-		Combat->SetGuard(true);
-	}
+	ApplyGuard();
 }
 
 void ANexoraBoxingPlayerController::OnGuardReleased()
 {
 	bGuardHeld = false;
-	if (UBoxingCombatSubsystem* Combat = GetCombat())
-	{
-		Combat->SetGuard(false);
-	}
+	ApplyGuard(); // stays up while the tracker reports guard
 }
 
 void ANexoraBoxingPlayerController::OnDodgeLeft()

@@ -27,6 +27,7 @@ if (Test-Path $shot) { Remove-Item $shot -Force }
 $args = @("`"$NexoraUProject`"", "-game", "-windowed", "-ResX=$ResX", "-ResY=$ResY", "-NexoraSmokeTest",
           "-nosound", "-nosplash", "-unattended", "-nop4", "`"-abslog=$log`"")
 $proc = Start-Process -FilePath $editor -ArgumentList $args -PassThru
+$null = $proc.Handle  # Windows PowerShell 5.1 only reports ExitCode if the handle was opened while running
 if (-not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)) {
     Stop-Process -Id $proc.Id -Force
     Write-Host "Smoke test timed out after $TimeoutMinutes min (log: $log)"

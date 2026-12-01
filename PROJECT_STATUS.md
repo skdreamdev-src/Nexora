@@ -70,15 +70,61 @@ _Last updated: 2026-12-01_
   - Exposure: added the extended auto-exposure range and an EV100 8-10 window in the level.
   - Balance: punches early in a wind-up are now covered; the opponent now has an aggression clock.
   - The sync script's secret scan gave false email positives on JSON-escaped decorators
-    (`
-@pytest...`). It now scans decoded JSON text, as the redactor does.
+    (a `\n` escape directly before `@pytest` looked like an address). It now scans decoded
+    JSON text, as the redactor does.
 
 - GitHub: public repo https://github.com/skdreamdev-src/Nexora created 2026-12-01 and pushed
   (LFS objects verified downloadable). Auto-sync pushes after every turn and daily at 21:00.
 
+- **Phase E, webcam tracking into Unreal (2026-12-01): verified with the real tracker over UDP**
+  (synthetic landmarks through the real classifier and sender; no camera on this machine).
+  - `UPlayerTrackingSubsystem` (NexoraCore) listens on `127.0.0.1:7777`. It is configured in
+    `DefaultGame.ini`, with command-line overrides `-NexoraTrackingPort=`, `-NexoraTrackingHost=`
+    and `-NoNexoraTracking`. It refuses non-loopback addresses and does not share its port.
+    A receive thread stamps each datagram's arrival time. The game thread applies receiver
+    rules 1-7 every frame, also while paused, and retries every 3 s if the port is busy.
+  - The datagram parser is a strict JSON reader written for the protocol. `FTrackingReceiver`
+    is a line-by-line C++ port of the Python reference receiver.
+  - Cross-language conformance: 137 hand-written vectors
+    (`Documentation/Technical/Tracking_Protocol_v1_Vectors.json`, from
+    `MotionTracking/scripts/make_protocol_vectors.py`) with the verdict the spec requires. The
+    Python and C++ validators both agree with every vector.
+  - The boxing player controller sends tracker punches and slips into `UBoxingCombatSubsystem`
+    through the same calls as the keys. Guard stays up while either the guard key or the
+    tracker's guard is up. Keyboard and gamepad stay active at all times.
+  - A punch or slip that waited more than 500 ms between arrival and the game thread (a frame
+    hitch) is dropped and counted as "expired": a late punch is worse than a lost one.
+  - HUD: a live tracking status line, centre warnings ("tracking lost", "calibrating") and an
+    F3 debug overlay. The overlay shows endpoint, link and session, tracker state, last event
+    (confidence, seq, timestamp), capture and dispatch latency, what the fight did with the last
+    action, rates, every drop counter and the last problem.
+  - Logs: category `LogNexoraTracking` records connection changes, sessions and every action
+    with confidence and latency. Heartbeats log at Verbose; rejected datagrams are throttled.
+  - Tests:
+    - 7 new automation tests `Nexora.Tracking.*`: vectors, doc examples, sessions, seq and
+      retired ids, rate limits and flood guard, heartbeat reconciliation, connection timeout,
+      and a real loopback socket (oversize datagram, port exclusivity, refused non-loopback).
+      17 Unreal tests and 469 pytest tests pass.
+    - End to end, `Scripts/run_tracking_smoke_test.ps1` launches the game and streams one
+      tracker session, then goes silent for 3.5 s and restarts the tracker (new session). It
+      passed twice: 55-59 datagrams, all accepted and none rejected; 2 sessions; the disconnect
+      detected; 7-8 of 8 punches, 2/2 slips and 2/2 guards taken by the fight. Screenshot:
+      `Documentation/Media/phase-e-tracking.png`.
+    - In the second run another program's startup starved the tracker of CPU, so its heartbeats
+      stopped for over 2 s. The receiver reported a disconnect and reconnected, as specified.
+  - Measured: dispatch from arrival to the game thread took 0.5-110 ms, i.e. up to one frame.
+    The tracker reported 0-54 ms from capture to send on synthetic frames.
+- Fixes found while testing Phase E:
+  - The Python validator crashed (`OverflowError`) on an integer too large for a float in
+    `confidence`, e.g. 400 digits. That would also have stopped `listen`. Fixed, and covered
+    by a vector.
+  - Smoke-test frame times were capped at 400 ms by UE's `MaxUndilatedFrameTime`. They now use
+    the wall clock, which shows real hitches of 1.3-1.6 s on this machine.
+  - Windows PowerShell 5.1 returned an empty `ExitCode` from `Start-Process`, so the scripts
+    now open the process handle first.
+
 ## In progress
-- Nothing running. Next: Phase E (UDP receiver `UPlayerTrackingSubsystem` feeding
-  `UBoxingCombatSubsystem`), then Phase 1/F (real opponent character and animation).
+- Nothing running. Next: Phase F (real opponent character and animation).
 
 ## Known limitations of the tracker
 - **Never run against a real camera** (none on this machine). Recognition accuracy is unknown;
@@ -87,12 +133,27 @@ _Last updated: 2026-12-01_
 - Uses `opencv-contrib-python` (mediapipe dependency; GUI needed for preview), not the headless build.
 - Pose model licence must be confirmed before release (see `Assets/ASSET_MANIFEST.csv`).
 
+## Known limitations of the tracking integration
+- Not yet used with a real webcam or by a person: the tracker's recognition quality is unknown
+  (see above). Everything from the UDP datagram onwards is verified.
+- Events are dispatched once per frame, so input latency includes up to one frame. That is
+  100-170 ms at this machine's 6-10 FPS; anything over 500 ms is dropped.
+- There is no calibration screen in the game yet: the tracker's preview window guides
+  calibration, and the HUD only says "calibrating" or "tracking lost". A calibration widget
+  is planned for Phase J.
+- Starting, restarting and pausing still need keyboard or gamepad, since there is no gesture
+  for them. The tracker is started separately (`python -m nexora_tracking run`); the game does
+  not launch it.
+- The overlay's datagrams/s only counts datagrams already processed, so during very long frames
+  (over 1 s) it can read 0 while heartbeats are arriving.
+
 ## Known limitations of the baseline
 - Blockout art only (engine basic shapes). The opponent is a placeholder mannequin with no
   skeleton or authored animation.
 - No audio yet; the canvas HUD is temporary (UMG in Phase J).
-- Performance on this machine (integrated UHD 630) is about 9-10 FPS at Medium. This is not
-  representative: visual and performance judgement needs the discrete-GPU target PC.
+- Performance on this machine (integrated UHD 630) is about 6-10 FPS at Medium, with occasional
+  hitches over 1 s. This is not representative: visual and performance judgement needs the
+  discrete-GPU target PC.
 - Not yet tested interactively by a person: input was exercised by the scripted smoke test,
   which calls the same subsystem entry points as the key bindings. The key bindings
   themselves have not been pressed by a human.

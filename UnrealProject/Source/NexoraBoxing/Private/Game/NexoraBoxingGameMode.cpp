@@ -9,13 +9,16 @@
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerStart.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 #include "HAL/PlatformMisc.h"
+#include "HAL/PlatformTime.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "NexoraLog.h"
 #include "Player/NexoraBoxerPawn.h"
 #include "Player/NexoraBoxingPlayerController.h"
+#include "Tracking/PlayerTrackingSubsystem.h"
 #include "UI/NexoraBoxingHUD.h"
 #include "UnrealClient.h"
 
@@ -35,6 +38,7 @@ namespace
 	constexpr float SmokeScreenshotAt = 5.5f; // seconds of fighting
 	constexpr float SmokeEndAt = 7.0f;        // seconds of fighting
 	constexpr float SmokeTimeout = 90.0f;     // wall-clock seconds; covers first-run shader compiles
+	constexpr double TrackingSmokeRunTimeout = 150.0; // seconds after "ready" for both tracker sessions
 }
 
 ANexoraBoxingGameMode::ANexoraBoxingGameMode()
@@ -57,15 +61,18 @@ void ANexoraBoxingGameMode::StartPlay()
 		UE_LOG(LogNexora, Error, TEXT("UBoxingCombatSubsystem missing in this world."));
 		return;
 	}
-	bSmokeTest = FParse::Param(FCommandLine::Get(), TEXT("NexoraSmokeTest"));
+	bTrackingSmoke = FParse::Param(FCommandLine::Get(), TEXT("NexoraTrackingSmoke"));
+	bSmokeTest = bTrackingSmoke || FParse::Param(FCommandLine::Get(), TEXT("NexoraSmokeTest"));
 	if (bSmokeTest)
 	{
 		FBoxingCombatConfig Config;
 		Config.CountdownSeconds = SmokeCountdown;
-		Config.RoundDurationSeconds = 30.f;
+		// The tracking run lasts as long as the tracker needs; one long round keeps it in the fight.
+		Config.RoundDurationSeconds = bTrackingSmoke ? 600.f : 30.f;
+		Config.RoundCount = bTrackingSmoke ? 1 : Config.RoundCount;
 		Config.OpponentAttackChance = 0.6f;
 		Combat->Configure(Config, 12345);
-		UE_LOG(LogNexora, Display, TEXT("NEXORA_SMOKE_TEST started"));
+		UE_LOG(LogNexora, Display, TEXT("%s started"), bTrackingSmoke ? TEXT("NEXORA_TRACKING_SMOKE") : TEXT("NEXORA_SMOKE_TEST"));
 	}
 	Combat->StartSession();
 }
@@ -113,15 +120,27 @@ void ANexoraBoxingGameMode::Tick(float DeltaSeconds)
 	{
 		return;
 	}
+	// Frame time from the wall clock: DeltaSeconds is capped by the world settings
+	// (MaxUndilatedFrameTime, 0.4 s), which would hide long hitches.
+	const double RealNow = FPlatformTime::Seconds();
+	const float RealDelta = LastTickRealTime > 0.0 ? static_cast<float>(RealNow - LastTickRealTime) : DeltaSeconds;
+	LastTickRealTime = RealNow;
 	// Skip the first frames (shader/asset warm-up) when measuring frame time.
 	if (SmokeElapsed > 1.0f)
 	{
 		++FrameCount;
-		FrameTimeSum += DeltaSeconds;
-		WorstFrame = FMath::Max(WorstFrame, DeltaSeconds);
+		FrameTimeSum += RealDelta;
+		WorstFrame = FMath::Max(WorstFrame, RealDelta);
 	}
 	SmokeElapsed += DeltaSeconds;
-	SmokeStep(SmokeElapsed);
+	if (bTrackingSmoke)
+	{
+		TrackingSmokeStep();
+	}
+	else
+	{
+		SmokeStep(SmokeElapsed);
+	}
 }
 
 void ANexoraBoxingGameMode::SmokeStep(float Elapsed)
@@ -175,23 +194,35 @@ void ANexoraBoxingGameMode::SmokeStep(float Elapsed)
 	}
 }
 
-void ANexoraBoxingGameMode::FinishSmokeTest()
+void ANexoraBoxingGameMode::CheckSmokeScene(TArray<FString>& Failures) const
 {
-	bSmokeFinished = true;
 	UWorld* World = GetWorld();
-	UBoxingCombatSubsystem* Combat = World->GetSubsystem<UBoxingCombatSubsystem>();
 	const APlayerController* PC = World->GetFirstPlayerController();
-
-	TArray<FString> Failures;
 	int32 Opponents = 0;
 	for (TActorIterator<ANexoraOpponentBoxer> It(World); It; ++It)
 	{
 		++Opponents;
 	}
-	if (!Combat) Failures.Add(TEXT("no combat subsystem"));
+	if (!World->GetSubsystem<UBoxingCombatSubsystem>()) Failures.Add(TEXT("no combat subsystem"));
 	if (!PC || !Cast<ANexoraBoxerPawn>(PC->GetPawn())) Failures.Add(TEXT("player pawn not possessed"));
 	if (!PC || !Cast<ANexoraBoxingHUD>(PC->GetHUD())) Failures.Add(TEXT("HUD missing"));
 	if (Opponents != 1) Failures.Add(FString::Printf(TEXT("expected 1 opponent, found %d"), Opponents));
+}
+
+FString ANexoraBoxingGameMode::FrameStats() const
+{
+	const double AvgFrame = FrameCount > 0 ? FrameTimeSum / FrameCount : 0.0;
+	return FString::Printf(TEXT("avg_fps=%.1f worst_frame_ms=%.1f"), AvgFrame > 0.0 ? 1.0 / AvgFrame : 0.0, WorstFrame * 1000.f);
+}
+
+void ANexoraBoxingGameMode::FinishSmokeTest()
+{
+	bSmokeFinished = true;
+	UWorld* World = GetWorld();
+	UBoxingCombatSubsystem* Combat = World->GetSubsystem<UBoxingCombatSubsystem>();
+
+	TArray<FString> Failures;
+	CheckSmokeScene(Failures);
 
 	FBoxingCombatSnapshot S;
 	if (Combat)
@@ -201,14 +232,122 @@ void ANexoraBoxingGameMode::FinishSmokeTest()
 		if (S.PunchesThrown < 8) Failures.Add(FString::Printf(TEXT("only %d punches registered"), S.PunchesThrown));
 		if (Combat->GetEventsBroadcast() < 10) Failures.Add(TEXT("too few combat events"));
 	}
-	const double AvgFrame = FrameCount > 0 ? FrameTimeSum / FrameCount : 0.0;
 	const FString Result = FString::Printf(
-		TEXT("NEXORA_SMOKE_TEST result=%s punches=%d landed=%d blocked=%d counters=%d hits_taken=%d strikes_blocked=%d dodged=%d score=%d events=%d avg_fps=%.1f worst_frame_ms=%.1f%s%s"),
+		TEXT("NEXORA_SMOKE_TEST result=%s punches=%d landed=%d blocked=%d counters=%d hits_taken=%d strikes_blocked=%d dodged=%d score=%d events=%d %s%s%s"),
 		Failures.IsEmpty() ? TEXT("PASS") : TEXT("FAIL"), S.PunchesThrown, S.PunchesLanded, S.PunchesBlocked, S.CounterHits,
-		S.HitsTaken, S.StrikesBlocked, S.StrikesDodged, S.Score, Combat ? Combat->GetEventsBroadcast() : 0,
-		AvgFrame > 0.0 ? 1.0 / AvgFrame : 0.0, WorstFrame * 1000.f,
+		S.HitsTaken, S.StrikesBlocked, S.StrikesDodged, S.Score, Combat ? Combat->GetEventsBroadcast() : 0, *FrameStats(),
 		Failures.IsEmpty() ? TEXT("") : TEXT(" failures="), *FString::Join(Failures, TEXT("; ")));
 	UE_LOG(LogNexora, Display, TEXT("%s"), *Result);
 	GLog->Flush();
 	FPlatformMisc::RequestExitWithStatus(false, Failures.IsEmpty() ? 0 : 1, TEXT("NexoraSmokeTest"));
+}
+
+void ANexoraBoxingGameMode::TrackingSmokeStep()
+{
+	UWorld* World = GetWorld();
+	UBoxingCombatSubsystem* Combat = World->GetSubsystem<UBoxingCombatSubsystem>();
+	UGameInstance* GameInstance = GetGameInstance();
+	UPlayerTrackingSubsystem* Tracking = GameInstance ? GameInstance->GetSubsystem<UPlayerTrackingSubsystem>() : nullptr;
+	if (!Combat || !Tracking)
+	{
+		FinishTrackingSmokeTest();
+		return;
+	}
+	const double Now = FPlatformTime::Seconds();
+	if (TrackingReadyTime < 0.0)
+	{
+		// Wait for the round (first-run shader compiles can take a while), then tell the script.
+		if (Combat->GetSnapshot().Phase == EBoxingSessionPhase::Fighting)
+		{
+			TrackingReadyTime = Now;
+			const FTrackingStatus T = Tracking->GetStatus();
+			UE_LOG(LogNexora, Display, TEXT("NEXORA_TRACKING_SMOKE ready endpoint=%s listening=%d"), *T.Endpoint, T.bListening ? 1 : 0);
+			GLog->Flush();
+		}
+		else if (SmokeElapsed > SmokeTimeout)
+		{
+			UE_LOG(LogNexora, Error, TEXT("NEXORA_TRACKING_SMOKE timed out waiting for the fight"));
+			FinishTrackingSmokeTest();
+		}
+		return;
+	}
+
+	const FTrackingStatus T = Tracking->GetStatus();
+	const ANexoraBoxingPlayerController* PC = Cast<ANexoraBoxingPlayerController>(World->GetFirstPlayerController());
+	const int32 Punches = PC ? PC->GetTrackerInputStats().Punches : 0;
+	if (T.Stats.Sessions >= 2 && PunchesAtReconnect < 0)
+	{
+		PunchesAtReconnect = Punches;
+	}
+	// Done once the second tracker session (after a disconnect) has thrown punches in the fight.
+	const bool bReconnectedAndFighting = T.bConnected && T.Disconnects >= 1 && PunchesAtReconnect >= 0 && Punches - PunchesAtReconnect >= 2;
+	if (TrackingShotTime < 0.0 && bReconnectedAndFighting)
+	{
+		TrackingShotTime = Now;
+		const FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Smoke") / TEXT("NexoraTrackingSmoke.png"));
+		FScreenshotRequest::RequestScreenshot(Path, /*bShowUI*/ true, /*bAddFilenameSuffix*/ false);
+		UE_LOG(LogNexora, Display, TEXT("NEXORA_TRACKING_SMOKE screenshot requested: %s"), *Path);
+	}
+	if ((TrackingShotTime >= 0.0 && Now - TrackingShotTime > 1.5) || Now - TrackingReadyTime > TrackingSmokeRunTimeout)
+	{
+		FinishTrackingSmokeTest();
+	}
+}
+
+void ANexoraBoxingGameMode::FinishTrackingSmokeTest()
+{
+	bSmokeFinished = true;
+	UWorld* World = GetWorld();
+	UBoxingCombatSubsystem* Combat = World->GetSubsystem<UBoxingCombatSubsystem>();
+	UGameInstance* GameInstance = GetGameInstance();
+	UPlayerTrackingSubsystem* Tracking = GameInstance ? GameInstance->GetSubsystem<UPlayerTrackingSubsystem>() : nullptr;
+	const ANexoraBoxingPlayerController* PC = Cast<ANexoraBoxingPlayerController>(World->GetFirstPlayerController());
+
+	TArray<FString> Failures;
+	CheckSmokeScene(Failures);
+	if (TrackingReadyTime < 0.0) Failures.Add(TEXT("the round never started"));
+	if (!Tracking) Failures.Add(TEXT("no tracking subsystem"));
+	if (!PC) Failures.Add(TEXT("no boxing player controller"));
+
+	const FTrackingStatus T = Tracking ? Tracking->GetStatus() : FTrackingStatus();
+	const FTrackingReceiverStats& St = T.Stats;
+	const ANexoraBoxingPlayerController::FTrackerInputStats In = PC ? PC->GetTrackerInputStats() : ANexoraBoxingPlayerController::FTrackerInputStats();
+	const FBoxingCombatSnapshot S = Combat ? Combat->GetSnapshot() : FBoxingCombatSnapshot();
+	auto Count = [&St](ETrackingEventType E) { return St.CountOf(E); };
+	const int32 TrackedPunches = Count(ETrackingEventType::LeftPunch) + Count(ETrackingEventType::RightPunch);
+	const int32 TrackedDodges = Count(ETrackingEventType::DodgeLeft) + Count(ETrackingEventType::DodgeRight);
+	auto Require = [&Failures](bool bOk, const FString& What) { if (!bOk) Failures.Add(What); };
+
+	// Link: both sessions arrived, the gap was seen as a disconnect, nothing was dropped.
+	Require(T.bListening, FString::Printf(TEXT("receiver not listening (%s)"), *T.ListenError));
+	Require(St.Sessions >= 2, FString::Printf(TEXT("expected 2 tracker sessions, saw %d"), St.Sessions));
+	Require(T.Disconnects >= 1, TEXT("no disconnect seen between the sessions"));
+	Require(T.bConnected, TEXT("tracker not connected at the end"));
+	Require(St.Rejected + St.StaleSeq + St.RateLimited + St.Flooded + St.RetiredSession == 0,
+		FString::Printf(TEXT("datagrams dropped: rejected %d stale %d rate-limited %d flooded %d retired %d (last: %s)"),
+			St.Rejected, St.StaleSeq, St.RateLimited, St.Flooded, St.RetiredSession, *T.LastProblem));
+	// Every kind of event the demo scenario produces arrived.
+	Require(TrackedPunches >= 6, FString::Printf(TEXT("only %d punch events received"), TrackedPunches));
+	Require(TrackedDodges >= 2, FString::Printf(TEXT("only %d dodge events received"), TrackedDodges));
+	Require(Count(ETrackingEventType::GuardOn) >= 1, TEXT("no GUARD_ON received"));
+	Require(Count(ETrackingEventType::Calibrated) >= 2, TEXT("CALIBRATED not received in both sessions"));
+	Require(Count(ETrackingEventType::TrackingLost) >= 1 && Count(ETrackingEventType::TrackingRestored) >= 1, TEXT("tracking lost/restored not received"));
+	Require(Count(ETrackingEventType::Heartbeat) >= 20, FString::Printf(TEXT("only %d heartbeats"), Count(ETrackingEventType::Heartbeat)));
+	// The events reached the fight through the controller.
+	Require(In.Punches >= 6 && In.PunchesAccepted >= 4, FString::Printf(TEXT("punches into the fight %d/%d"), In.PunchesAccepted, In.Punches));
+	Require(In.Dodges >= 2, FString::Printf(TEXT("only %d slips into the fight"), In.Dodges));
+	Require(In.GuardRaises >= 1 && In.GuardApplied >= 1, FString::Printf(TEXT("tracker guard applied %d/%d"), In.GuardApplied, In.GuardRaises));
+	Require(S.PunchesThrown == In.PunchesAccepted,
+		FString::Printf(TEXT("fight counted %d punches but the tracker delivered %d"), S.PunchesThrown, In.PunchesAccepted));
+
+	const FString Result = FString::Printf(
+		TEXT("NEXORA_TRACKING_SMOKE result=%s sessions=%d disconnects=%d received=%d accepted=%d rejected=%d heartbeats=%d heartbeat_fixes=%d ")
+		TEXT("punch_events=%d dodge_events=%d fight_punches=%d/%d fight_slips=%d/%d fight_guard=%d/%d landed=%d score=%d expired=%d last_dispatch_ms=%.1f %s%s%s"),
+		Failures.IsEmpty() ? TEXT("PASS") : TEXT("FAIL"), St.Sessions, T.Disconnects, St.Received, St.Accepted, St.Rejected,
+		Count(ETrackingEventType::Heartbeat), St.StateCorrections, TrackedPunches, TrackedDodges, In.PunchesAccepted, In.Punches,
+		In.DodgesAccepted, In.Dodges, In.GuardApplied, In.GuardRaises, S.PunchesLanded, S.Score, T.Expired, T.LastDispatchLatencyMs,
+		*FrameStats(), Failures.IsEmpty() ? TEXT("") : TEXT(" failures="), *FString::Join(Failures, TEXT("; ")));
+	UE_LOG(LogNexora, Display, TEXT("%s"), *Result);
+	GLog->Flush();
+	FPlatformMisc::RequestExitWithStatus(false, Failures.IsEmpty() ? 0 : 1, TEXT("NexoraTrackingSmoke"));
 }

@@ -6,6 +6,13 @@
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
+#include "HAL/PlatformTime.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Player/NexoraBoxingPlayerController.h"
+#include "Tracking/PlayerTrackingSubsystem.h"
+#include "Tracking/TrackingProtocol.h"
 
 namespace
 {
@@ -25,6 +32,7 @@ namespace
 void ANexoraBoxingHUD::BeginPlay()
 {
 	Super::BeginPlay();
+	bShowTrackingDebug = FParse::Param(FCommandLine::Get(), TEXT("NexoraTrackingDebug"));
 	if (UBoxingCombatSubsystem* Subsystem = GetWorld()->GetSubsystem<UBoxingCombatSubsystem>())
 	{
 		Combat = Subsystem;
@@ -264,6 +272,153 @@ void ANexoraBoxingHUD::DrawHUD()
 	}
 
 	// Controls hint and input status.
-	DrawTextAt(TEXT("Q / E punch    SPACE guard    A / D slip    P pause"), W - 30.f * UIScale, H - 44.f * UIScale, Small, UIScale * 1.1f, Dim, 1.f);
-	DrawTextAt(TEXT("Input: keyboard / gamepad   |   Webcam tracking: not connected"), W - 30.f * UIScale, H - 72.f * UIScale, Small, UIScale * 1.0f, FLinearColor(0.5f, 0.55f, 0.6f), 1.f);
+	DrawTextAt(TEXT("Q / E punch    SPACE guard    A / D slip    P pause    F3 tracking debug"), W - 30.f * UIScale, H - 44.f * UIScale, Small, UIScale * 1.1f, Dim, 1.f);
+	DrawTrackingStatus(S, W, H);
+	if (bShowTrackingDebug)
+	{
+		DrawTrackingDebug(W, H);
+	}
+}
+
+void ANexoraBoxingHUD::DrawTrackingStatus(const FBoxingCombatSnapshot& S, float W, float H)
+{
+	UFont* Small = GEngine->GetSmallFont();
+	UFont* Medium = GEngine->GetMediumFont();
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UPlayerTrackingSubsystem* Tracking = GameInstance ? GameInstance->GetSubsystem<UPlayerTrackingSubsystem>() : nullptr;
+	const FTrackingStatus T = Tracking ? Tracking->GetStatus() : FTrackingStatus();
+
+	FString Line;
+	FLinearColor Color(0.5f, 0.55f, 0.6f);
+	if (!Tracking || !T.bEnabled)
+	{
+		Line = TEXT("Webcam tracking: off   |   keyboard / gamepad");
+	}
+	else if (!T.bListening)
+	{
+		Line = FString::Printf(TEXT("Webcam tracking: cannot listen on %s (retrying)   |   keyboard / gamepad"), *T.Endpoint);
+		Color = Warm;
+	}
+	else if (!T.bConnected)
+	{
+		Line = FString::Printf(TEXT("Webcam tracking: waiting for the tracker on %s   |   keyboard / gamepad active"), *T.Endpoint);
+	}
+	else
+	{
+		Line = FString::Printf(TEXT("Webcam tracking: CONNECTED (%s)   |   keyboard / gamepad also active"), NexoraTracking::SourceName(T.Source));
+		Color = Good;
+	}
+	DrawTextAt(Line, W - 30.f * UIScale, H - 72.f * UIScale, Small, UIScale * 1.0f, Color, 1.f);
+
+	// Tell a webcam player why their moves do nothing (only while a session runs).
+	const bool bSessionLive = S.Phase == EBoxingSessionPhase::Countdown || S.Phase == EBoxingSessionPhase::Fighting
+		|| S.Phase == EBoxingSessionPhase::RoundBreak;
+	if (!T.bConnected || !bSessionLive || S.bPaused)
+	{
+		return;
+	}
+	if (T.TrackingOk == ETrackingTriState::No)
+	{
+		DrawTextAt(TEXT("TRACKING LOST - step back into the camera view"), W * 0.5f, H * 0.62f, Medium, UIScale * 1.2f, Danger, 0.5f);
+	}
+	else if (T.Calibrated == ETrackingTriState::No)
+	{
+		DrawTextAt(TEXT("CALIBRATING - hold your guard stance still"), W * 0.5f, H * 0.62f, Medium, UIScale * 1.2f, Warm, 0.5f);
+	}
+}
+
+void ANexoraBoxingHUD::DrawTrackingDebug(float W, float H)
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UPlayerTrackingSubsystem* Tracking = GameInstance ? GameInstance->GetSubsystem<UPlayerTrackingSubsystem>() : nullptr;
+	const FTrackingStatus T = Tracking ? Tracking->GetStatus() : FTrackingStatus();
+	const ANexoraBoxingPlayerController* PC = Cast<ANexoraBoxingPlayerController>(GetOwningPlayerController());
+	const double Now = FPlatformTime::Seconds();
+
+	struct FLine { FString Text; FLinearColor Color; };
+	TArray<FLine> Lines;
+	auto Add = [&Lines](const FString& Text, const FLinearColor& Color) { Lines.Add({ Text, Color }); };
+
+	Add(TEXT("WEBCAM TRACKING DEBUG   (F3 to hide)"), Accent);
+	if (!Tracking || !T.bEnabled)
+	{
+		Add(TEXT("Receiver    disabled (-NoNexoraTracking or config)"), Dim);
+	}
+	else if (!T.bListening)
+	{
+		Add(FString::Printf(TEXT("Receiver    NOT LISTENING on %s"), *T.Endpoint), Danger);
+		Add(FString::Printf(TEXT("            %s"), *T.ListenError), Danger);
+	}
+	else
+	{
+		Add(FString::Printf(TEXT("Receiver    %s   listening (loopback only)"), *T.Endpoint), Dim);
+	}
+	if (T.bConnected)
+	{
+		Add(FString::Printf(TEXT("Link        CONNECTED   session %s (%s)   disconnects %d"), *T.SessionId, NexoraTracking::SourceName(T.Source), T.Disconnects), Good);
+	}
+	else
+	{
+		Add(FString::Printf(TEXT("Link        NO TRACKER   disconnects %d   start it: python -m nexora_tracking run"), T.Disconnects), Warm);
+	}
+	Add(FString::Printf(TEXT("Tracker     calibrated %s   tracking %s   guard %s"),
+		*UPlayerTrackingSubsystem::DescribeTriState(T.Calibrated, TEXT("YES"), TEXT("NO")),
+		*UPlayerTrackingSubsystem::DescribeTriState(T.TrackingOk, TEXT("OK"), TEXT("LOST")),
+		*UPlayerTrackingSubsystem::DescribeTriState(T.Guard, TEXT("ON"), TEXT("off"))), Dim);
+	if (T.bHasLastEvent)
+	{
+		const FTrackingMessage& E = T.LastEvent;
+		const FString Capture = E.CaptureLatencyMs >= 0 ? FString::Printf(TEXT("%d ms"), E.CaptureLatencyMs) : FString(TEXT("n/a"));
+		Add(FString::Printf(TEXT("Last event  %s   conf %.2f   seq %lld   t %lld ms   %.1f s ago"),
+			NexoraTracking::EventName(E.Event), E.Confidence, E.Seq, E.TimestampMs, T.LastEventAgeSeconds), FLinearColor::White);
+		Add(FString::Printf(TEXT("Latency     capture->send %s   arrival->game %.1f ms"), *Capture, T.LastDispatchLatencyMs), Dim);
+	}
+	else
+	{
+		Add(TEXT("Last event  none yet"), Dim);
+	}
+	if (PC)
+	{
+		const ANexoraBoxingPlayerController::FTrackerInputStats& In = PC->GetTrackerInputStats();
+		if (In.LastActionTime >= 0.0)
+		{
+			Add(FString::Printf(TEXT("In the fight  %s -> %s   (%.1f s ago)"), *In.LastAction, *In.LastResult, Now - In.LastActionTime),
+				In.LastResult.StartsWith(TEXT("ignored")) ? Warm : Good);
+		}
+		Add(FString::Printf(TEXT("Applied     punches %d/%d   slips %d/%d   guard %d/%d   (taken by the fight / sent)"),
+			In.PunchesAccepted, In.Punches, In.DodgesAccepted, In.Dodges, In.GuardApplied, In.GuardRaises), Dim);
+	}
+	Add(FString::Printf(TEXT("Rate        %.0f events/s   %.0f datagrams/s"), T.EventsPerSecond, T.DatagramsPerSecond), Dim);
+	const FTrackingReceiverStats& St = T.Stats;
+	const int32 Dropped = St.Rejected + St.StaleSeq + St.RateLimited + St.Flooded + St.RetiredSession + T.Expired + T.DroppedQueueFull + T.DroppedNonLoopback;
+	Add(FString::Printf(TEXT("Datagrams   %d received   %d accepted   %d rejected   %d stale   %d rate-limited   %d flooded"),
+		St.Received, St.Accepted, St.Rejected, St.StaleSeq, St.RateLimited, St.Flooded), Dropped > 0 ? Warm : Dim);
+	Add(FString::Printf(TEXT("            %d retired-session   %d expired   %d queue-full   sessions %d   heartbeat fixes %d"),
+		St.RetiredSession, T.Expired, T.DroppedQueueFull, St.Sessions, St.StateCorrections), Dropped > 0 ? Warm : Dim);
+	if (T.LastProblemAgeSeconds >= 0.f)
+	{
+		Add(FString::Printf(TEXT("Problem     %s   (%.0f s ago)"), *T.LastProblem.Left(110), T.LastProblemAgeSeconds), Warm);
+	}
+
+	UFont* Small = GEngine->GetSmallFont();
+	const float Scale = UIScale * 1.05f;
+	const float LineH = 24.f * UIScale;
+	float MaxW = 0.f;
+	for (const FLine& L : Lines)
+	{
+		float TW = 0.f, TH = 0.f;
+		GetTextSize(L.Text, TW, TH, Small, Scale);
+		MaxW = FMath::Max(MaxW, TW);
+	}
+	const float Pad = 12.f * UIScale;
+	const float PanelW = MaxW + 2.f * Pad;
+	const float X = W - PanelW - 30.f * UIScale;
+	const float Y = 104.f * UIScale;
+	DrawPanel(X, Y, PanelW, Lines.Num() * LineH + 2.f * Pad, 0.78f);
+	float LineY = Y + Pad;
+	for (const FLine& L : Lines)
+	{
+		DrawTextAt(L.Text, X + Pad, LineY, Small, Scale, L.Color);
+		LineY += LineH;
+	}
 }

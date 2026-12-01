@@ -12,6 +12,10 @@ class UFont;
 /**
  * Canvas HUD for the baseline (Phase C): round, timer, score, stamina bars, combat
  * call-outs and session screens. Phase J replaces it with a styled UMG interface.
+ *
+ * Webcam tracking (Phase E): a status line, centre warnings when the tracker has
+ * lost the player or is calibrating, and a debug panel toggled with F3 (start
+ * with it shown: -NexoraTrackingDebug).
  */
 UCLASS()
 class NEXORABOXING_API ANexoraBoxingHUD : public AHUD
@@ -23,6 +27,9 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void DrawHUD() override;
 
+	void ToggleTrackingDebug() { bShowTrackingDebug = !bShowTrackingDebug; }
+	bool IsTrackingDebugVisible() const { return bShowTrackingDebug; }
+
 private:
 	UFUNCTION()
 	void HandleCombatEvent(const FBoxingCombatEvent& Event);
@@ -31,6 +38,8 @@ private:
 	void DrawPanel(float X, float Y, float W, float H, float Alpha = 0.55f);
 	void DrawBar(float X, float Y, float W, float H, float Fraction, const FLinearColor& Fill, const FString& Label, bool bRightAligned);
 	void DrawTextAt(const FString& Text, float X, float Y, UFont* Font, float Scale, const FLinearColor& Color, float AlignX = 0.f);
+	void DrawTrackingStatus(const FBoxingCombatSnapshot& S, float W, float H);
+	void DrawTrackingDebug(float W, float H);
 
 	TWeakObjectPtr<UBoxingCombatSubsystem> Combat;
 
@@ -41,4 +50,5 @@ private:
 	FString LastWarning;
 	double LastWarningTime = -100.0;
 	float UIScale = 1.f;
+	bool bShowTrackingDebug = false;
 };

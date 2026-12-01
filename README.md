@@ -14,12 +14,22 @@ game are original designs.*
 
 Early development — see [PROJECT_STATUS.md](PROJECT_STATUS.md) and [TASKS.md](TASKS.md).
 A blockout baseline is playable with keyboard or gamepad. It has a gym and ring built from basic
-shapes, a procedurally animated placeholder opponent, rounds, stamina, scoring and a HUD. Webcam
-tracking, voice, real characters, audio and final art come in later phases.
+shapes, a procedurally animated placeholder opponent, rounds, stamina, scoring and a HUD.
+
+The webcam tracker is now connected to the game: punches, guard and slips detected by
+`MotionTracking/` arrive over UDP and drive the fight, while keyboard and gamepad stay active.
+This is verified end to end with the tracker's synthetic mode. It has not yet been tried with a
+real webcam, because the development machine has none. Voice, real characters, audio and final
+art come in later phases.
 
 ![Phase C baseline: first-person view of the blockout ring and placeholder opponent](Documentation/Media/phase-c-baseline.png)
 
 *Phase C baseline captured by the automated launch smoke test (blockout art).*
+
+![Phase E: the fight driven by the tracker over UDP, with the F3 tracking debug overlay](Documentation/Media/phase-e-tracking.png)
+
+*Phase E tracking smoke test: the Python tracker plays the fight over UDP. The F3 overlay
+shows the link, the tracker's state, the last event and its latency, and what the fight did with it.*
 
 ## Repository layout
 
@@ -58,6 +68,10 @@ powershell -ExecutionPolicy Bypass -File Scripts\run_tests.ps1
 
 # 4. Launch smoke test: plays a scripted fight, saves a screenshot, exits 0 on PASS
 powershell -ExecutionPolicy Bypass -File Scripts\run_smoke_test.ps1
+
+# 5. Tracking smoke test: the real Python tracker (synthetic mode, no camera) plays the fight
+#    over UDP, disconnects and restarts; exits 0 on PASS. Needs MotionTracking\.venv.
+powershell -ExecutionPolicy Bypass -File Scripts\run_tracking_smoke_test.ps1
 ```
 
 To play, open `UnrealProject/Nexora.uproject` in the editor and press Play. You can also run
@@ -70,10 +84,28 @@ To play, open `UnrealProject/Nexora.uproject` in the editor and press Play. You 
 | Slip left / right | A / D or arrow keys | D-pad left / right |
 | Pause | P or Esc | Start / Menu |
 | Start / restart | Enter | A |
+| Tracking debug overlay | F3 | View / Select |
 
 Combat basics: the opponent telegraphs each strike, and the attacking glove glows. To deal with it,
 guard to block, slip to dodge, or punch late in the wind-up to land a counter. Every punch costs
 stamina.
+
+### Playing with the webcam
+
+The game listens for the tracker on `udp://127.0.0.1:7777` (loopback only). The bottom-right
+status line shows whether it is connected.
+
+1. Set up the tracker once (see [MotionTracking/README.md](MotionTracking/README.md)).
+2. Start the game, then start the tracker:
+   `MotionTracking\.venv\Scripts\python -m nexora_tracking run --preview`
+3. Calibrate in the tracker's preview window: hold your guard stance still for about 2 s. The
+   game shows "CALIBRATING" until calibration is done, and "TRACKING LOST" if you leave the view.
+4. Punch, raise your guard and slip. Press F3 to see each event, its confidence and latency, and
+   what the fight did with it.
+
+Without a camera, `python -m nexora_tracking synthetic --scenario demo --loop` drives the game
+with generated movements. To change the port, use `-NexoraTrackingPort=N` on the game and
+`--port N` on the tracker. `-NoNexoraTracking` turns the receiver off.
 
 ## Auto-sync
 
