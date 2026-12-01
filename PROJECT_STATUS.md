@@ -243,8 +243,10 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
     then runs the packaged game's own smoke tests. Both passed: the scripted fight (all five
     animation-state captures, the mouth moving, 29 sounds, the dialogue duck) and the 12-step UI
     test.
-  - Profile on this machine (Intel UHD 630, i7-8700): packaged 5.9 FPS average in the fight,
-    worst frame 0.86 s, 1.15 GB memory; uncooked `-game` runs 3-9 FPS and about 2.3 GB. The GPU
+  - Profile on this machine (Intel UHD 630, i7-8700), package rebuilt after the material fix:
+    10.0 FPS average in the fight, worst frame 0.51 s, 0.7 GB memory (the first package: 5.9 FPS,
+    0.86 s, 1.15 GB); uncooked `-game` runs 9-10 FPS with a worst frame near 1 s and about
+    2.3 GB. The package script also fails if the packaged game logs a default-material fallback. The GPU
     is the limit (Lumen, virtual shadow maps); a discrete GPU is needed for playable frame rates.
   - Docs: `Documentation/User_Guide.md` (setup, play, safety, privacy, troubleshooting, known
     issues), `CREDITS.md`, `VoiceService/README.md`, updated README and asset manifest.
