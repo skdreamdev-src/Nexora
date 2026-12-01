@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-  Drill smoke test: opens the gym with the Reflex Lights game mode (as the hub does) and
-  -NexoraDrillSmoke. A scripted player answers each lamp after 350 ms (every tenth answer
+  Drill smoke test: starts the game on the hub and chooses Reflex Lights there
+  (-NexoraHubLaunch=ReflexLights), which reloads the gym with the drill's game mode; then
+  -NexoraDrillSmoke plays it. A scripted player answers each lamp after 350 ms (every tenth answer
   wrong); the game checks the cues, scoring and reaction times, that the board lights, and
   the results screen; screenshots UnrealProject\Saved\Smoke\NexoraDrill_*.png; exit 0 on PASS.
 #>
@@ -24,7 +25,7 @@ $log = Join-Path $logDir ("drill-smoke-{0}.log" -f (Get-Date -Format "yyyyMMdd-H
 $shot = Join-Path $NexoraRepoRoot "UnrealProject\Saved\Smoke\NexoraDrill_Results.png"
 if (Test-Path $shot) { Remove-Item $shot -Force }
 
-$args = @("`"$NexoraUProject`"", "/Game/Nexora/Maps/L_BoxingGym?game=/Script/NexoraDrills.NexoraReflexGameMode?activity=ReflexLights", "-game", "-windowed", "-ResX=$ResX", "-ResY=$ResY", "-NexoraDrillSmoke", "-NoNexoraTracking",
+$args = @("`"$NexoraUProject`"", "-game", "-windowed", "-ResX=$ResX", "-ResY=$ResY", "-NexoraDrillSmoke", "-NexoraHubLaunch=ReflexLights", "-NoNexoraTracking",
           "-nosound", "-nosplash", "-unattended", "-nop4", "`"-abslog=$log`"")
 $proc = Start-Process -FilePath $editor -ArgumentList $args -PassThru
 $null = $proc.Handle  # Windows PowerShell 5.1 only reports ExitCode if the handle was opened while running

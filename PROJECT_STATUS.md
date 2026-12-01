@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-01 (Phases G-L)_
+_Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
 
 ## Environment (Phase A — inspected 2026-11-30)
 
@@ -223,9 +223,10 @@ _Last updated: 2026-12-01 (Phases G-L)_
   - Sound classes, a settings mix and a dialogue duck; `UBoxingAudioDirector` plays effects
     with variation (no variant twice in a row, pitch and level spread), opponent sounds
     spatialized at the ring, music crossfaded by session state.
-  - Audio smoke test: the scripted fight with sound, the master output recorded and analysed:
-    -29 dBFS RMS, peak -8 dBFS (no clipping), the bed never below -36 dBFS, 16 combat
-    transients, the duck engaged and released with each line.
+  - Audio smoke test: the scripted fight with sound, the master output recorded and analysed
+    (`Scripts/analyze_audio.py`; the recorder's first 1.5 s are skipped, its first buffers can be
+    empty). Last run: -28.7 dBFS RMS, peak -10.5 dBFS (no clipping), the bed never below
+    -33.4 dBFS, 16 combat transients, the duck engaged and released with each line (2/2).
 - **Phase J, UI, settings, accessibility (2026-12-01): verified by driving the real menus.**
   - Slate front end in `NexoraCore`: hub, first-run safety and microphone consent, settings,
     calibration (live tracker and microphone checks), controls and safety, credits, pause,
@@ -236,14 +237,24 @@ _Last updated: 2026-12-01 (Phases G-L)_
   - UI smoke test (`Scripts/run_ui_smoke_test.ps1`): 12 steps with simulated key presses, from
     the first-run screen to the fight, pause, results and back to the hub; screenshots in
     `Documentation/Media/phase-j-*.png`. The player's settings are restored afterwards.
-- **Phase K, profiling, packaging, docs (2026-12-01).** Smoke results report frame time and
-  memory (about 2.3 GB, 3-9 FPS on this integrated GPU). `Scripts/package_game.ps1` packages
-  for Windows and smoke-tests the package. User guide: `Documentation/User_Guide.md`.
+- **Phase K, profiling, packaging, docs (2026-12-01): packaged build verified.**
+  - `Scripts/package_game.ps1` builds the game target (UBT with `-WaitMutex`), cooks, stages,
+    paks and archives a Windows Development build to `Packaged/Windows/Nexora.exe` (about 1 GB),
+    then runs the packaged game's own smoke tests. Both passed: the scripted fight (all five
+    animation-state captures, the mouth moving, 29 sounds, the dialogue duck) and the 12-step UI
+    test.
+  - Profile on this machine (Intel UHD 630, i7-8700): packaged 5.9 FPS average in the fight,
+    worst frame 0.86 s, 1.15 GB memory; uncooked `-game` runs 3-9 FPS and about 2.3 GB. The GPU
+    is the limit (Lumen, virtual shadow maps); a discrete GPU is needed for playable frame rates.
+  - Docs: `Documentation/User_Guide.md` (setup, play, safety, privacy, troubleshooting, known
+    issues), `CREDITS.md`, `VoiceService/README.md`, updated README and asset manifest.
 - **Phase L, more games (2026-12-01): verified.**
   - Activity registry and hub; "Reflex Lights" in its own module `NexoraDrills`, which depends
     only on `NexoraCore` (characters are found by tag, not by the boxing class).
-  - Drill smoke test: a scripted player answering after 350 ms (every tenth answer wrong):
-    11 cues, 10 hits, 1 wrong, 387 ms average, the board lit, results shown.
+  - Drill smoke test, launched through the hub's own launch path (`-NexoraHubLaunch=ReflexLights`
+    picks the hub entry and travels to the drill): a scripted player answering after 350 ms
+    (every tenth answer wrong): 12 cues, 10 hits, 1 wrong, 392 ms average, the board lit,
+    results shown.
 - Lip movement (2026-12-01): a scripted `MouthOpen` shape key on the character (jaw hinge, lips
   separated by flood fill, lower teeth and tongue following, dark mouth interior), imported as a
   morph target and driven by each line's envelope. The launch smoke test now requires the mouth to
@@ -251,6 +262,14 @@ _Last updated: 2026-12-01 (Phases G-L)_
   review renders: the lips were first split by height, which stretched the lower lip; the
   teeth-based lip line was 3-14 mm off; the flood fill fixed it.
 - Problems found and fixed in Phases G-L:
+  - The character's master materials had the skeletal-mesh usage but not the morph-target usage
+    the MouthOpen shape needs. The editor recompiled four materials on every launch (a 6.4 s
+    hitch; in one audio run the starved audio thread kept only 13 s of a 33 s fight) and the
+    cooked game logged a default-material fallback. Found from that audio run. Fixed in
+    `Scripts/ue/import_characters.py` (both usages, and the import now fails if a material on
+    the mesh lacks either); the launch smoke test and the package script now fail on any
+    "Default Material will be used" warning. After the fix: worst frame 1.0 s, full-length
+    recording.
   - The first voice smoke run: Whisper `small` took 5-10 s per phrase under the game's load
     and one-shot synthesis missed the budget. Fixed with `base.en` and sentence streaming.
   - A test helper returned pointers into a temporary array (dangling); found by a failing test.
@@ -294,8 +313,8 @@ _Last updated: 2026-12-01 (Phases G-L)_
 - The animation is scripted pose-to-pose (IK keys, Bezier easing), not motion capture. It reads
   as boxing but lacks the weight shifts and secondary motion of real capture, and no person has
   reviewed it yet.
-- No facial animation or expressions yet. These are planned with voice and personality
-  (Phases G/H).
+- The face has one shape, `MouthOpen` (jaw), driven while he speaks; no visemes, brows, eyes
+  or expressions.
 - The player's first-person arms and gloves are still basic shapes, which looks crude next to
   the opponent.
 - Root-bone scale 100: Blender exports in metres with an FBX unit scale, so in Unreal the root
@@ -305,16 +324,15 @@ _Last updated: 2026-12-01 (Phases G-L)_
   10 runs, after the outputs are written). The build wrapper retries once.
 - On this machine (UHD 630) the frame rate is about 4-11 FPS with the character.
 
-## Known limitations of the baseline
-- Blockout art only (engine basic shapes). The opponent is a placeholder mannequin with no
-  skeleton or authored animation.
-- No audio yet; the canvas HUD is temporary (UMG in Phase J).
-- Performance on this machine (integrated UHD 630) is about 6-10 FPS at Medium, with occasional
-  hitches over 1 s. This is not representative: visual and performance judgement needs the
-  discrete-GPU target PC.
-- Not yet tested interactively by a person: input was exercised by the scripted smoke test,
-  which calls the same subsystem entry points as the key bindings. The key bindings
-  themselves have not been pressed by a human.
+## Known limitations of the game as a whole
+- The gym and ring are built from engine shapes with original materials; only the opponent is
+  a detailed model.
+- Performance on this machine (integrated UHD 630) is about 6-10 FPS, with occasional hitches
+  near 1 s. This is not representative: visual and performance judgement needs a discrete-GPU
+  PC.
+- Not yet played by a person: input was exercised by scripted smoke tests (the UI test sends
+  real key presses through Slate; the fight test calls the same entry points as the bindings).
+  Timing windows, difficulty and the feel of the opponent need a playtest.
 
 ## Blockers / manual prerequisites
 - Discrete-GPU target PC for visual work; webcam + microphone for live input testing.

@@ -66,7 +66,11 @@ foreach ($mode in @(@{ Flag = "-NexoraSmokeTest"; Tag = "NEXORA_SMOKE_TEST" }, @
     if (-not $g.WaitForExit(40 * 60 * 1000)) { Stop-Process -Id $g.Id -Force; Write-Host "$($mode.Tag): timed out"; $results += $false; continue }
     $line = Select-String -Path $log -Pattern "$($mode.Tag) result=.*" | Select-Object -Last 1
     if ($line) { Write-Host $line.Matches[0].Value } else { Write-Host "$($mode.Tag): no result line (log: $log)" }
-    $results += ($g.ExitCode -eq 0 -and $line -and $line.Matches[0].Value -match "result=PASS")
+    # A material without the usage a mesh needs (skeletal mesh, morph targets) renders as the
+    # engine's default material in a cooked game: fail on it.
+    $fallbacks = @(Select-String -Path $log -Pattern "Default Material will be used")
+    foreach ($f in $fallbacks) { Write-Host "  default material fallback: $($f.Line)" }
+    $results += ($g.ExitCode -eq 0 -and $line -and $line.Matches[0].Value -match "result=PASS" -and $fallbacks.Count -eq 0)
 }
 if ($results -contains $false) { exit 1 }
 Write-Host "Packaged game: both smoke tests PASS"

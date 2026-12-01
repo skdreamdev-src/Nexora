@@ -26,7 +26,7 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] Protocol, transport, filters, calibration, classifier, synthetic data, CLI, tests (290 passing)
 - [x] Heartbeat state fields + receiver-rule validator updates (protocol amendment)
 - [ ] Re-tune thresholds with real webcam footage (needs a camera)
-- [ ] Confirm pose model licence
+- [x] Confirm pose model licence (Apache-2.0, from Google's BlazePose GHUM 3D model card)
 
 ## Phase E — tracking → Unreal
 - [x] `UPlayerTrackingSubsystem` UDP receiver per protocol: loopback-only listener thread, strict parser, receiver rules 1-7 (`FTrackingReceiver`), port retry, config + command-line overrides
@@ -37,7 +37,7 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] 7 automation tests `Nexora.Tracking.*` (incl. real loopback socket)
 - [x] End-to-end smoke test with the real Python tracker, disconnect and restart (`Scripts/run_tracking_smoke_test.ps1`)
 - [ ] Play with a real webcam (needs a camera; see Phase D re-tuning)
-- [ ] In-game calibration screen (planned with Phase J UI)
+- [x] In-game calibration screen (Phase J: live tracker and microphone checks)
 
 ## Phase F — opponent character & animation
 - [x] Reproducible Blender tool setup (MPFB + CC0 MakeHuman assets, SHA-256 pinned, own profile)
@@ -89,7 +89,9 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [ ] Screen-reader support (not available in this UI)
 
 ## Phase K — profiling, packaging, docs
-- [x] Smoke tests report frame time and memory; packaging script with packaged-build smoke tests (Scripts/package_game.ps1)
+- [x] Smoke tests report frame time and memory
+- [x] Packaged Windows build (Scripts/package_game.ps1); the package's own fight and UI smoke tests pass
+- [x] User guide, credits, voice service README, asset manifest
 - [ ] Profile and verify on a target PC with a discrete GPU (this machine: integrated GPU, 3-11 FPS)
 
 ## Phase L — more games through the hub

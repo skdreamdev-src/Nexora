@@ -36,5 +36,9 @@ if (-not $proc.WaitForExit($TimeoutMinutes * 60 * 1000)) {
 $result = Select-String -Path $log -Pattern "NEXORA_SMOKE_TEST result=.*" | Select-Object -Last 1
 if ($result) { $result.Matches[0].Value } else { Write-Host "No NEXORA_SMOKE_TEST result line in the log." }
 Write-Host ("Exit code {0}; screenshot {1}; log {2}" -f $proc.ExitCode, ($(if (Test-Path $shot) { $shot } else { "MISSING" })), $log)
-if ($proc.ExitCode -eq 0 -and $result -and $result.Matches[0].Value -match "result=PASS") { exit 0 }
+# A material missing a usage its mesh needs (skeletal mesh, morph targets) is recompiled on every
+# launch here and renders as the default material in a cooked game.
+$fallbacks = @(Select-String -Path $log -Pattern "Default Material will be used")
+foreach ($f in $fallbacks) { Write-Host "Default material fallback: $($f.Line)" }
+if ($proc.ExitCode -eq 0 -and $result -and $result.Matches[0].Value -match "result=PASS" -and $fallbacks.Count -eq 0) { exit 0 }
 exit 1

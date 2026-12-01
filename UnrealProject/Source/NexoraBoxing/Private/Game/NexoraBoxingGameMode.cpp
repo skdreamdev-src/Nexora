@@ -153,6 +153,29 @@ void ANexoraBoxingGameMode::OpenFrontEnd()
 		Self->StartFight();
 		return true;
 	};
+	// Test hook: -NexoraHubLaunch=<activity id> picks that entry in the hub, exactly as a player
+	// would (Scripts/run_drill_smoke_test.ps1 starts Reflex Lights this way).
+	FString HubLaunch;
+	if (FParse::Value(FCommandLine::Get(), TEXT("NexoraHubLaunch="), HubLaunch))
+	{
+		FrontEnd->ShowHub();
+		FNexoraActivity Activity;
+		if (FNexoraActivityRegistry::Find(FName(*HubLaunch), Activity))
+		{
+			const FString Label = Activity.Title.ToString();
+			TWeakObjectPtr<UNexoraFrontEndSubsystem> WeakFront = FrontEnd;
+			FTimerHandle Pick;
+			GetWorldTimerManager().SetTimer(Pick, FTimerDelegate::CreateWeakLambda(this, [WeakFront, Label]()
+			{
+				if (WeakFront.IsValid())
+				{
+					UE_LOG(LogNexora, Display, TEXT("Hub: choosing \"%s\" (test hook)"), *Label);
+					WeakFront->Activate(Label);
+				}
+			}), 2.f, false);
+		}
+		return;
+	}
 	const UNexoraUserSettings* S = UNexoraUserSettings::Get();
 	if (S && !S->bSafetyAcknowledged)
 	{

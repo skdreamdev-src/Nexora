@@ -5,6 +5,7 @@
 Checks (the recording covers a scripted fight: music, ambience, punches, blocks, the bell,
 the opponent's lines):
   * not silent, and the bed (music + ambience) is continuous: no 1 s window below -55 dBFS
+    (after 1.5 s of recorder warm-up, which is skipped)
   * no clipping: fewer than 0.001 % of samples at full scale, and the true peak below 0 dBFS
   * a sensible level: overall RMS between -38 and -12 dBFS
   * combat is audible over the bed: at least 8 transients standing 8 dB above their surroundings
@@ -38,6 +39,8 @@ def db(v):
 
 def main(path):
     x, rate = load(path)
+    # The recorder starts with the round; its first buffers can be empty: skip 1.5 s of warm-up.
+    x = x[int(1.5 * rate):]
     mono = x.mean(axis=1)
     seconds = len(mono) / rate
     failures = []

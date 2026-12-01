@@ -59,9 +59,14 @@ def texture_param(mat, name, x, y, default_path, sampler=None):
 
 
 def enable_skeletal_usage(mat):
-    """Characters are skinned: compile these materials for skeletal meshes up front
-    (a packaged game cannot add the usage at runtime and would show the default material)."""
-    set_props(mat, used_with_skeletal_mesh=True)
+    """Characters are skinned and have a MouthOpen morph target: compile these materials for
+    skeletal meshes and morph targets up front (a packaged game cannot add a usage at runtime and
+    would show the default material; the editor recompiles them on every launch)."""
+    set_props(mat, used_with_skeletal_mesh=True, used_with_morph_targets=True)
+
+
+def has_character_usage(mat):
+    return bool(mat.get_editor_property("used_with_skeletal_mesh")) and bool(mat.get_editor_property("used_with_morph_targets"))
 
 
 def build_masters():
@@ -135,11 +140,11 @@ def build_masters():
     surface = unreal.load_asset(f"{MAT_DIR}/M_NexoraSurface")
     if surface is None:
         raise RuntimeError("M_NexoraSurface missing: run Scripts/generate_level.ps1 first")
-    if not surface.get_editor_property("used_with_skeletal_mesh"):
+    if not has_character_usage(surface):
         enable_skeletal_usage(surface)
         mel.recompile_material(surface)
         eal.save_loaded_asset(surface)
-    log("[nexora] master materials built: M_NexoraSkin, M_NexoraCard, M_NexoraTextured (+ skeletal usage on M_NexoraSurface)")
+    log("[nexora] master materials built: M_NexoraSkin, M_NexoraCard, M_NexoraTextured (+ skeletal and morph target usage on M_NexoraSurface)")
 
 
 # --------------------------------------------------------------------------- imports
@@ -315,6 +320,9 @@ def import_character(char_dir):
     if wrong:
         raise RuntimeError(f"material slots not stored: {wrong}")
     log(f"[nexora] {cid}: assigned and verified {len(stored)} material slots")
+    no_usage = sorted({m.get_base_material().get_name() for m in stored.values() if not has_character_usage(m.get_base_material())})
+    if no_usage:
+        raise RuntimeError(f"{cid}: materials without skeletal mesh and morph target usage: {no_usage}")
 
     with open(os.path.join(export, "anim_manifest.json"), encoding="utf-8") as f:
         manifest = json.load(f)

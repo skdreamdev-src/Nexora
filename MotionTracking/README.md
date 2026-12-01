@@ -252,7 +252,7 @@ Transitive pins are listed in `requirements.txt`.
 | Source | https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task |
 | SHA-256 | `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a` (verified by `scripts/download_model.py`; the same hash is listed on the Hugging Face mirror `litert-community/MediaPipe-PoseLandmarker-Lite`) |
 | Creator | Google (MediaPipe, BlazePose GHUM 3D) |
-| License | Apache-2.0, as stated by the model card ("Model Card BlazePose GHUM 3D", referenced at https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite). Google's own Pose Landmarker documentation page does not state a model license, so confirm before release. |
+| License | Apache-2.0, confirmed 2026-12-01: Google's model card "Model Card BlazePose GHUM 3D" (covers Lite, Full and Heavy; PDF in https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite, SHA-256 e982460cedece5ad9a46aa8f13523328e9ab95d7d5b2b8c99b33f13f6a79ca86) states "LICENSED UNDER Apache License, Version 2.0". Google's Pose Landmarker page links that card for each model. Nexora's use is within its intended uses (one person, fitness/entertainment, within 4 m; no identification or surveillance). The model is not committed or bundled with the game; anyone redistributing it keeps the Apache-2.0 licence text. |
 | Optional variant | `--variant full`: `pose_landmarker_full.task`, SHA-256 `5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1` |
 
 `models/` is git-ignored. The tests do not need the model.
