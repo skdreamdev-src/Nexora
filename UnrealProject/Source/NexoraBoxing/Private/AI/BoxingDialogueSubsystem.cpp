@@ -9,6 +9,7 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "NexoraLog.h"
+#include "NexoraTime.h"
 #include "Sound/SoundWave.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "Voice/NexoraVoiceSubsystem.h"
@@ -50,7 +51,8 @@ bool UBoxingDialogueSubsystem::DoesSupportWorldType(const EWorldType::Type World
 
 double UBoxingDialogueSubsystem::Now() const
 {
-	return FPlatformTime::Seconds();
+	// The frame clock: pacing and subtitle durations follow what is on screen.
+	return NexoraTime::Now();
 }
 
 void UBoxingDialogueSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -413,6 +415,11 @@ void UBoxingDialogueSubsystem::PlayOnOpponent(const FBoxingDialogueLine& Line, U
 	if (ANexoraOpponentBoxer* O = FindOpponent())
 	{
 		O->PlaySpeech(Sound, Envelope, Fps, Seconds);
+	}
+	if (NexoraTime::CueLogEnabled() && Sound)
+	{
+		UE_LOG(LogNexora, Display, TEXT("NEXORA_CUE frame=%llu voice=%s seconds=%.2f"), static_cast<unsigned long long>(GFrameCounter),
+			Line.LineId.IsEmpty() ? TEXT("-") : *Line.LineId, Seconds);
 	}
 	FString Speaker, Rest;
 	if (!Persona.Name.Split(TEXT(" "), &Speaker, &Rest))

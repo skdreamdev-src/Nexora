@@ -1,0 +1,849 @@
+{
+  "title": "Nexora: how to start and play",
+  "voice": "af_heart",
+  "speed": 0.92,
+  "segments": [
+    {
+      "id": "intro_title",
+      "visual": {
+        "type": "title",
+        "title": "NEXORA",
+        "subtitle": "How to start and how to play",
+        "bg": {
+          "clip": "fight",
+          "anchor": {
+            "cue": "SFX_PunchCounter",
+            "nth": 1,
+            "offset": 0.4
+          }
+        }
+      },
+      "lines": [
+        {
+          "text": "Welcome to Nexora. This video shows you how to start the game, and how to play it."
+        }
+      ]
+    },
+    {
+      "id": "intro_footage",
+      "visual": {
+        "type": "footage",
+        "clip": "fight",
+        "anchor": {
+          "cue": "SFX_StepIn",
+          "nth": 2,
+          "offset": -1.5
+        },
+        "game_audio": 0.5
+      },
+      "lines": [
+        {
+          "text": "Nexora is a boxing game. You box against Tobi, a computer boxer who moves, talks, and reacts to you."
+        },
+        {
+          "text": "You can play with your body and a webcam, or simply with the keyboard."
+        }
+      ]
+    },
+    {
+      "id": "needs",
+      "chapter": "What you need",
+      "visual": {
+        "type": "slide",
+        "heading": "What you need",
+        "items": [
+          {
+            "icon": "pc",
+            "text": "This computer and a keyboard",
+            "note": "A gamepad works too",
+            "line": 1
+          },
+          {
+            "icon": "webcam",
+            "text": "A webcam",
+            "note": "Optional: punch with your real hands",
+            "line": 2
+          },
+          {
+            "icon": "mic",
+            "text": "A microphone",
+            "note": "Optional: talk to Tobi, he answers",
+            "line": 3
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "Here is what you need."
+        },
+        {
+          "text": "This computer, and a keyboard. A gamepad works too."
+        },
+        {
+          "text": "A webcam is optional. With a webcam, you punch with your real hands."
+        },
+        {
+          "text": "A microphone is optional. With a microphone, you can talk to Tobi, and he answers."
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "chapter": "Make some space",
+      "visual": {
+        "type": "space"
+      },
+      "lines": [
+        {
+          "text": "If you play with a webcam, clear a space of about 2 × 2 metres.",
+          "say": "If you play with a webcam, clear a space of about two by two metres."
+        },
+        {
+          "text": "Nothing within arm's reach. You never hit anything: you punch into the air.",
+          "say": "Nothing should be within arm's reach. You never hit anything. You punch into the air."
+        },
+        {
+          "text": "Warm up first, and take breaks."
+        }
+      ]
+    },
+    {
+      "id": "start_folder",
+      "chapter": "Start the game",
+      "visual": {
+        "type": "folder",
+        "highlight": [
+          {
+            "line": 1,
+            "row": "Play Nexora.cmd"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "To start Nexora, open the project folder."
+        },
+        {
+          "text": "Double-click the file called Play Nexora."
+        }
+      ]
+    },
+    {
+      "id": "start_console",
+      "chapter": "Start the game",
+      "visual": {
+        "type": "console"
+      },
+      "lines": [
+        {
+          "text": "A small window opens. It starts the voice helper, and the webcam helper when a webcam is connected."
+        },
+        {
+          "text": "Then the game starts. When you close the game, the helpers stop by themselves."
+        }
+      ]
+    },
+    {
+      "id": "first_start",
+      "chapter": "The first start",
+      "visual": {
+        "type": "still",
+        "src": "smoke:NexoraUi_Safety.png",
+        "zoom": [
+          1.0,
+          1.08
+        ],
+        "center": [
+          300,
+          360
+        ]
+      },
+      "lines": [
+        {
+          "text": "The first time you play, Nexora shows this safety screen. Please read it once.",
+          "box": [
+            60,
+            256,
+            480,
+            134
+          ]
+        },
+        {
+          "text": "Then choose: use my microphone, or no microphone.",
+          "box": [
+            62,
+            398,
+            476,
+            82
+          ]
+        },
+        {
+          "text": "Move with the arrow keys, and press Enter. The mouse works too.",
+          "box": [
+            60,
+            506,
+            340,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub",
+      "chapter": "The main menu",
+      "visual": {
+        "type": "still",
+        "src": "smoke:NexoraUi_Hub.png",
+        "zoom": [
+          1.0,
+          1.06
+        ],
+        "center": [
+          300,
+          360
+        ]
+      },
+      "lines": [
+        {
+          "text": "Next is the main menu. We call it the hub."
+        },
+        {
+          "text": "Sparring is the boxing match against Tobi.",
+          "box": [
+            64,
+            188,
+            472,
+            92
+          ]
+        },
+        {
+          "text": "Reflex Lights is a short reaction game.",
+          "box": [
+            64,
+            280,
+            472,
+            66
+          ]
+        },
+        {
+          "text": "Calibration sets up your webcam and microphone.",
+          "box": [
+            64,
+            346,
+            472,
+            38
+          ]
+        },
+        {
+          "text": "Settings changes sound, difficulty and more. Controls and safety shows all the keys.",
+          "box": [
+            64,
+            384,
+            472,
+            76
+          ]
+        },
+        {
+          "text": "Arrow keys move, Enter selects, and Escape goes back.",
+          "box": [
+            60,
+            578,
+            350,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "chapter": "Controls",
+      "visual": {
+        "type": "keys",
+        "steps": [
+          {
+            "line": 1,
+            "keys": [
+              "Q",
+              "E"
+            ],
+            "label": "Punch: Q = left hand, E = right hand"
+          },
+          {
+            "line": 2,
+            "keys": [
+              "Space"
+            ],
+            "label": "Guard: hold Space"
+          },
+          {
+            "line": 3,
+            "keys": [
+              "A",
+              "D"
+            ],
+            "label": "Slip (dodge): A = left, D = right"
+          },
+          {
+            "line": 4,
+            "keys": [
+              "P",
+              "T",
+              "V"
+            ],
+            "label": "P = pause,  T = type to Tobi,  V = push to talk"
+          },
+          {
+            "line": 5,
+            "keys": [],
+            "label": "Webcam: punch at the screen, both hands up to guard, lean to slip"
+          },
+          {
+            "line": 6,
+            "keys": [],
+            "label": "Gamepad: shoulder buttons punch, left trigger guards, D-pad slips"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "These are the controls for the fight."
+        },
+        {
+          "text": "Q punches with your left hand. E punches with your right hand.",
+          "say": "Queue punches with your left hand. E punches with your right hand."
+        },
+        {
+          "text": "Hold Space to raise your guard."
+        },
+        {
+          "text": "A and D make you slip: you dodge to the left or to the right.",
+          "say": "The keys, A, and D, make you slip. You dodge to the left, or to the right."
+        },
+        {
+          "text": "P pauses the game. T lets you type to Tobi, and V is push-to-talk.",
+          "say": "P pauses the game. T lets you type to Tobi, and V is push to talk."
+        },
+        {
+          "text": "With a webcam, use your body: punch at the screen, raise both hands to guard, and lean to slip."
+        },
+        {
+          "text": "A gamepad works too: the shoulder buttons punch, the left trigger guards, and the D-pad slips.",
+          "say": "A gamepad works too. The shoulder buttons punch, the left trigger guards, and the D pad slips."
+        }
+      ]
+    },
+    {
+      "id": "fight_bell",
+      "chapter": "The fight",
+      "visual": {
+        "type": "footage",
+        "clip": "fight",
+        "anchor": {
+          "cue": "SFX_BellStart",
+          "nth": 1,
+          "offset": -1.2
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "Now let's watch a fight. The bell rings, and the round begins."
+        }
+      ]
+    },
+    {
+      "id": "fight_warning",
+      "chapter": "The fight",
+      "visual": {
+        "type": "footage",
+        "clip": "fight",
+        "anchor": {
+          "cue": "SFX_StepIn",
+          "nth": 1,
+          "offset": -0.6
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "Watch Tobi carefully. Before he punches, his glove glows, and the screen says INCOMING.",
+          "say": "Watch Tobi carefully. Before he punches, his glove glows, and the screen says, incoming."
+        },
+        {
+          "text": "When you see the warning, raise your guard, or slip to the side.",
+          "anchor": {
+            "cue": "SFX_PlayerBlock",
+            "nth": 1,
+            "offset": -1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "fight_counter",
+      "chapter": "The fight",
+      "visual": {
+        "type": "footage",
+        "clip": "fight",
+        "anchor": {
+          "cue": "SFX_PunchCounter",
+          "nth": 1,
+          "offset": -1.6
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "Even better: punch him during his wind-up. That is a counter, and it scores extra points.",
+          "say": "Even better. Punch him during his wind up. That is a counter, and it scores extra points."
+        }
+      ]
+    },
+    {
+      "id": "fight_hud",
+      "chapter": "The fight",
+      "visual": {
+        "type": "footage",
+        "clip": "fight",
+        "anchor": {
+          "cue": "SFX_PunchCounter",
+          "nth": 2,
+          "offset": -0.5
+        },
+        "game_audio": 0.8
+      },
+      "lines": [
+        {
+          "text": "Every punch you throw uses stamina: the green bar at the bottom left.",
+          "say": "Every punch you throw uses stamina. That is the green bar, at the bottom left.",
+          "box": [
+            14,
+            652,
+            266,
+            38
+          ]
+        },
+        {
+          "text": "Raise your guard for a moment to get it back."
+        },
+        {
+          "text": "Your score is at the top left, the round and the time are in the middle, and Tobi's energy is at the top right.",
+          "boxes": [
+            [
+              8,
+              8,
+              172,
+              66
+            ],
+            [
+              516,
+              8,
+              248,
+              66
+            ],
+            [
+              1000,
+              20,
+              264,
+              36
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk_footage",
+      "chapter": "Talking to Tobi",
+      "visual": {
+        "type": "footage",
+        "clip": "fight",
+        "anchor": {
+          "cue": "voice",
+          "nth": 2,
+          "offset": -0.4
+        },
+        "game_audio": 0.8
+      },
+      "lines": [
+        {
+          "text": "Tobi talks during the fight. His words are shown at the bottom of the screen.",
+          "box": [
+            480,
+            608,
+            320,
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk_mic",
+      "chapter": "Talking to Tobi",
+      "visual": {
+        "type": "still",
+        "src": "smoke-editor:NexoraVoiceSmoke.png",
+        "crop": [
+          320,
+          330,
+          640,
+          360
+        ],
+        "zoom": [
+          1.0,
+          1.05
+        ]
+      },
+      "lines": [
+        {
+          "text": "If your microphone is on, just speak to him. For example: \"Hello Tobi.\"",
+          "say": "If your microphone is on, just speak to him. For example: Hello, Tobi."
+        },
+        {
+          "text": "The game shows what it heard, and then his answer.",
+          "box": [
+            530,
+            588,
+            220,
+            46
+          ]
+        }
+      ]
+    },
+    {
+      "id": "talk_more",
+      "chapter": "Talking to Tobi",
+      "visual": {
+        "type": "slide",
+        "heading": "Talking to Tobi",
+        "items": [
+          {
+            "icon": "keyboard",
+            "text": "No microphone? Press T",
+            "note": "Type your message, press Enter",
+            "line": 0
+          },
+          {
+            "icon": "speech",
+            "text": "\"Pause\"  \"Resume\"  \"End the session\"",
+            "note": "Voice commands (he asks you to confirm)",
+            "line": 1
+          },
+          {
+            "icon": "mood",
+            "text": "Rude makes him angry, kind calms him",
+            "note": "His punches are always warned: it stays fair",
+            "line": 2
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "No microphone? Press T, type your message, and press Enter."
+        },
+        {
+          "text": "You can also give commands. Say \"pause\", \"resume\", or \"end the session\".",
+          "say": "You can also give commands. Say: pause. Resume. Or: end the session."
+        },
+        {
+          "text": "Be rude, and he gets angry and fights harder. Be kind, and he calms down. His punches are always warned, so it stays fair."
+        }
+      ]
+    },
+    {
+      "id": "pause",
+      "chapter": "Pause and results",
+      "visual": {
+        "type": "still",
+        "src": "smoke:NexoraUi_Pause.png",
+        "zoom": [
+          1.0,
+          1.06
+        ],
+        "center": [
+          300,
+          360
+        ]
+      },
+      "lines": [
+        {
+          "text": "Press P or Escape to pause. From here you can resume, restart, change settings, or end the session.",
+          "box": [
+            64,
+            255,
+            472,
+            228
+          ]
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "chapter": "Pause and results",
+      "visual": {
+        "type": "still",
+        "src": "smoke:NexoraUi_Results.png",
+        "zoom": [
+          1.0,
+          1.06
+        ],
+        "center": [
+          300,
+          360
+        ]
+      },
+      "lines": [
+        {
+          "text": "When the session ends, you see your results: your score, your punches, and your defence.",
+          "box": [
+            60,
+            272,
+            484,
+            104
+          ]
+        },
+        {
+          "text": "Choose Fight again, or go back to the hub.",
+          "box": [
+            64,
+            387,
+            472,
+            78
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drill",
+      "chapter": "Reflex Lights",
+      "visual": {
+        "type": "footage",
+        "clip": "drill",
+        "anchor": {
+          "cue": "first",
+          "nth": 1,
+          "offset": 0.5
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "Reflex Lights is a short reaction game."
+        },
+        {
+          "text": "A lamp lights up and tells you a move. The move is also written at the top of the screen.",
+          "box": [
+            470,
+            118,
+            340,
+            70
+          ]
+        },
+        {
+          "text": "Do that move before the light fades: punch, slip, or raise your guard."
+        },
+        {
+          "text": "Fast answers build a streak and a higher score.",
+          "box": [
+            484,
+            8,
+            312,
+            66
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "chapter": "Settings",
+      "visual": {
+        "type": "still",
+        "src": "smoke:NexoraUi_Settings.png",
+        "zoom": [
+          1.0,
+          1.05
+        ],
+        "center": [
+          330,
+          360
+        ]
+      },
+      "lines": [
+        {
+          "text": "In Settings you can change the volume, the microphone, and the difficulty.",
+          "box": [
+            62,
+            118,
+            534,
+            246
+          ]
+        },
+        {
+          "text": "Use the left and right arrow keys to change a value. It is saved right away.",
+          "box": [
+            448,
+            140,
+            146,
+            34
+          ]
+        },
+        {
+          "text": "Easy gives you longer warnings and softer hits. Hard makes Tobi faster.",
+          "box": [
+            64,
+            592,
+            530,
+            38
+          ]
+        },
+        {
+          "text": "Further down, you can make subtitles bigger, reduce flashes, and reduce camera movement."
+        }
+      ]
+    },
+    {
+      "id": "calibration",
+      "chapter": "Webcam set-up",
+      "visual": {
+        "type": "still",
+        "src": "smoke:NexoraUi_Calibration.png",
+        "zoom": [
+          1.0,
+          1.06
+        ],
+        "center": [
+          330,
+          360
+        ]
+      },
+      "lines": [
+        {
+          "text": "If you have a webcam, open Calibration before your first fight.",
+          "box": [
+            60,
+            212,
+            550,
+            66
+          ]
+        },
+        {
+          "text": "Stand 1.5 to 2.5 metres from the camera, with your face and both hands in view.",
+          "say": "Stand one and a half to two and a half metres from the camera, with your face and both hands in view.",
+          "box": [
+            60,
+            244,
+            500,
+            20
+          ]
+        },
+        {
+          "text": "Hold your guard still while it calibrates. Then try each move until all five are ticked.",
+          "box": [
+            60,
+            302,
+            172,
+            76
+          ]
+        },
+        {
+          "text": "To test the microphone, say \"Hello Tobi\".",
+          "say": "To test the microphone, say: Hello, Tobi.",
+          "box": [
+            60,
+            385,
+            548,
+            54
+          ]
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "chapter": "If something does not work",
+      "visual": {
+        "type": "slide",
+        "heading": "If something does not work",
+        "items": [
+          {
+            "icon": "sound",
+            "text": "No sound?",
+            "note": "Click on the game window: Windows mutes games in the background",
+            "line": 1
+          },
+          {
+            "icon": "mic",
+            "text": "Tobi does not hear you?",
+            "note": "Settings > Microphone: On, and start with Play Nexora",
+            "line": 2
+          },
+          {
+            "icon": "webcam",
+            "text": "The webcam does not react?",
+            "note": "Open Calibration: check the light and your distance",
+            "line": 3
+          },
+          {
+            "icon": "pc",
+            "text": "The game is slow?",
+            "note": "This PC has basic graphics; a gaming PC runs it smoothly",
+            "line": 4
+          },
+          {
+            "icon": "book",
+            "text": "Everything in writing",
+            "note": "Documentation > User_Guide.md",
+            "line": 5
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "If something does not work, try this."
+        },
+        {
+          "text": "No sound? Click on the game window. Windows mutes games in the background."
+        },
+        {
+          "text": "Tobi does not hear you? Turn the microphone on in Settings, and start the game with Play Nexora."
+        },
+        {
+          "text": "The webcam does not react? Open Calibration, and check the light and your distance."
+        },
+        {
+          "text": "The game is slow? This computer has basic graphics. A gaming PC runs it smoothly."
+        },
+        {
+          "text": "The full written guide is in the Documentation folder. It is called User Guide."
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "visual": {
+        "type": "title",
+        "title": "Have fun!",
+        "subtitle": "Double-click Play Nexora  >  choose Sparring",
+        "bg": {
+          "still": "smoke:NexoraUi_Hub.png"
+        }
+      },
+      "lines": [
+        {
+          "text": "That's it. Double-click Play Nexora, choose Sparring, and have fun. Take breaks, and stay safe."
+        }
+      ]
+    },
+    {
+      "id": "credits",
+      "visual": {
+        "type": "credits",
+        "seconds": 5.0,
+        "text": [
+          "Music: \"Exit the Premises\" and \"Limit 70\" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0",
+          "Narration: Kokoro-82M text-to-speech (Apache-2.0)   Font: Roboto (Apache-2.0)",
+          "Footage: recorded from the game frame by frame (Documentation/Video)"
+        ]
+      },
+      "lines": []
+    }
+  ]
+}

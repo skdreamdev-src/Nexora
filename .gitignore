@@ -61,3 +61,6 @@ AudioAssets/Build/
 
 # Packaged builds (Scripts/package_game.ps1)
 Packaged/
+
+# Guide video work files (frames, narration, previews): rebuilt by Documentation/Video scripts
+Documentation/Video/Work/

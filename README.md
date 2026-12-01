@@ -10,6 +10,16 @@ dialogue + voice).
 *AI-generated visual concept for the hub. Concept only — not final art; characters in the final
 game are original designs.*
 
+## Quick start
+
+1. **Watch the guide video:** [Documentation/Video/Nexora_Guide.mp4](Documentation/Video/Nexora_Guide.mp4)
+   (narrated, with captions: how to start, the menus, the controls, a fight, talking to Tobi,
+   Reflex Lights, settings, webcam set-up, troubleshooting).
+2. **Play:** double-click **`Play Nexora.cmd`** in the project folder. It starts the voice service
+   (and the webcam tracker when a webcam is connected) in the background, then the game; closing
+   the game stops them. It needs the packaged game (`Scripts\package_game.ps1` builds it).
+3. **Read:** [Documentation/User_Guide.md](Documentation/User_Guide.md) has everything in writing.
+
 ## Status
 
 All planned phases (A-L) are implemented and verified by automated tests and in-game smoke
@@ -119,9 +129,9 @@ VoiceService\.venv\Scripts\python AudioAssets\build_audio.py --check-speech     
 powershell -ExecutionPolicy Bypass -File Scripts\import_audio.ps1                   # into /Game/Nexora/Audio
 ```
 
-To play, open `UnrealProject/Nexora.uproject` in the editor and press Play, run
-`UnrealEditor.exe UnrealProject\Nexora.uproject -game -windowed`, or run the packaged
-`Packaged\Windows\Nexora.exe`. The game opens on the hub; the first start asks about safety
+To play, double-click `Play Nexora.cmd` (the packaged game with its helpers), run the packaged
+`Packaged\Windows\Nexora.exe` on its own, open `UnrealProject/Nexora.uproject` in the editor and
+press Play, or run `UnrealEditor.exe UnrealProject\Nexora.uproject -game -windowed`. The game opens on the hub; the first start asks about safety
 and the microphone. The full guide: [Documentation/User_Guide.md](Documentation/User_Guide.md).
 
 | Action | Keyboard / mouse | Gamepad |

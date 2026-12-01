@@ -9,6 +9,7 @@
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
 #include "HAL/PlatformTime.h"
+#include "NexoraTime.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Player/NexoraBoxingPlayerController.h"
@@ -337,7 +338,7 @@ void ANexoraBoxingHUD::DrawSubtitles(float W, float H)
 	}
 	UFont* Font = GEngine->GetMediumFont();
 	const float Scale = UIScale * 1.15f * SubtitleScale;
-	const double Now = FPlatformTime::Seconds();
+	const double Now = NexoraTime::Now(); // the dialogue subsystem's clock
 	// The opponent's line at the bottom, the player's words (what the game heard) above it.
 	Subs.Sort([](const FNexoraSubtitle& A, const FNexoraSubtitle& B) { return A.bPlayer && !B.bPlayer; });
 	float Y = H - 150.f * UIScale * FMath::Max(1.f, SubtitleScale);

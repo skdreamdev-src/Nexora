@@ -11,6 +11,7 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "NexoraLog.h"
+#include "NexoraTime.h"
 #include "Reflex/NexoraReflexActors.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
@@ -146,6 +147,11 @@ void ANexoraReflexGameMode::PlayCue(USoundBase* Sound, float Volume, float Pitch
 	if (Sound)
 	{
 		UGameplayStatics::PlaySound2D(this, Sound, Volume, Pitch);
+		if (NexoraTime::CueLogEnabled())
+		{
+			UE_LOG(LogNexora, Display, TEXT("NEXORA_CUE frame=%llu sound=%s pitch=%.3f db=%.2f space=1"), static_cast<unsigned long long>(GFrameCounter),
+				*Sound->GetName(), Pitch, 20.f * FMath::LogX(10.f, FMath::Max(Volume, 0.001f)));
+		}
 	}
 }
 
@@ -273,7 +279,7 @@ void ANexoraReflexGameMode::SmokeStep(float DeltaSeconds)
 	{
 		SmokeStart = Now;
 	}
-	if (Now - SmokeStart > 180.0)
+	if (Now - SmokeStart > 600.0) // a hang guard in wall-clock time; frame-by-frame captures run slower than real time
 	{
 		FinishSmoke(TEXT("timed out"));
 		return;

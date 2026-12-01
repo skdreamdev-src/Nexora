@@ -716,7 +716,7 @@ TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildCalibration()
 		return FText::Format(LOCTEXT("CheckFmt", "{0}  {1}"), b ? FText::FromString(TEXT("[OK]")) : FText::FromString(TEXT("[  ]")), What);
 	};
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
-	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal1", "1. Start the tracker: MotionTracking\\.venv\\Scripts\\python -m nexora_tracking run --preview"), NexoraUi::Text)];
+	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal1", "1. Connect a webcam and start Nexora with \"Play Nexora\" in the project folder (it starts the webcam tracker)."), NexoraUi::Text)];
 	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal2", "2. Stand 1.5 - 2.5 m from the camera, face and both hands in view, light in front of you."), NexoraUi::Text)];
 	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal3", "3. Hold your guard still for two seconds while it calibrates, then try each move below."), NexoraUi::Text)];
 	Box->AddSlot().AutoHeight().Padding(0.f, 12.f, 0.f, 4.f)
@@ -749,7 +749,7 @@ TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildCalibration()
 			const UNexoraVoiceSubsystem* V = Voice();
 			if (!V) return LOCTEXT("NoVoice", "Microphone: not available");
 			const FNexoraVoiceStatus S = V->GetStatus();
-			if (!S.bConnected) return LOCTEXT("VoiceWait", "Microphone: start the voice service (VoiceService\\.venv\\Scripts\\python -m nexora_voice serve)");
+			if (!S.bConnected) return LOCTEXT("VoiceWait", "Microphone: the voice service is not running (start Nexora with \"Play Nexora\" in the project folder).");
 			if (!V->IsMicrophoneEnabled()) return LOCTEXT("MicOff", "Microphone: off (turn it on in Settings > Voice)");
 			const int32 Bars = FMath::RoundToInt(S.MicLevel * 20.f);
 			return FText::Format(LOCTEXT("MicLvl", "Microphone: {0}   {1}"), FText::FromString(S.MicState),

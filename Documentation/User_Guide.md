@@ -24,11 +24,16 @@ through a webcam, hears what you say and talks back. Keyboard and gamepad always
 
 ## Starting
 
-1. Start the game (packaged: `Nexora.exe`; development: see the main README).
-2. Optional, in two other windows:
-   - Webcam tracker: `MotionTracking\.venv\Scripts\python -m nexora_tracking run --preview`
-   - Voice service: `VoiceService\.venv\Scripts\python -m nexora_voice serve`
-     (`--llm anthropic` with `ANTHROPIC_API_KEY` set, or `--llm ollama`, for free replies).
+A narrated guide video shows all of this: [Video/Nexora_Guide.mp4](Video/Nexora_Guide.mp4).
+
+1. Double-click **`Play Nexora.cmd`** in the project folder. A small window starts the voice
+   service (he speaks and, once you allow the microphone, hears you) and, when Windows reports a
+   webcam, the webcam tracker with a preview window; then the game starts. Closing the game stops
+   both. With `ANTHROPIC_API_KEY` set it uses Claude for free replies; otherwise he answers from
+   his line library. By hand instead: the packaged `Packaged\Windows\Nexora.exe`, the tracker
+   `MotionTracking\.venv\Scripts\python -m nexora_tracking run --preview`, and the voice service
+   `VoiceService\.venv\Scripts\python -m nexora_voice serve`.
+2. The first start shows a safety screen and asks about the microphone.
 3. In the hub, open **Calibration**: stand 1.5-2.5 m from the camera with your face and both
    hands in view, hold your guard still while it calibrates, then try each move until all five
    checks are ticked. Say "hello Tobi" to test the microphone.
@@ -91,7 +96,7 @@ your streak grows and longer after a miss. Results show your average and best re
 |---|---|
 | "Webcam tracking: waiting for the tracker" | Start the tracker; both use port 47777 by default. F3 shows the link. |
 | "TRACKING LOST" | Step back into the camera view, face and both hands visible, light in front of you. |
-| "Voice service: not running" | Start `nexora_voice serve`; F4 shows the link and each provider's state. |
+| "Voice service: not running" | Start the game with `Play Nexora.cmd` (or start `nexora_voice serve`); F4 shows the link and each provider's state. |
 | "microphone UNAVAILABLE" | Check the device in Windows sound settings and in Settings > Voice > Microphone device. |
 | He replies with stock lines only | AI replies are off, no model is configured, or the model took longer than 2.6 s (his line library takes over). F4 shows why. |
 | No sound when the window is in the background | Windows games mute when unfocused; click the game window. |

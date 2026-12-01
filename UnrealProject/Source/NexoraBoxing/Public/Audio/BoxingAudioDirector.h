@@ -82,4 +82,6 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UAudioComponent> AmbienceComponent;
 	bool bSettingsMixPushed = false;
 	bool bDuckPushed = false;
+	/** Last music levels written by -NexoraCueLog (calm x10, fight x10, ducking). */
+	FIntVector LoggedMusicLevels = FIntVector(-1, -1, -1);
 };

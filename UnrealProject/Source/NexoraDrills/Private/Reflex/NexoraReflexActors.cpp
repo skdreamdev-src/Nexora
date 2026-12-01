@@ -11,6 +11,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "HAL/PlatformTime.h"
+#include "NexoraTime.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "Reflex/NexoraReflexGameMode.h"
@@ -337,7 +338,7 @@ void ANexoraReflexHUD::Text(const FString& S, float X, float Y, float Scale, con
 
 void ANexoraReflexHUD::NoteResult(const FReflexEvent& E)
 {
-	ResultTime = FPlatformTime::Seconds();
+	ResultTime = NexoraTime::Now();
 	switch (E.Type)
 	{
 	case EReflexEventType::Hit:
@@ -391,7 +392,7 @@ void ANexoraReflexHUD::DrawHUD()
 		const float BarW = 360.f * UIScale * (1.f - S.CueProgress);
 		DrawRect(FLinearColor(1.f, 0.85f, 0.3f, 0.85f), W * 0.5f - BarW * 0.5f, H * 0.18f + 70.f * UIScale, BarW, 6.f * UIScale);
 	}
-	if (FPlatformTime::Seconds() - ResultTime < 0.9 && !ResultText.IsEmpty())
+	if (NexoraTime::Now() - ResultTime < 0.9 && !ResultText.IsEmpty())
 	{
 		Text(ResultText, W * 0.5f, H * 0.72f, UIScale * 1.5f, ResultColor, 0.5f, true);
 	}

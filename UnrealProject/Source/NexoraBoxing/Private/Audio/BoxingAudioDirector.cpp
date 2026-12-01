@@ -8,6 +8,7 @@
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "NexoraLog.h"
+#include "NexoraTime.h"
 #include "Settings/NexoraUserSettings.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
@@ -260,6 +261,11 @@ void UBoxingAudioDirector::PlayRequests()
 		{
 			UGameplayStatics::PlaySound2D(World, Sound, Volume, R.Pitch, 0.f, nullptr, nullptr, R.Space == ECueSpace::Screen);
 		}
+		if (NexoraTime::CueLogEnabled())
+		{
+			UE_LOG(LogNexora, Display, TEXT("NEXORA_CUE frame=%llu sound=%s pitch=%.3f db=%.2f space=%d"), static_cast<unsigned long long>(GFrameCounter),
+				*Sound->GetName(), R.Pitch, R.VolumeDb, static_cast<int32>(R.Space));
+		}
 		++Stats.CuesPlayed;
 	}
 }
@@ -289,6 +295,18 @@ void UBoxingAudioDirector::Tick(float DeltaTime)
 		++Stats.DuckPops;
 	}
 	const float Scale = Model.GetMusicMasterScale();
+	if (NexoraTime::CueLogEnabled())
+	{
+		// Music layer and level, when they change noticeably (a capture's soundtrack is rebuilt from these).
+		const FIntVector Levels(FMath::RoundToInt(Model.GetCalmLayer() * Scale * 10.f), FMath::RoundToInt(Model.GetFightLayer() * Scale * 10.f),
+			Model.IsDucking() ? 1 : 0);
+		if (Levels != LoggedMusicLevels)
+		{
+			LoggedMusicLevels = Levels;
+			UE_LOG(LogNexora, Display, TEXT("NEXORA_CUE frame=%llu music calm=%.1f fight=%.1f duck=%d"), static_cast<unsigned long long>(GFrameCounter),
+				Levels.X / 10.f, Levels.Y / 10.f, Levels.Z);
+		}
+	}
 	if (CalmComponent) CalmComponent->SetVolumeMultiplier(FMath::Max(0.001f, Model.GetCalmLayer() * Scale));
 	if (FightComponent) FightComponent->SetVolumeMultiplier(FMath::Max(0.001f, Model.GetFightLayer() * Scale));
 	// The room recedes a little while a round is on: attention on the fight.
