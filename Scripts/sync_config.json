@@ -1,0 +1,11 @@
+{
+  "github_owner": "skdreamdev-src",
+  "repo_name": "Nexora",
+  "visibility": "public",
+  "branch": "main",
+  "description": "NEXORA Interactive Gaming Universe - AI Interactive Boxing Simulator (UE 5.8, webcam motion + voice). Built with Claude Code.",
+  "author_name": "skdreamdev-src",
+  "author_email": "356442632+skdreamdev-src@users.noreply.github.com",
+  "session_export_dir": "ClaudeSessions",
+  "co_author_trailer": "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+}

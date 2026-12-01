@@ -1,0 +1,48 @@
+# ---- Unreal Engine (generated) ----
+UnrealProject/Binaries/
+UnrealProject/Intermediate/
+UnrealProject/Saved/
+UnrealProject/DerivedDataCache/
+UnrealProject/Build/
+UnrealProject/.vs/
+UnrealProject/.idea/
+UnrealProject/*.sln
+UnrealProject/*.VC.db
+UnrealProject/*.opensdf
+UnrealProject/*.sdf
+UnrealProject/Plugins/*/Binaries/
+UnrealProject/Plugins/*/Intermediate/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+MotionTracking/models/
+
+# ---- Blender ----
+*.blend1
+*.blend2
+
+# ---- Secrets / local-only ----
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+.claude/*.local.*
+
+# ---- Sync tool runtime state ----
+.sync/
+
+# ---- Archives (design pack zip is extracted into Documentation/Design) ----
+*.zip
+
+# ---- OS / editor ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
