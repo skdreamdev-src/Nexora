@@ -78,7 +78,7 @@ _Last updated: 2026-12-01_
 
 - **Phase E, webcam tracking into Unreal (2026-12-01): verified with the real tracker over UDP**
   (synthetic landmarks through the real classifier and sender; no camera on this machine).
-  - `UPlayerTrackingSubsystem` (NexoraCore) listens on `127.0.0.1:7777`. It is configured in
+  - `UPlayerTrackingSubsystem` (NexoraCore) listens on `127.0.0.1:47777` (originally 7777; see Phase F). It is configured in
     `DefaultGame.ini`, with command-line overrides `-NexoraTrackingPort=`, `-NexoraTrackingHost=`
     and `-NoNexoraTracking`. It refuses non-loopback addresses and does not share its port.
     A receive thread stamps each datagram's arrival time. The game thread applies receiver
@@ -123,8 +123,58 @@ _Last updated: 2026-12-01_
   - Windows PowerShell 5.1 returned an empty `ExitCode` from `Start-Process`, so the scripts
     now open the process handle first.
 
+- **Phase F, opponent character and animation (2026-12-01): verified in game.**
+  - Licensing checked first: MPFB code is GPL-3.0 (a tool, not distributed); its data and the
+    MakeHuman system assets are CC0, and MakeHuman claims nothing over output. The character can
+    therefore live in the public repo and ship commercially. Recorded in the asset manifest.
+  - `BlenderAssets/setup_blender_tools.ps1` installs MPFB 2.0.18 and the 280 MB asset pack, both
+    SHA-256 pinned, into a separate Blender profile under `%LOCALAPPDATA%\NexoraTools`.
+  - Tobi "The Metronome" Adeyemi, built by `build_characters.ps1` from `character.json`:
+    - Body: MPFB phenotype plus 25 shape targets, 1.785 m, about 51k triangles, 53-bone
+      `game_engine` skeleton.
+    - Kit, modelled procedurally: gloves, shorts and boots, with one material slot per glove.
+    - Reviewed in renders through several iterations. Fixes along the way: boots exploding at the
+      toes, ragged shorts trim, anatomy showing through the shorts, overexposed previews, an
+      orange iris.
+  - 13 clips keyed through an IK control rig. Its pole angles are solved numerically, because the
+    closed-form formula made the elbows point up on MakeHuman's straight A-pose arms. Contact
+    sheets confirm each clip.
+  - Unreal: `Scripts/import_characters.py` imports through Interchange, builds the master
+    materials and per-slot instances, attaches `StrikeStart`/`StrikeEnd` sync markers, and verifies
+    that every package is on disk.
+  - Runtime: `UNexoraBoxerAnimInstance`, a native anim instance with no Blueprint, samples and
+    blends the layers from `FBoxerAnimMixer`. `FOpponentAnimDirector` maps combat state to clips:
+    - wind-up, strike and recover follow the combat model's progress through the markers;
+    - an interrupted wind-up never throws the punch;
+    - reactions come from events, and the head turns away from the punching hand.
+    The shape mannequin remains as the fallback.
+  - Tests:
+    - 5 new `Nexora.Animation.*` automation tests (22 Unreal tests, all pass) plus the Python suite.
+    - The launch smoke test now fails if the opponent falls back to the mannequin. It captures
+      wind-up (glowing glove), strike, hit reaction and guard from the clips actually playing:
+      `Documentation/Media/phase-f-in-game.png`.
+    - The tracking smoke test passes with the rigged opponent: 8/8 tracked punches, 2/2 slips,
+      2/2 guards.
+- Problems found and fixed in Phase F:
+  - **Tracking port:** UDP 7777 is held by a Windows service on this machine (bind fails with
+    WinError 10013), and 7777 is also Unreal's default game port. The protocol default is now
+    **47777**, changed on both sides and in the docs. This is a configuration change, not a
+    schema change.
+  - **Telegraph glow invisible since Phase C:** the scene uses physical light units with an
+    EV100 8-10 exposure, so an emissive of 2.5 was effectively black. It is now in nits
+    (`TelegraphNits`, 600).
+  - **Import:** `unreal.Array` returns copies of struct elements, so material slots were silently
+    not assigned. Interchange also creates the skeleton without saving it, so mesh and clips
+    referenced a missing package. Both are fixed and now verified by the import. The C++ loader
+    also requires a real skeleton (two nulls compared equal before).
+  - **Smoke screenshots:** they wait until shaders have compiled, so a first run no longer
+    captures default grey materials.
+  - **Windows PowerShell 5.1:** a native program's stderr becomes terminating errors under
+    `ErrorActionPreference=Stop`, so Blender runs through `Start-Process` with redirect files.
+
 ## In progress
-- Nothing running. Next: Phase F (real opponent character and animation).
+- Nothing running. Next: Phase G (voice pipeline: speech recognition, dialogue routing, LLM
+  provider abstraction, text-to-speech, fallbacks).
 
 ## Known limitations of the tracker
 - **Never run against a real camera** (none on this machine). Recognition accuracy is unknown;
@@ -146,6 +196,21 @@ _Last updated: 2026-12-01_
   not launch it.
 - The overlay's datagrams/s only counts datagrams already processed, so during very long frames
   (over 1 s) it can read 0 while heartbeats are arriving.
+
+## Known limitations of the character and animation
+- The animation is scripted pose-to-pose (IK keys, Bezier easing), not motion capture. It reads
+  as boxing but lacks the weight shifts and secondary motion of real capture, and no person has
+  reviewed it yet.
+- No facial animation or expressions yet. These are planned with voice and personality
+  (Phases G/H).
+- The player's first-person arms and gloves are still basic shapes, which looks crude next to
+  the opponent.
+- Root-bone scale 100: Blender exports in metres with an FBX unit scale, so in Unreal the root
+  bone has scale 100 and the other bones are in metres (world positions are correct). Fix before
+  attaching props or sockets: export in centimetres.
+- Blender's Eevee preview render occasionally crashes over Remote Desktop OpenGL (once in about
+  10 runs, after the outputs are written). The build wrapper retries once.
+- On this machine (UHD 630) the frame rate is about 4-11 FPS with the character.
 
 ## Known limitations of the baseline
 - Blockout art only (engine basic shapes). The opponent is a placeholder mannequin with no

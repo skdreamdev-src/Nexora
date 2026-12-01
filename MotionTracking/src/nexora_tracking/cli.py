@@ -20,7 +20,7 @@ def _common(p: argparse.ArgumentParser) -> None:
 
 def _transport_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--host", default=None, help="receiver host (default from config: 127.0.0.1)")
-    p.add_argument("--port", type=int, default=None, help="receiver UDP port (default from config: 7777)")
+    p.add_argument("--port", type=int, default=None, help="receiver UDP port (default from config: 47777)")
     p.add_argument("--config", type=Path, default=None, help="config file (.toml/.json); default config/default.toml")
 
 
@@ -53,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     lis = sub.add_parser("listen", help="debug receiver: print and validate incoming datagrams")
     _common(lis)
     lis.add_argument("--host", default="127.0.0.1")
-    lis.add_argument("--port", type=int, default=7777)
+    lis.add_argument("--port", type=int, default=47777)
     lis.add_argument("--count", type=int, default=None, help="exit after N datagrams")
     lis.add_argument("--duration", type=float, default=None, help="exit after N seconds")
     lis.add_argument("--no-heartbeats", action="store_true", help="do not print accepted heartbeats")

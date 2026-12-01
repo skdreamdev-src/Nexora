@@ -18,7 +18,7 @@ field rule changes, change the list there too.
 | Protocol | UDP, one JSON object per datagram |
 | Encoding | UTF-8, no BOM |
 | Max datagram size | 1024 bytes (receiver drops larger datagrams) |
-| Default endpoint | `127.0.0.1:7777` (configurable on both sides) |
+| Default endpoint | `127.0.0.1:47777` (configurable on both sides). Not 7777: that is Unreal's default game-server port, and on Windows a system service can hold it (seen 2026-12-01). |
 | Binding | Receiver binds to loopback only by default. Exposing beyond localhost requires adding authentication first (see 04_Technical_Architecture.md). |
 
 UDP was chosen over WebSocket for v1: events are small, latency-sensitive and

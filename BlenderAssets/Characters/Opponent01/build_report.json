@@ -1,0 +1,116 @@
+{
+  "id": "Opponent01",
+  "height_m": 1.785,
+  "hip_z": 0.955,
+  "knee_z": 0.546,
+  "head_z": 1.624,
+  "bones": 53,
+  "removed_vertices": {
+    "hands": 3192,
+    "under_shorts": 436,
+    "under_boots": 2206
+  },
+  "meshes": {
+    "Body": {
+      "verts": 7546,
+      "tris": 14908,
+      "materials": [
+        "M_Skin"
+      ]
+    },
+    "Eyebrows": {
+      "verts": 124,
+      "tris": 192,
+      "materials": [
+        "M_Eyebrows"
+      ]
+    },
+    "Eyelashes": {
+      "verts": 250,
+      "tris": 368,
+      "materials": [
+        "M_Eyelashes"
+      ]
+    },
+    "Eyes": {
+      "verts": 1064,
+      "tris": 2040,
+      "materials": [
+        "M_Eyes"
+      ]
+    },
+    "Hair": {
+      "verts": 1755,
+      "tris": 3344,
+      "materials": [
+        "M_Hair"
+      ]
+    },
+    "Teeth": {
+      "verts": 3868,
+      "tris": 7120,
+      "materials": [
+        "M_Teeth"
+      ]
+    },
+    "Tongue": {
+      "verts": 226,
+      "tris": 448,
+      "materials": [
+        "M_Tongue"
+      ]
+    },
+    "Glove_l": {
+      "verts": 2883,
+      "tris": 5762,
+      "materials": [
+        "M_GloveLeft",
+        "M_GloveCuffs"
+      ]
+    },
+    "Glove_r": {
+      "verts": 2883,
+      "tris": 5762,
+      "materials": [
+        "M_GloveRight",
+        "M_GloveCuffs"
+      ]
+    },
+    "Shorts": {
+      "verts": 1364,
+      "tris": 2732,
+      "materials": [
+        "M_Shorts",
+        "M_ShortsTrim"
+      ]
+    },
+    "Boots": {
+      "verts": 4044,
+      "tris": 8080,
+      "materials": [
+        "M_Boots",
+        "M_BootSoles",
+        "M_BootAccents"
+      ]
+    }
+  },
+  "total_tris": 50756,
+  "textures": [
+    "T_Opponent01_Eyebrows_D.png",
+    "T_Opponent01_Eyelashes_D.png",
+    "T_Opponent01_Eyes_D.png",
+    "T_Opponent01_Hair_D.png",
+    "T_Opponent01_Hair_N.png",
+    "T_Opponent01_Skin_D.png",
+    "T_Opponent01_Teeth_D.png",
+    "T_Opponent01_Tongue_D.png"
+  ],
+  "fbx": "Export\\SK_Opponent01.fbx",
+  "previews": [
+    "Previews\\rest_front.png",
+    "Previews\\rest_three_quarter.png",
+    "Previews\\rest_back.png",
+    "Previews\\rest_face.png"
+  ],
+  "seconds": 101.5
+}

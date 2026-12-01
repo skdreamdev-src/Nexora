@@ -1,8 +1,17 @@
 // Copyright Nexora project.
 #include "Characters/NexoraOpponentBoxer.h"
 
+#include "Animation/AnimSequence.h"
+#include "Characters/NexoraBoxerAnimInstance.h"
 #include "Combat/BoxingCombatSubsystem.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
+#include "Misc/Parse.h"
+#include "NexoraLog.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -27,6 +36,13 @@ ANexoraOpponentBoxer::ANexoraOpponentBoxer()
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);
+	Body = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Character"));
+	Body->SetupAttachment(Root);
+	Body->SetRelativeRotation(FRotator(0.f, -90.f, 0.f)); // the imported mesh faces +Y; the actor faces +X
+	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Body->SetGenerateOverlapEvents(false);
+	Body->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	CharacterMesh = TSoftObjectPtr<USkeletalMesh>(FSoftObjectPath(TEXT("/Game/Nexora/Characters/Opponent01/SK_Opponent01.SK_Opponent01")));
 	BodyPivot = CreateDefaultSubobject<USceneComponent>(TEXT("BodyPivot"));
 	BodyPivot->SetupAttachment(Root);
 	BodyPivot->SetRelativeLocation(FVector(0, 0, PelvisZ));
@@ -83,6 +99,7 @@ void ANexoraOpponentBoxer::BeginPlay()
 	Super::BeginPlay();
 	LastFlash = LastGlow = -1.f;
 	ApplyLook(0.f, 0.f);
+	TryEnableCharacter();
 	if (UWorld* World = GetWorld())
 	{
 		if (UBoxingCombatSubsystem* Subsystem = World->GetSubsystem<UBoxingCombatSubsystem>())
@@ -102,8 +119,120 @@ void ANexoraOpponentBoxer::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
+bool ANexoraOpponentBoxer::TryEnableCharacter()
+{
+	bCharacterMode = false;
+	USkeletalMesh* Mesh = CharacterMesh.LoadSynchronous();
+	if (!Mesh || !Mesh->GetSkeleton())
+	{
+		UE_LOG(LogNexora, Warning, TEXT("Opponent: character mesh %s or its skeleton not found; using the shape mannequin."), *CharacterMesh.ToString());
+		return false;
+	}
+	UAnimSequence* Clips[NexoraBoxerClips::Num] = {};
+	for (int32 I = 0; I < NexoraBoxerClips::Num; ++I)
+	{
+		const FString Package = AnimationPathPrefix + NexoraBoxerClips::Name(static_cast<EBoxerClip>(I));
+		Clips[I] = LoadObject<UAnimSequence>(nullptr, *(Package + TEXT(".") + FPackageName::GetShortName(Package)));
+		if (!Clips[I] || Clips[I]->GetSkeleton() != Mesh->GetSkeleton())
+		{
+			UE_LOG(LogNexora, Warning, TEXT("Opponent: clip %s missing or on another skeleton; using the shape mannequin."), *Package);
+			return false;
+		}
+	}
+	Body->SetSkeletalMeshAsset(Mesh);
+	Body->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	Body->SetAnimInstanceClass(UNexoraBoxerAnimInstance::StaticClass());
+	UNexoraBoxerAnimInstance* Anim = Cast<UNexoraBoxerAnimInstance>(Body->GetAnimInstance());
+	if (!Anim)
+	{
+		UE_LOG(LogNexora, Warning, TEXT("Opponent: anim instance could not be created; using the shape mannequin."));
+		return false;
+	}
+	for (int32 I = 0; I < NexoraBoxerClips::Num; ++I)
+	{
+		const EBoxerClip Clip = static_cast<EBoxerClip>(I);
+		Anim->SetClip(Clip, Clips[I]);
+		Mixer.SetClipInfo(Clip, UNexoraBoxerAnimInstance::DescribeClip(Clip, Clips[I]));
+	}
+	GloveMaterials.Reset();
+	for (const TCHAR* Slot : { TEXT("M_GloveLeft"), TEXT("M_GloveRight") })
+	{
+		const int32 Index = Body->GetMaterialIndex(FName(Slot));
+		UMaterialInstanceDynamic* Mid = Index != INDEX_NONE ? Body->CreateDynamicMaterialInstance(Index) : nullptr;
+		GloveMaterials.Add(Mid);
+		UE_LOG(LogNexora, Display, TEXT("Opponent: glove slot %s -> index %d, telegraph material %s"), Slot, Index, Mid ? *Mid->GetName() : TEXT("MISSING"));
+	}
+	// The shape mannequin stays as the fallback only.
+	TArray<UStaticMeshComponent*> Parts;
+	GetComponents(Parts);
+	for (UStaticMeshComponent* Part : Parts)
+	{
+		Part->SetVisibility(false);
+		Part->SetHiddenInGame(true);
+	}
+	Mixer.SetBase(EBoxerClip::Idle, 0.f);
+	Mixer.GetLayers(Layers);
+	Anim->SetLayers(Layers);
+	bCharacterMode = true;
+	const FBoxerClipInfo Jab = Mixer.GetClipInfo(EBoxerClip::Jab);
+	UE_LOG(LogNexora, Display, TEXT("Opponent: rigged character %s with %d clips (jab strike %.3f-%.3f s)."),
+		*Mesh->GetName(), NexoraBoxerClips::Num, Jab.StrikeStart, Jab.StrikeEnd);
+	return true;
+}
+
+void ANexoraOpponentBoxer::UpdateCharacter(float DeltaSeconds, const FBoxingCombatSnapshot& Snapshot)
+{
+	Director.Update(Snapshot, DeltaSeconds, Mixer);
+	Mixer.GetLayers(Layers);
+	if (UNexoraBoxerAnimInstance* Anim = Cast<UNexoraBoxerAnimInstance>(Body->GetAnimInstance()))
+	{
+		Anim->SetLayers(Layers);
+	}
+	// Telegraph: the attacking glove glows through the wind-up (keyboard players learn the timing).
+	const float Pulse = 0.8f + 0.2f * FMath::Sin(Clock * 18.f);
+	static const bool bForceGlow = FParse::Param(FCommandLine::Get(), TEXT("NexoraForceTelegraph")); // render check
+	if (bForceGlow)
+	{
+		for (UMaterialInstanceDynamic* Mid : GloveMaterials)
+		{
+			if (Mid) { Mid->SetVectorParameterValue(TEXT("Emissive"), TelegraphColor * TelegraphNits); }
+		}
+		return;
+	}
+	const float Telegraph = Director.GetTelegraph() * Pulse;
+	if (FMath::IsNearlyEqual(Telegraph, LastTelegraph, 0.01f))
+	{
+		return;
+	}
+	LastTelegraph = Telegraph;
+	const int32 Hand = Director.GetAttackHand() == EBoxingHand::Left ? 0 : 1;
+	for (int32 I = 0; I < GloveMaterials.Num(); ++I)
+	{
+		if (UMaterialInstanceDynamic* Mid = GloveMaterials[I])
+		{
+			Mid->SetVectorParameterValue(TEXT("Emissive"), I == Hand ? TelegraphColor * (TelegraphNits * Telegraph) : FLinearColor::Black);
+		}
+	}
+	if (Telegraph > 0.5f && !bLoggedTelegraph)
+	{
+		bLoggedTelegraph = true;
+		const int32 Slot = Body->GetMaterialIndex(Hand == 0 ? FName(TEXT("M_GloveLeft")) : FName(TEXT("M_GloveRight")));
+		UMaterialInterface* Shown = Body->GetMaterial(Slot);
+		FLinearColor Value = FLinearColor::Black;
+		const bool bHas = Shown && Shown->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Emissive")), Value);
+		UE_LOG(LogNexora, Verbose, TEXT("Opponent: telegraph %.2f -> slot %d renders %s (our MID: %s), Emissive param %s = %s"),
+			Telegraph, Slot, Shown ? *Shown->GetName() : TEXT("null"), Shown == GloveMaterials[Hand] ? TEXT("yes") : TEXT("NO"),
+			bHas ? TEXT("found") : TEXT("NOT FOUND"), *Value.ToString());
+	}
+}
+
 void ANexoraOpponentBoxer::HandleCombatEvent(const FBoxingCombatEvent& Event)
 {
+	if (bCharacterMode)
+	{
+		Director.OnCombatEvent(Event);
+		return;
+	}
 	switch (Event.Type)
 	{
 	case EBoxingEventType::PunchLanded:
@@ -149,6 +278,11 @@ void ANexoraOpponentBoxer::Tick(float DeltaSeconds)
 	}
 
 	const FBoxingCombatSnapshot Snapshot = Combat.IsValid() ? Combat->GetSnapshot() : FBoxingCombatSnapshot();
+	if (bCharacterMode)
+	{
+		UpdateCharacter(DeltaSeconds, Snapshot);
+		return;
+	}
 	UpdatePose(DeltaSeconds, Snapshot);
 
 	const bool bWindUp = Snapshot.OpponentState == EOpponentCombatState::WindUp;
@@ -342,7 +476,7 @@ void ANexoraOpponentBoxer::ApplyLook(float HitFlash, float WindUpGlow)
 		ApplySurface(Eyes[i], FLinearColor(0.01f, 0.01f, 0.01f), 0.2f);
 		// The attacking glove glows warm while winding up: a readable telegraph.
 		const bool bAttackingHand = (i == 1) == (StrikeHand > 0.f);
-		const FLinearColor Glow = bAttackingHand ? FLinearColor(2.5f, 0.8f, 0.1f) * WindUpGlow : FLinearColor::Black;
+		const FLinearColor Glow = bAttackingHand ? TelegraphColor * (TelegraphNits * WindUpGlow) : FLinearColor::Black;
 		ApplySurface(Gloves[i], GloveColor, 0.3f, 0.f, Glow);
 	}
 	ApplySurface(Shorts, ShortsColor, 0.6f);

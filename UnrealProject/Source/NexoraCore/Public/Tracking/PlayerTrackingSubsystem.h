@@ -16,7 +16,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FOnTrackingFlagChanged, bool /*bValue*/);
  * Receives webcam tracking events from the Python tracker (MotionTracking/) over
  * UDP, per Tracking Event Protocol v1, and hands them to the game.
  *
- * - Listens on 127.0.0.1:7777 by default. Settings: [/Script/NexoraCore.PlayerTrackingSubsystem]
+ * - Listens on 127.0.0.1:47777 by default. Settings: [/Script/NexoraCore.PlayerTrackingSubsystem]
  *   in DefaultGame.ini, or the command line: -NexoraTrackingPort=N, -NexoraTrackingHost=H,
  *   -NoNexoraTracking. Loopback only.
  * - Applies receiver rules 1-7 (FTrackingReceiver) on the game thread, once per frame,
@@ -46,7 +46,7 @@ public:
 	FString Host = TEXT("127.0.0.1");
 
 	UPROPERTY(Config, EditAnywhere, Category = "Tracking", meta = (ClampMin = "0", ClampMax = "65535"))
-	int32 Port = 7777;
+	int32 Port = 47777;
 
 	/** Action events older than this when the game thread reaches them are dropped. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tracking", meta = (ClampMin = "0.05"))

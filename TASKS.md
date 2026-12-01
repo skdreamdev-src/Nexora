@@ -39,8 +39,21 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [ ] Play with a real webcam (needs a camera; see Phase D re-tuning)
 - [ ] In-game calibration screen (planned with Phase J UI)
 
-## Phases F–L
-- [ ] Combat system & opponent animation (F)
+## Phase F — opponent character & animation
+- [x] Reproducible Blender tool setup (MPFB + CC0 MakeHuman assets, SHA-256 pinned, own profile)
+- [x] Original boxer from `character.json`: MPFB body + shape targets, game_engine rig, head parts; procedural gloves, shorts, boots
+- [x] 13 scripted clips (loops, 4 strikes with wind-up/strike/recover markers, 5 reactions) via an IK control rig
+- [x] Unreal import (Interchange): textures, master materials + instances, skeletal mesh, clips with sync markers; verified on disk
+- [x] Native anim instance + `FBoxerAnimMixer` + `FOpponentAnimDirector`; strikes synced to the combat model; telegraph glow
+- [x] Shape mannequin kept as fallback; smoke test fails if the character does not load
+- [x] 5 automation tests `Nexora.Animation.*`; smoke test captures wind-up, strike, hit reaction and guard in game
+- [x] Character record + asset manifest (CC0 sources, licences)
+- [ ] Player's first-person arms and gloves as real models (still basic shapes)
+- [ ] Facial animation / expressions (with Phase G/H voice and personality)
+- [ ] Export in centimetres so the root bone has no scale (see PROJECT_STATUS)
+- [ ] Animation polish with a person watching (timing, weight); motion-captured or hand-keyed refinements
+
+## Phases G–L
 - [ ] Voice pipeline: STT, dialogue routing, LLM provider abstraction, TTS, fallbacks (G)
 - [ ] AI personality & bounded combat influence (H)
 - [ ] Audio director & mix (I)

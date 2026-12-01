@@ -15,7 +15,7 @@ def test_default_toml_matches_builtin_defaults() -> None:
 
 def test_protocol_defaults() -> None:
     c = load_config()
-    assert (c.transport.host, c.transport.port) == ("127.0.0.1", 7777)
+    assert (c.transport.host, c.transport.port) == ("127.0.0.1", 47777)
     assert c.transport.heartbeat_interval_ms == 500
     assert c.events.min_confidence == 0.6
     assert c.punch.cooldown_ms == 250

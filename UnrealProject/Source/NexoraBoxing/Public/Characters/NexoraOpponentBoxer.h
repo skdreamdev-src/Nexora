@@ -3,17 +3,27 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Characters/BoxerAnimMixer.h"
+#include "Characters/OpponentAnimDirector.h"
 #include "Combat/BoxingCombatTypes.h"
 #include "NexoraOpponentBoxer.generated.h"
 
 class UStaticMeshComponent;
+class USkeletalMesh;
+class USkeletalMeshComponent;
+class UMaterialInstanceDynamic;
 class UBoxingCombatSubsystem;
 
 /**
- * Placeholder opponent (Phase C): a stylised mannequin built from basic shapes and
- * animated procedurally from the combat state. Phase F replaces it with a rigged
- * character and authored animations; the combat interface stays the same.
- * Actor origin = between the feet; the boxer faces its +X axis.
+ * The opponent boxer. Actor origin = between the feet; the boxer faces its +X axis.
+ *
+ * Character mode (Phase F): the rigged boxer built by BlenderAssets/ (SK_Opponent01) with
+ * authored clips, mixed by FBoxerAnimMixer and chosen by FOpponentAnimDirector from the
+ * combat state; strikes are time-synced to the combat model and the attacking glove glows
+ * during the wind-up.
+ * Fallback: if the character or any clip cannot be loaded, the Phase C mannequin made of
+ * basic shapes is animated procedurally instead, so the game always runs.
+ * Render check: -NexoraForceTelegraph keeps both gloves at full telegraph glow.
  */
 UCLASS()
 class NEXORABOXING_API ANexoraOpponentBoxer : public AActor
@@ -41,16 +51,44 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Behaviour")
 	bool bFacePlayer = true;
 
+	/** Wind-up telegraph: colour of the attacking glove's glow. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Telegraph")
+	FLinearColor TelegraphColor = FLinearColor(1.0f, 0.32f, 0.04f);
+
+	/** Glow luminance at full wind-up, in cd/m2: the scene uses physical light units and an
+	    EV100 8-10 exposure, so the glow must be hundreds of nits to read next to lit surfaces. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Telegraph", meta = (ClampMin = "0"))
+	float TelegraphNits = 600.f;
+
+	/** Rigged character mesh. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character")
+	TSoftObjectPtr<USkeletalMesh> CharacterMesh;
+
+	/** Clip asset path prefix; the clip name is appended (e.g. ".../A_Opponent01_" + "Jab"). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character")
+	FString AnimationPathPrefix = TEXT("/Game/Nexora/Characters/Opponent01/Anims/A_Opponent01_");
+
+	/** True when the rigged character is shown (false: shape mannequin fallback). */
+	UFUNCTION(BlueprintPure, Category = "Nexora|Opponent")
+	bool IsUsingCharacterMesh() const { return bCharacterMode; }
+
+	/** Current animation layers (character mode), for tests and debugging. */
+	const TArray<FBoxerAnimLayer>& GetAnimLayers() const { return Layers; }
+
 private:
 	UFUNCTION()
 	void HandleCombatEvent(const FBoxingCombatEvent& Event);
 
+	bool TryEnableCharacter();
+	void UpdateCharacter(float DeltaSeconds, const FBoxingCombatSnapshot& Snapshot);
 	void ApplyLook(float HitFlash, float WindUpGlow);
 	void UpdatePose(float DeltaSeconds, const FBoxingCombatSnapshot& Snapshot);
 	void PlaceArm(int32 Side, const FTransform& BodyToActor, const FVector& GloveTarget, float FistRoll);
 	FVector PlayerHeadLocal() const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<USceneComponent> Root;
+	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<USkeletalMeshComponent> Body;
+	UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> GloveMaterials;
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<USceneComponent> BodyPivot; // at the pelvis
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<UStaticMeshComponent> Shorts;
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<UStaticMeshComponent> Waistband;
@@ -82,4 +120,12 @@ private:
 	float StrikeHand = 1.f;    // +1 right hand, -1 left hand for the current attack
 	float LastFlash = -1.f;
 	float LastGlow = -1.f;
+
+	// Character mode
+	bool bCharacterMode = false;
+	FBoxerAnimMixer Mixer;
+	FOpponentAnimDirector Director;
+	TArray<FBoxerAnimLayer> Layers;
+	float LastTelegraph = -1.f;
+	bool bLoggedTelegraph = false;
 };

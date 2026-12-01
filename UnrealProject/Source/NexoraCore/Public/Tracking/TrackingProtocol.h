@@ -19,7 +19,7 @@ namespace NexoraTracking
 	constexpr int32 SchemaVersion = 1;
 	constexpr int32 MaxDatagramBytes = 1024;
 	constexpr int32 MaxCaptureLatencyMs = 5000;
-	constexpr int32 DefaultPort = 7777;
+	constexpr int32 DefaultPort = 47777;
 	inline const TCHAR* DefaultHost = TEXT("127.0.0.1");
 
 	/**

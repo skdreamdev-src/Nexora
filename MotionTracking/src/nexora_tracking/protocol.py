@@ -33,7 +33,7 @@ MAX_TIMESTAMP_EXCLUSIVE: Final = 2**53
 MAX_CAPTURE_LATENCY_MS: Final = 5000
 SESSION_ID_PATTERN: Final = re.compile(r"[A-Za-z0-9_-]{8,32}")
 DEFAULT_HOST: Final = "127.0.0.1"
-DEFAULT_PORT: Final = 7777
+DEFAULT_PORT: Final = 47777
 
 #: Boolean state fields, required on HEARTBEAT and ignored on other events.
 STATE_FIELDS: Final = ("guard_active", "tracking_ok", "calibrated")

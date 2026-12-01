@@ -21,6 +21,9 @@
 #include "Tracking/PlayerTrackingSubsystem.h"
 #include "UI/NexoraBoxingHUD.h"
 #include "UnrealClient.h"
+#if WITH_EDITOR
+#include "ShaderCompiler.h"
+#endif
 
 namespace
 {
@@ -33,12 +36,29 @@ namespace
 		{ 2.9f, ESmokeAction::DodgeLeft }, { 3.3f, ESmokeAction::Left }, { 3.6f, ESmokeAction::Right },
 		{ 4.0f, ESmokeAction::DodgeRight }, { 4.4f, ESmokeAction::Left }, { 4.6f, ESmokeAction::Right },
 		{ 5.0f, ESmokeAction::Left }, { 5.3f, ESmokeAction::GuardOn },
+		// Later punches give the state captures hit reactions to record.
+		{ 8.0f, ESmokeAction::GuardOff }, { 8.2f, ESmokeAction::Left }, { 9.0f, ESmokeAction::Right },
+		{ 10.4f, ESmokeAction::Left }, { 11.6f, ESmokeAction::Right }, { 13.0f, ESmokeAction::Left },
+		{ 14.4f, ESmokeAction::Right }, { 16.0f, ESmokeAction::Left },
 	};
 	constexpr float SmokeCountdown = 1.0f;
 	constexpr float SmokeScreenshotAt = 5.5f; // seconds of fighting
 	constexpr float SmokeEndAt = 7.0f;        // seconds of fighting
+	constexpr float SmokeCaptureUntil = 24.0f; // keep fighting until every state was captured, at most this long
 	constexpr float SmokeTimeout = 90.0f;     // wall-clock seconds; covers first-run shader compiles
 	constexpr double TrackingSmokeRunTimeout = 150.0; // seconds after "ready" for both tracker sessions
+	constexpr double ShaderWaitLimit = 120.0;         // seconds a screenshot may wait for shader compilation
+
+	/** True when no shaders are compiling (uncooked runs compile new materials on first use,
+	    showing the default material meanwhile: screenshots should not capture that). */
+	bool ShadersReady()
+	{
+#if WITH_EDITOR
+		return !GShaderCompilingManager || GShaderCompilingManager->GetNumRemainingJobs() == 0;
+#else
+		return true;
+#endif
+	}
 }
 
 ANexoraBoxingGameMode::ANexoraBoxingGameMode()
@@ -162,7 +182,7 @@ void ANexoraBoxingGameMode::SmokeStep(float Elapsed)
 		}
 		FightTime = static_cast<float>(Snap.TimeSeconds - FightStartTime);
 	}
-	if (Elapsed > SmokeTimeout)
+	if (Elapsed > SmokeTimeout + (ScreenshotWaitStart >= 0.0 ? ShaderWaitLimit : 0.0))
 	{
 		UE_LOG(LogNexora, Error, TEXT("NEXORA_SMOKE_TEST timed out waiting for the fight"));
 		FinishSmokeTest();
@@ -181,17 +201,70 @@ void ANexoraBoxingGameMode::SmokeStep(float Elapsed)
 		}
 		++SmokeNextAction;
 	}
-	if (!bScreenshotRequested && FightTime >= SmokeScreenshotAt)
+	if (ScreenshotWaitStart < 0.0 && FightTime >= SmokeScreenshotAt)
+	{
+		ScreenshotWaitStart = FPlatformTime::Seconds();
+	}
+	if (!bScreenshotRequested && ScreenshotWaitStart >= 0.0
+		&& (ShadersReady() || FPlatformTime::Seconds() - ScreenshotWaitStart > ShaderWaitLimit))
 	{
 		bScreenshotRequested = true;
+		ScreenshotTime = FPlatformTime::Seconds();
 		const FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Smoke") / TEXT("NexoraSmoke.png"));
 		FScreenshotRequest::RequestScreenshot(Path, /*bShowUI*/ true, /*bAddFilenameSuffix*/ false);
 		UE_LOG(LogNexora, Display, TEXT("NEXORA_SMOKE_TEST screenshot requested: %s"), *Path);
 	}
-	if (FightTime >= SmokeEndAt)
+	if (bScreenshotRequested && FPlatformTime::Seconds() - ScreenshotTime > 1.0)
+	{
+		CaptureOpponentStates();
+	}
+	const bool bCapturesDone = CapturedStates.Num() >= 4 || FightTime >= SmokeCaptureUntil;
+	if (FightTime >= SmokeEndAt && bScreenshotRequested && FPlatformTime::Seconds() - ScreenshotTime > 1.0 && bCapturesDone
+		&& !FScreenshotRequest::IsScreenshotRequested())
 	{
 		FinishSmokeTest();
 	}
+}
+
+void ANexoraBoxingGameMode::CaptureOpponentStates()
+{
+	// One screenshot at a time, and never while shaders are still compiling.
+	if (FScreenshotRequest::IsScreenshotRequested() || !ShadersReady())
+	{
+		return;
+	}
+	const ANexoraOpponentBoxer* Opponent = nullptr;
+	for (TActorIterator<ANexoraOpponentBoxer> It(GetWorld()); It; ++It)
+	{
+		Opponent = *It;
+		break;
+	}
+	if (!Opponent || !Opponent->IsUsingCharacterMesh())
+	{
+		return;
+	}
+	// Read the animation actually shown, not the combat state, so the captures prove the visuals.
+	FString State;
+	for (const FBoxerAnimLayer& Layer : Opponent->GetAnimLayers())
+	{
+		const bool bStrikeClip = Layer.Clip == EBoxerClip::Jab || Layer.Clip == EBoxerClip::Cross
+			|| Layer.Clip == EBoxerClip::Hook || Layer.Clip == EBoxerClip::Uppercut;
+		const bool bReaction = Layer.Clip == EBoxerClip::HitHeadLeft || Layer.Clip == EBoxerClip::HitHeadRight
+			|| Layer.Clip == EBoxerClip::HitBody || Layer.Clip == EBoxerClip::GuardBroken;
+		// Request early: at low frame rates the screenshot is rendered a frame or two later.
+		if (bStrikeClip && Layer.Alpha > 0.9f && Layer.Time >= 0.12f && Layer.Time < 0.26f) State = TEXT("WindUp");
+		else if (bStrikeClip && Layer.Alpha > 0.9f && Layer.Time >= 0.45f && Layer.Time <= 0.66f) State = TEXT("Strike");
+		else if (bReaction && Layer.Alpha > 0.8f) State = TEXT("HitReaction");
+		else if (Layer.Clip == EBoxerClip::Guard && Layer.Alpha > 0.99f) State = TEXT("Guard");
+	}
+	if (State.IsEmpty() || CapturedStates.Contains(State))
+	{
+		return;
+	}
+	CapturedStates.Add(State);
+	const FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Smoke") / FString::Printf(TEXT("NexoraSmoke_%s.png"), *State));
+	FScreenshotRequest::RequestScreenshot(Path, /*bShowUI*/ true, /*bAddFilenameSuffix*/ false);
+	UE_LOG(LogNexora, Display, TEXT("NEXORA_SMOKE_TEST captured opponent state %s at fight time %.2f s"), *State, FightTime);
 }
 
 void ANexoraBoxingGameMode::CheckSmokeScene(TArray<FString>& Failures) const
@@ -202,6 +275,7 @@ void ANexoraBoxingGameMode::CheckSmokeScene(TArray<FString>& Failures) const
 	for (TActorIterator<ANexoraOpponentBoxer> It(World); It; ++It)
 	{
 		++Opponents;
+		if (!It->IsUsingCharacterMesh()) Failures.Add(TEXT("opponent fell back to the shape mannequin (character assets missing?)"));
 	}
 	if (!World->GetSubsystem<UBoxingCombatSubsystem>()) Failures.Add(TEXT("no combat subsystem"));
 	if (!PC || !Cast<ANexoraBoxerPawn>(PC->GetPawn())) Failures.Add(TEXT("player pawn not possessed"));
@@ -233,9 +307,10 @@ void ANexoraBoxingGameMode::FinishSmokeTest()
 		if (Combat->GetEventsBroadcast() < 10) Failures.Add(TEXT("too few combat events"));
 	}
 	const FString Result = FString::Printf(
-		TEXT("NEXORA_SMOKE_TEST result=%s punches=%d landed=%d blocked=%d counters=%d hits_taken=%d strikes_blocked=%d dodged=%d score=%d events=%d %s%s%s"),
+		TEXT("NEXORA_SMOKE_TEST result=%s punches=%d landed=%d blocked=%d counters=%d hits_taken=%d strikes_blocked=%d dodged=%d score=%d events=%d captured=[%s] %s%s%s"),
 		Failures.IsEmpty() ? TEXT("PASS") : TEXT("FAIL"), S.PunchesThrown, S.PunchesLanded, S.PunchesBlocked, S.CounterHits,
-		S.HitsTaken, S.StrikesBlocked, S.StrikesDodged, S.Score, Combat ? Combat->GetEventsBroadcast() : 0, *FrameStats(),
+		S.HitsTaken, S.StrikesBlocked, S.StrikesDodged, S.Score, Combat ? Combat->GetEventsBroadcast() : 0,
+		*FString::Join(CapturedStates, TEXT(",")), *FrameStats(),
 		Failures.IsEmpty() ? TEXT("") : TEXT(" failures="), *FString::Join(Failures, TEXT("; ")));
 	UE_LOG(LogNexora, Display, TEXT("%s"), *Result);
 	GLog->Flush();
@@ -281,7 +356,7 @@ void ANexoraBoxingGameMode::TrackingSmokeStep()
 	}
 	// Done once the second tracker session (after a disconnect) has thrown punches in the fight.
 	const bool bReconnectedAndFighting = T.bConnected && T.Disconnects >= 1 && PunchesAtReconnect >= 0 && Punches - PunchesAtReconnect >= 2;
-	if (TrackingShotTime < 0.0 && bReconnectedAndFighting)
+	if (TrackingShotTime < 0.0 && bReconnectedAndFighting && ShadersReady())
 	{
 		TrackingShotTime = Now;
 		const FString Path = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Smoke") / TEXT("NexoraTrackingSmoke.png"));

@@ -49,3 +49,9 @@ desktop.ini
 
 # Local build/test logs
 .build-logs/
+
+# Local Blender tool environment (MPFB add-on, CC0 asset packs): fetched by BlenderAssets/setup_blender_tools.ps1
+BlenderAssets/.tools/
+
+# Blender backups
+*.blend1

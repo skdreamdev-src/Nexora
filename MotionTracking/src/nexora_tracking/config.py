@@ -30,7 +30,7 @@ class ConfigError(ValueError):
 @dataclass(frozen=True, slots=True)
 class TransportConfig:
     host: str = "127.0.0.1"
-    port: int = 7777
+    port: int = 47777
     heartbeat_interval_ms: int = 500
     max_messages_per_second: int = 60
 

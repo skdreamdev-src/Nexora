@@ -18,6 +18,10 @@
 *.exr filter=lfs diff=lfs merge=lfs -text
 *.hdr filter=lfs diff=lfs merge=lfs -text
 
+# Character textures generated/copied by the Blender pipeline
+BlenderAssets/**/*.png filter=lfs diff=lfs merge=lfs -text
+BlenderAssets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+
 # Audio / video
 *.wav filter=lfs diff=lfs merge=lfs -text
 *.flac filter=lfs diff=lfs merge=lfs -text

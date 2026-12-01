@@ -38,6 +38,7 @@ private:
 	void TrackingSmokeStep();
 	void FinishTrackingSmokeTest();
 	void CheckSmokeScene(TArray<FString>& Failures) const;
+	void CaptureOpponentStates();
 	FString FrameStats() const;
 
 	bool bSmokeTest = false;
@@ -50,6 +51,9 @@ private:
 	float FightTime = 0.f;
 	int32 SmokeNextAction = 0;
 	bool bScreenshotRequested = false;
+	double ScreenshotWaitStart = -1.0;
+	double ScreenshotTime = -1.0;
+	TArray<FString> CapturedStates;
 	bool bSmokeFinished = false;
 	int32 FrameCount = 0;
 	double FrameTimeSum = 0.0;

@@ -1,0 +1,122 @@
+{
+  "character": "Opponent01",
+  "fps": 30,
+  "clips": [
+    {
+      "name": "Idle",
+      "file": "Anims/A_Opponent01_Idle.fbx",
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": true,
+      "markers": {}
+    },
+    {
+      "name": "Guard",
+      "file": "Anims/A_Opponent01_Guard.fbx",
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": true,
+      "markers": {}
+    },
+    {
+      "name": "Stunned",
+      "file": "Anims/A_Opponent01_Stunned.fbx",
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "markers": {}
+    },
+    {
+      "name": "Rest",
+      "file": "Anims/A_Opponent01_Rest.fbx",
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "markers": {}
+    },
+    {
+      "name": "Jab",
+      "file": "Anims/A_Opponent01_Jab.fbx",
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": false,
+      "markers": {
+        "StrikeStart": 0.4,
+        "StrikeEnd": 0.5667
+      }
+    },
+    {
+      "name": "Cross",
+      "file": "Anims/A_Opponent01_Cross.fbx",
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": false,
+      "markers": {
+        "StrikeStart": 0.4,
+        "StrikeEnd": 0.5667
+      }
+    },
+    {
+      "name": "Hook",
+      "file": "Anims/A_Opponent01_Hook.fbx",
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": false,
+      "markers": {
+        "StrikeStart": 0.4,
+        "StrikeEnd": 0.5667
+      }
+    },
+    {
+      "name": "Uppercut",
+      "file": "Anims/A_Opponent01_Uppercut.fbx",
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": false,
+      "markers": {
+        "StrikeStart": 0.4,
+        "StrikeEnd": 0.5667
+      }
+    },
+    {
+      "name": "HitHeadLeft",
+      "file": "Anims/A_Opponent01_HitHeadLeft.fbx",
+      "frames": 21,
+      "seconds": 0.7,
+      "loop": false,
+      "markers": {}
+    },
+    {
+      "name": "HitHeadRight",
+      "file": "Anims/A_Opponent01_HitHeadRight.fbx",
+      "frames": 21,
+      "seconds": 0.7,
+      "loop": false,
+      "markers": {}
+    },
+    {
+      "name": "HitBody",
+      "file": "Anims/A_Opponent01_HitBody.fbx",
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": false,
+      "markers": {}
+    },
+    {
+      "name": "BlockImpact",
+      "file": "Anims/A_Opponent01_BlockImpact.fbx",
+      "frames": 14,
+      "seconds": 0.4667,
+      "loop": false,
+      "markers": {}
+    },
+    {
+      "name": "GuardBroken",
+      "file": "Anims/A_Opponent01_GuardBroken.fbx",
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": false,
+      "markers": {}
+    }
+  ]
+}

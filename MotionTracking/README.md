@@ -3,7 +3,7 @@
 Python service that turns a webcam view of the player into boxing input events
 for the Unreal Engine game, using the **Tracking Event Protocol v1**
 (`../Documentation/Technical/Tracking_Event_Protocol.md`): one JSON object per
-UDP datagram to `127.0.0.1:7777`.
+UDP datagram to `127.0.0.1:47777`.
 
 ```
 camera -> MediaPipe PoseLandmarker -> calibration + normalisation -> One Euro smoothing
@@ -51,7 +51,7 @@ The game's receiver is `UPlayerTrackingSubsystem` (`UnrealProject/Source/NexoraC
 the game, run one of these, and press F3 in the game to watch each event arrive:
 
 ```powershell
-# Streams calibration, punches, guard, dodges, tracking lost/restored to 127.0.0.1:7777 in real time (~15 s)
+# Streams calibration, punches, guard, dodges, tracking lost/restored to 127.0.0.1:47777 in real time (~15 s)
 .venv\Scripts\python -m nexora_tracking synthetic --scenario demo
 # Keep it going (new noise every loop):
 .venv\Scripts\python -m nexora_tracking synthetic --scenario demo --loop

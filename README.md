@@ -13,23 +13,31 @@ game are original designs.*
 ## Status
 
 Early development — see [PROJECT_STATUS.md](PROJECT_STATUS.md) and [TASKS.md](TASKS.md).
-A blockout baseline is playable with keyboard or gamepad. It has a gym and ring built from basic
-shapes, a procedurally animated placeholder opponent, rounds, stamina, scoring and a HUD.
+The fight is playable with keyboard or gamepad: rounds, stamina, scoring and a HUD in a blockout
+gym and ring.
+
+The opponent is now a rigged, animated character: Tobi "The Metronome" Adeyemi, an original boxer
+built entirely by scripts from CC0 MakeHuman assets
+([character record](Documentation/Characters/Opponent01_Tobi_Adeyemi.md)). He has 13 authored
+clips: loops, four strikes whose wind-up is timed to the combat model with a glowing glove
+telegraph, and hit, block and stagger reactions.
 
 The webcam tracker is now connected to the game: punches, guard and slips detected by
 `MotionTracking/` arrive over UDP and drive the fight, while keyboard and gamepad stay active.
 This is verified end to end with the tracker's synthetic mode. It has not yet been tried with a
-real webcam, because the development machine has none. Voice, real characters, audio and final
-art come in later phases.
+real webcam, because the development machine has none. Voice, audio, the player's own arms and
+final environment art come in later phases.
 
-![Phase C baseline: first-person view of the blockout ring and placeholder opponent](Documentation/Media/phase-c-baseline.png)
+![Phase F: the opponent in game: wind-up telegraph, strike, hit reaction and guard](Documentation/Media/phase-f-in-game.png)
 
-*Phase C baseline captured by the automated launch smoke test (blockout art).*
+*Phase F, captured by the launch smoke test from the animation actually playing: the glowing
+wind-up glove, a strike reaching the player, a head-snap reaction and the high guard.*
 
 ![Phase E: the fight driven by the tracker over UDP, with the F3 tracking debug overlay](Documentation/Media/phase-e-tracking.png)
 
-*Phase E tracking smoke test: the Python tracker plays the fight over UDP. The F3 overlay
-shows the link, the tracker's state, the last event and its latency, and what the fight did with it.*
+*Phase E tracking smoke test: the Python tracker plays the fight over UDP, and here a tracked
+punch is blocked by the opponent's guard. The F3 overlay shows the link, the tracker's state,
+the last event and its latency, and what the fight did with it.*
 
 ## Repository layout
 
@@ -37,7 +45,8 @@ shows the link, the tracker's state, the last event and its latency, and what th
 |---|---|
 | `UnrealProject/` | UE 5.8 C++ project (`Nexora.uproject`): `NexoraCore` (shared services) and `NexoraBoxing` (boxing game module) |
 | `MotionTracking/` | Python webcam tracking service (pose → punch/guard/dodge events over local UDP) |
-| `BlenderAssets/` | Scripted/procedural Blender sources for original assets |
+| `BlenderAssets/` | Scripted character pipeline (Blender + MPFB): characters, animation clips, exports ([README](BlenderAssets/README.md)) |
+| `Documentation/Characters/` | Character records (identity, construction, licences) |
 | `Documentation/Design/` | The original design pack (vision, rules, gameplay, architecture, roadmap, audio, AI) |
 | `Documentation/Technical/` | Technical specs, e.g. the [tracking event protocol](Documentation/Technical/Tracking_Event_Protocol.md) |
 | `Assets/ASSET_MANIFEST.csv` | Source and licence record for every third-party asset |
@@ -74,6 +83,18 @@ powershell -ExecutionPolicy Bypass -File Scripts\run_smoke_test.ps1
 powershell -ExecutionPolicy Bypass -File Scripts\run_tracking_smoke_test.ps1
 ```
 
+The launch smoke test also saves `NexoraSmoke_WindUp/Strike/HitReaction/Guard.png`: screenshots
+of the opponent's animation states, taken from the clips actually playing.
+
+Characters are only rebuilt when their design changes; their Unreal assets are committed. To
+rebuild one:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File BlenderAssets\setup_blender_tools.ps1   # once: Blender profile with MPFB + CC0 assets
+powershell -ExecutionPolicy Bypass -File BlenderAssets\build_characters.ps1      # character, clips, previews
+powershell -ExecutionPolicy Bypass -File Scripts\import_characters.ps1           # into /Game/Nexora/Characters
+```
+
 To play, open `UnrealProject/Nexora.uproject` in the editor and press Play. You can also run
 `UnrealEditor.exe UnrealProject\Nexora.uproject -game -windowed`.
 
@@ -92,7 +113,7 @@ stamina.
 
 ### Playing with the webcam
 
-The game listens for the tracker on `udp://127.0.0.1:7777` (loopback only). The bottom-right
+The game listens for the tracker on `udp://127.0.0.1:47777` (loopback only). The bottom-right
 status line shows whether it is connected.
 
 1. Set up the tracker once (see [MotionTracking/README.md](MotionTracking/README.md)).

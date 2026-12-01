@@ -18,7 +18,7 @@
 
 [transport]
 host = "127.0.0.1"            # Receiver address. Keep loopback: the protocol requires auth before exposing it.
-port = 7777                   # Receiver UDP port (protocol default).
+port = 47777                  # Receiver UDP port (protocol default).
 heartbeat_interval_ms = 500   # Sender rule 1: HEARTBEAT every 500 ms, even when idle (carries guard/tracking/calibrated state).
 max_messages_per_second = 60  # Sender rule 5: total output cap per rolling second. Action events may use at most
                               # this minus 10, so state events (HEARTBEAT, GUARD_OFF, TRACKING_*) always have room.

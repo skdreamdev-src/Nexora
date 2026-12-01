@@ -1,0 +1,211 @@
+{
+  "id": "Opponent01",
+  "display_name": "Tobi Adeyemi",
+  "nickname": "The Metronome",
+  "concept": "Fictional middleweight training partner: calm, technical counter-puncher who fights to a steady rhythm. Ivory gloves and emerald kit so he reads clearly against the dark gym.",
+  "mpfb": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.5,
+      "muscle": 1.0,
+      "weight": 0.6,
+      "proportions": 0.9,
+      "height": 0.45,
+      "cupsize": 0.5,
+      "firmness": 0.5,
+      "race": {
+        "african": 0.9,
+        "caucasian": 0.05,
+        "asian": 0.05
+      }
+    },
+    "targets": [
+      {
+        "target": "torso-vshape-incr",
+        "value": 0.7
+      },
+      {
+        "target": "measure-shoulder-dist-incr",
+        "value": 0.45
+      },
+      {
+        "target": "torso-muscle-pectoral-incr",
+        "value": 0.5
+      },
+      {
+        "target": "torso-muscle-dorsi-incr",
+        "value": 0.6
+      },
+      {
+        "target": "measure-waist-circ-decr",
+        "value": 0.35
+      },
+      {
+        "target": "l-upperarm-muscle-incr",
+        "value": 0.5
+      },
+      {
+        "target": "r-upperarm-muscle-incr",
+        "value": 0.5
+      },
+      {
+        "target": "l-upperarm-shoulder-muscle-incr",
+        "value": 0.6
+      },
+      {
+        "target": "r-upperarm-shoulder-muscle-incr",
+        "value": 0.6
+      },
+      {
+        "target": "l-lowerarm-muscle-incr",
+        "value": 0.5
+      },
+      {
+        "target": "r-lowerarm-muscle-incr",
+        "value": 0.5
+      },
+      {
+        "target": "measure-neck-circ-incr",
+        "value": 0.55
+      },
+      {
+        "target": "head-square",
+        "value": 0.4
+      },
+      {
+        "target": "chin-width-incr",
+        "value": 0.3
+      },
+      {
+        "target": "chin-prominent-incr",
+        "value": 0.2
+      },
+      {
+        "target": "nose-width1-incr",
+        "value": 0.25
+      },
+      {
+        "target": "nose-compression-compress",
+        "value": 0.3
+      },
+      {
+        "target": "eyebrows-trans-down",
+        "value": 0.2
+      },
+      {
+        "target": "penis-length-decr",
+        "value": 1.0
+      },
+      {
+        "target": "penis-circ-decr",
+        "value": 1.0
+      },
+      {
+        "target": "penis-testicles-decr",
+        "value": 1.0
+      },
+      {
+        "target": "l-upperleg-muscle-incr",
+        "value": 0.4
+      },
+      {
+        "target": "r-upperleg-muscle-incr",
+        "value": 0.4
+      },
+      {
+        "target": "l-lowerleg-muscle-incr",
+        "value": 0.45
+      },
+      {
+        "target": "r-lowerleg-muscle-incr",
+        "value": 0.45
+      }
+    ],
+    "rig": "game_engine",
+    "eyes": "high-poly/high-poly.mhclo",
+    "eyebrows": "eyebrow010/eyebrow010.mhclo",
+    "eyelashes": "eyelashes02/eyelashes02.mhclo",
+    "teeth": "teeth_base/teeth_base.mhclo",
+    "tongue": "tongue01/tongue01.mhclo",
+    "hair": "short02/short02.mhclo",
+    "skin_mhmat": "young_african_male/young_african_male.mhmat"
+  },
+  "look": {
+    "skin": {
+      "tint": [
+        0.72,
+        0.7,
+        0.68
+      ],
+      "roughness": 0.55,
+      "subsurface_color": [
+        0.3,
+        0.07,
+        0.035
+      ],
+      "subsurface_opacity": 0.8
+    },
+    "hair": {
+      "color": [
+        0.018,
+        0.013,
+        0.01
+      ],
+      "roughness": 0.8
+    },
+    "eyebrows": {
+      "color": [
+        0.02,
+        0.015,
+        0.012
+      ]
+    },
+    "gloves": {
+      "color": [
+        0.8,
+        0.77,
+        0.7
+      ],
+      "cuff_color": [
+        0.0,
+        0.085,
+        0.05
+      ],
+      "roughness": 0.3
+    },
+    "shorts": {
+      "color": [
+        0.0,
+        0.085,
+        0.05
+      ],
+      "trim_color": [
+        0.8,
+        0.77,
+        0.7
+      ],
+      "roughness": 0.42
+    },
+    "shoes": {
+      "color": [
+        0.8,
+        0.78,
+        0.74
+      ],
+      "sole_color": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "accent_color": [
+        0.0,
+        0.085,
+        0.05
+      ],
+      "roughness": 0.45
+    },
+    "eyes": {
+      "iris_value": 0.55
+    }
+  }
+}
