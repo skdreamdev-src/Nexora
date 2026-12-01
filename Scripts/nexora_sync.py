@@ -380,13 +380,63 @@ def owner_token(cfg: dict) -> str | None:
     if not GH:
         log("gh CLI not found; cannot push")
         return None
-    proc = run([GH, "auth", "token", "--hostname", "github.com", "--user", cfg["github_owner"]])
+    owner = cfg["github_owner"]
+    proc = run([GH, "auth", "token", "--hostname", "github.com", "--user", owner])
     tok = proc.stdout.strip()
-    if proc.returncode != 0 or not tok:
-        log(f"gh has no login for '{cfg['github_owner']}' - run: gh auth login --hostname github.com --web "
-            f"(signed in to GitHub as {cfg['github_owner']}); commits are kept locally until then")
-        return None
-    return tok
+    if proc.returncode == 0 and tok:
+        return tok
+    # gh labels each stored login with the username it had when it was stored, so a
+    # renamed account is listed under its old name. Find the token whose *current*
+    # GitHub login is the owner. Labels are never logged (they may be private).
+    for label in _gh_account_labels():
+        p = run([GH, "auth", "token", "--hostname", "github.com", "--user", label])
+        candidate = p.stdout.strip()
+        if p.returncode != 0 or not candidate:
+            continue
+        who = run([GH, "api", "user", "--jq", ".login"], env=gh_env(candidate), timeout=60)
+        if who.returncode == 0 and who.stdout.strip().lower() == owner.lower():
+            log(f"using the stored gh login whose token authenticates as '{owner}' (stored under another label)")
+            return candidate
+    log(f"gh has no login for '{owner}' - run: gh auth login --hostname github.com --web "
+        f"(signed in to GitHub as {owner}); commits are kept locally until then")
+    return None
+
+
+def _gh_account_labels() -> list[str]:
+    """Account labels stored for github.com in gh's hosts.yml (tokens stay in the keyring)."""
+    if os.environ.get("GH_CONFIG_DIR"):
+        base = Path(os.environ["GH_CONFIG_DIR"])
+    elif os.name == "nt":
+        base = Path(os.environ.get("APPDATA", "")) / "GitHub CLI"
+    else:
+        base = Path.home() / ".config" / "gh"
+    try:
+        lines = (base / "hosts.yml").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    labels: list[str] = []
+    in_host = in_users = False
+    host_indent = user_indent = None
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        key = line.strip()
+        if indent == 0:
+            in_host, in_users = key.rstrip(":").strip() == "github.com", False
+            host_indent = None
+            continue
+        if not in_host:
+            continue
+        if host_indent is None or indent <= host_indent:
+            host_indent = indent
+            in_users, user_indent = key == "users:", None
+        elif in_users:
+            if user_indent is None:
+                user_indent = indent
+            if indent == user_indent and key.endswith(":"):
+                labels.append(key[:-1].strip())
+    return labels
 
 
 def gh_env(token: str) -> dict:
