@@ -99,3 +99,8 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] "Reflex Lights" drill in its own module (NexoraDrills), depending only on NexoraCore
 - [x] Tests: Nexora.Drills.*, Nexora.Hub.*; drill smoke test
 - [ ] Further activities (footwork, target accuracy) after playtesting
+
+## Player onboarding
+- [x] One-click launcher `Play Nexora.cmd` (voice service, webcam tracker when a webcam is present, the game; helpers stopped when the game closes)
+- [x] Narrated guide video with captions (`Documentation/Video/Nexora_Guide.mp4`), rebuilt by scripts from real game footage
+- [ ] Watch the video with a new player and fix whatever still confuses them

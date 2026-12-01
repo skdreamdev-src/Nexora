@@ -124,7 +124,16 @@ class Clip:
     def __init__(self, name: str):
         self.name = name
         d = WORK / name
-        self.frames = sorted((d / "frames").glob("*.png"))
+        # MovieFrame00000.png ... in order; the engine names one frame without a number
+        # (MovieFrame.png): place it by its write time (in practice it is the last frame).
+        files = list((d / "frames").glob("*.png"))
+        numbered = sorted((f for f in files if re.search(r"\d+\.png$", f.name)), key=lambda f: int(re.search(r"(\d+)\.png$", f.name).group(1)))
+        self.frames = numbered
+        for f in (f for f in files if f not in numbered):
+            if numbered and f.stat().st_mtime_ns >= numbered[-1].stat().st_mtime_ns:
+                self.frames = self.frames + [f]
+            else:
+                self.frames = [f] + self.frames
         if not self.frames:
             raise FileNotFoundError(f"no frames for clip {name}: run Documentation/Video/capture_footage.ps1")
         log = (d / "game.log").read_text(encoding="utf-8", errors="replace").splitlines()
@@ -523,7 +532,7 @@ class Renderer:
         rows = [("Esc", 0, 0)] + [(k, 1, i) for i, k in enumerate("QWERTYUIOP")] + [(k, 2, i) for i, k in enumerate("ASDFGHJKL")] + \
                [(k, 3, i) for i, k in enumerate("ZXCVBNM")]
         ks, gap = 70, 10
-        x0, y0 = (CW - (10 * ks + 9 * gap)) // 2 - 30, 150
+        x0, y0 = (CW - (10 * ks + 9 * gap)) // 2, 225
         offsets = {0: 0, 1: 0, 2: 22, 3: 52}
         fade = 0.35 if step and not step["keys"] else 1.0
         def key(label, x, y, w):
@@ -535,17 +544,18 @@ class Renderer:
             f = font("Bold", 30 if len(label) == 1 else 22)
             d.text((x + (w - f.getlength(label)) / 2, y + (ks - f.size) / 2 - 3), label, font=f,
                    fill=tuple(int(c * fade) for c in ((255, 255, 255) if on else (200, 208, 220))))
-        for label, r, i in rows:
-            if r == 0:
-                key(label, x0 - 6, y0 - ks - gap - 6, 84)
-                continue
-            key(label, x0 + offsets[r] + i * (ks + gap), y0 + (r - 1) * (ks + gap), ks)
-        key("Space", x0 + 150, y0 + 3 * (ks + gap), 420)
+        if not (step and not step["keys"]):  # the webcam / gamepad steps show an icon instead
+            for label, r, i in rows:
+                if r == 0:
+                    key(label, x0 - 6, y0 - ks - gap - 6, 84)
+                    continue
+                key(label, x0 + offsets[r] + i * (ks + gap), y0 + (r - 1) * (ks + gap), ks)
+            key("Space", x0 + 150, y0 + 3 * (ks + gap), 420)
         if step:
             k = ease(line_t / 0.35)
             f = font("Bold", 34)
             lines = wrap(step["label"], f, CW - 160)
-            y = 520 if step["keys"] else 300
+            y = 555 if step["keys"] else 330
             for ln in lines:
                 d.text(((CW - f.getlength(ln)) / 2, y), ln, font=f, fill=tuple(int(c * k) for c in (WARM if step["keys"] else TEXT)))
                 y += 46

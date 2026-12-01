@@ -293,6 +293,23 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
   - The game target did not compile in unity builds: two test files had a helper with the same
     name (`Fighting()`); the editor's adaptive build had hidden it. Renamed.
 
+- **Player onboarding (2026-12-01):**
+  - `Play Nexora.cmd` (runs `Scripts/play_nexora.ps1`): starts the voice service, and the webcam
+    tracker only when Windows reports a camera (without one the tracker would report "tracking
+    lost"), then the packaged game; stops both when the game closes. Verified: the game connected
+    to the voice service, the scripted fight passed, and afterwards the voice port was closed and
+    no helper was left running. The calibration screen now points to it instead of commands.
+  - Guide video `Documentation/Video/Nexora_Guide.mp4` with captions (and `.srt`): how to start,
+    safety, menus, controls, a fight, talking, pause and results, Reflex Lights, settings, webcam
+    set-up, troubleshooting. Footage is recorded from the packaged game frame by frame
+    (`-dumpmovie -UseFixedTimeStep -FPS=30`), so it is smooth on this slow GPU; the game sounds
+    are rebuilt from a new `-NexoraCueLog` (each sound with its frame number). Narration: Kokoro,
+    every line checked with Whisper (1.1 % word error). See `Documentation/Video/README.md`.
+  - Found while doing this: subtitles, bark pacing and the drill's result flash timed themselves
+    with the wall clock, so under a slowed capture (or a long hitch) they vanished too early. They
+    now use the engine's frame clock (`NexoraTime::Now`, identical in normal play); network
+    timestamps stay on the wall clock. All smoke tests and the package were re-run afterwards.
+
 ## Final verification (2026-12-01, after the last fix, same build)
 | Check | Result |
 |---|---|
