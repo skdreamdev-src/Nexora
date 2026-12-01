@@ -47,6 +47,7 @@ def main():
     shorts, shorts_hidden = nc.make_shorts(body, rig, mats)
     boots, boots_hidden = nc.make_boots(body, rig, mats)
 
+    mouth = nc.add_mouth_shape(body, parts, mats)
     nc.finalise_names(spec, rig, body, parts)
     meshes = [body, *parts.values(), *gloves, shorts, boots]
     lm = nc.Landmarks(rig)
@@ -68,9 +69,21 @@ def main():
         "total_tris": sum(s["tris"] for s in nc.mesh_stats(meshes).values()),
         "textures": sorted(os.path.basename(t) for t in textures.values()),
         "fbx": os.path.relpath(fbx, char_dir),
+        "mouth_shape": mouth,
     }
     if previews:
         report["previews"] = [os.path.relpath(p, char_dir) for p in nr.character_sheet(os.path.join(char_dir, "Previews"), height, "rest_")]
+        if mouth:
+            # The mouth shape at full strength, for review (the game uses up to 85 %).
+            for obj in meshes:
+                if obj.data.shape_keys and "MouthOpen" in obj.data.shape_keys.key_blocks:
+                    obj.data.shape_keys.key_blocks["MouthOpen"].value = 1.0
+            face = os.path.join(char_dir, "Previews", "mouth_open.png")
+            nr.shot(face, (0.35, -0.75, height * 0.925), (0.0, 0.0, height * 0.915), 85.0)
+            report["previews"].append(os.path.relpath(face, char_dir))
+            for obj in meshes:
+                if obj.data.shape_keys and "MouthOpen" in obj.data.shape_keys.key_blocks:
+                    obj.data.shape_keys.key_blocks["MouthOpen"].value = 0.0
     report["seconds"] = round(time.time() - started, 1)
     with open(os.path.join(char_dir, "build_report.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)

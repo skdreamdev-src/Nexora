@@ -50,6 +50,9 @@ limit inside this repository. Blender is found automatically; override it with `
   Unreal import maps each slot to a material instance by name.
 - Strike clips carry the `StrikeStart` (0.40 s) and `StrikeEnd` (0.567 s) markers, which become
   Unreal sync markers.
+- Body, teeth and tongue carry a `MouthOpen` shape key (`add_mouth_shape`), imported as a morph
+  target; the game drives it from each spoken line's loudness. Faces that open between the lips
+  use `M_MouthInterior`. The build renders `Previews/mouth_open.png` for review.
 
 ## Licences
 

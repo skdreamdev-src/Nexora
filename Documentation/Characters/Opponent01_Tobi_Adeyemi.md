@@ -35,7 +35,15 @@ from `BlenderAssets/Characters/Opponent01/character.json`.
      crotch and have trim bands that follow the mesh loops. The boots are voxel-remeshed so the
      toes merge into one shape.
    - Body faces hidden under the kit and the gloves are removed.
-4. **Animation:** 13 clips keyed through an IK control rig from fighter-space poses
+4. **Mouth:** a `MouthOpen` shape key built by script (`add_mouth_shape`): the jaw drops 8
+   degrees around a hinge in front of the ears; the lips' outer surfaces are found by a flood fill
+   (height alone cannot separate them), so the upper lip stays and the lower lip moves; lower
+   teeth and tongue follow; faces that open between the lips get a dark mouth-interior material.
+   In the game each line's loudness envelope drives it, so his mouth moves with what he says.
+
+   ![Mouth open (shape at full strength; the game uses up to 85 %)](../Media/phase-g-mouth.png)
+
+5. **Animation:** 13 clips keyed through an IK control rig from fighter-space poses
    (`BlenderAssets/Characters/lib/boxing_clips.py`):
 
 | Clip | Use |

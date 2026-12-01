@@ -503,7 +503,6 @@ void ANexoraOpponentBoxer::PlaySpeech(USoundBase* Sound, const TArray<uint8>& En
 	SpeechFps = FMath::Max(1, EnvelopeFps);
 	SpeechSeconds = Seconds;
 	SpeechStart = GetWorld() ? GetWorld()->GetRealTimeSeconds() : 0.0;
-	bHasMouthMorph = bCharacterMode && Body->GetSkeletalMeshAsset() && Body->GetSkeletalMeshAsset()->FindMorphTarget(TEXT("MouthOpen"));
 	if (Sound)
 	{
 		Voice->SetSound(Sound);
@@ -536,6 +535,11 @@ void ANexoraOpponentBoxer::ExtendSpeech(const TArray<uint8>& MoreEnvelope, float
 	SpeechSeconds += MoreSeconds;
 }
 
+bool ANexoraOpponentBoxer::HasMouthShape() const
+{
+	return bCharacterMode && Body && Body->GetSkeletalMeshAsset() && Body->GetSkeletalMeshAsset()->FindMorphTarget(TEXT("MouthOpen"));
+}
+
 bool ANexoraOpponentBoxer::IsSpeaking() const
 {
 	return SpeechStart >= 0.0 && GetWorld() && GetWorld()->GetRealTimeSeconds() - SpeechStart < SpeechSeconds;
@@ -565,8 +569,11 @@ void ANexoraOpponentBoxer::UpdateMouth(float DeltaSeconds)
 	// Quick to open, a little slower to close: reads as speech rather than flapping.
 	const float Rate = Target > MouthOpen ? 30.f : 14.f;
 	MouthOpen = FMath::FInterpTo(MouthOpen, Target, DeltaSeconds, Rate);
+	// Keep the morph target active every frame, also at zero: switching it in and out of the
+	// active list trips an engine check in the double-buffered GPU morph buffers.
+	bHasMouthMorph = HasMouthShape();
 	if (bHasMouthMorph)
 	{
-		Body->SetMorphTarget(TEXT("MouthOpen"), MouthOpen * 0.85f);
+		Body->SetMorphTarget(TEXT("MouthOpen"), MouthOpen * 0.85f, /*bRemoveZeroWeight*/ false);
 	}
 }

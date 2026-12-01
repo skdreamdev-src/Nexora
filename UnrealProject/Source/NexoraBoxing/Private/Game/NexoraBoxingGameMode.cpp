@@ -392,6 +392,11 @@ void ANexoraBoxingGameMode::SmokeStep(float Elapsed)
 		}
 		++SmokeNextAction;
 	}
+	for (TActorIterator<ANexoraOpponentBoxer> It(GetWorld()); It; ++It)
+	{
+		MaxMouthOpen = FMath::Max(MaxMouthOpen, It->GetMouthOpen()); // his lines move the mouth
+		break;
+	}
 	if (ScreenshotWaitStart < 0.0 && FightTime >= SmokeScreenshotAt)
 	{
 		ScreenshotWaitStart = FPlatformTime::Seconds();
@@ -409,7 +414,7 @@ void ANexoraBoxingGameMode::SmokeStep(float Elapsed)
 	{
 		CaptureOpponentStates();
 	}
-	const bool bCapturesDone = CapturedStates.Num() >= 4 || FightTime >= SmokeCaptureUntil;
+	const bool bCapturesDone = CapturedStates.Num() >= 5 || FightTime >= SmokeCaptureUntil;
 	if (FightTime >= SmokeEndAt && bScreenshotRequested && FPlatformTime::Seconds() - ScreenshotTime > 1.0 && bCapturesDone
 		&& !FScreenshotRequest::IsScreenshotRequested())
 	{
@@ -436,6 +441,11 @@ void ANexoraBoxingGameMode::CaptureOpponentStates()
 	}
 	// Read the animation actually shown, not the combat state, so the captures prove the visuals.
 	FString State;
+	MaxMouthOpen = FMath::Max(MaxMouthOpen, Opponent->GetMouthOpen());
+	if (Opponent->HasMouthShape() && Opponent->GetMouthOpen() > 0.6f && !CapturedStates.Contains(TEXT("Talking")))
+	{
+		State = TEXT("Talking");
+	}
 	for (const FBoxerAnimLayer& Layer : Opponent->GetAnimLayers())
 	{
 		const bool bStrikeClip = Layer.Clip == EBoxerClip::Jab || Layer.Clip == EBoxerClip::Cross
@@ -443,6 +453,7 @@ void ANexoraBoxingGameMode::CaptureOpponentStates()
 		const bool bReaction = Layer.Clip == EBoxerClip::HitHeadLeft || Layer.Clip == EBoxerClip::HitHeadRight
 			|| Layer.Clip == EBoxerClip::HitBody || Layer.Clip == EBoxerClip::GuardBroken;
 		// Request early: at low frame rates the screenshot is rendered a frame or two later.
+		if (!State.IsEmpty()) break;
 		if (bStrikeClip && Layer.Alpha > 0.9f && Layer.Time >= 0.12f && Layer.Time < 0.26f) State = TEXT("WindUp");
 		else if (bStrikeClip && Layer.Alpha > 0.9f && Layer.Time >= 0.45f && Layer.Time <= 0.66f) State = TEXT("Strike");
 		else if (bReaction && Layer.Alpha > 0.8f) State = TEXT("HitReaction");
@@ -499,11 +510,19 @@ void ANexoraBoxingGameMode::FinishSmokeTest()
 		if (S.PunchesThrown < 8) Failures.Add(FString::Printf(TEXT("only %d punches registered"), S.PunchesThrown));
 		if (Combat->GetEventsBroadcast() < 10) Failures.Add(TEXT("too few combat events"));
 	}
+	for (TActorIterator<ANexoraOpponentBoxer> It(World); It; ++It)
+	{
+		// His lines move the mouth: recorded takes carry an envelope, the mesh a MouthOpen shape.
+		if (It->HasMouthShape() && MaxMouthOpen < 0.4f)
+		{
+			Failures.Add(FString::Printf(TEXT("the mouth did not move while he spoke (max %.2f)"), MaxMouthOpen));
+		}
+	}
 	FString AudioInfo;
 	if (const UBoxingAudioDirector* Audio = World->GetSubsystem<UBoxingAudioDirector>())
 	{
 		const FBoxingAudioStats& A = Audio->GetStats();
-		AudioInfo = FString::Printf(TEXT(" audio_variants=%d cues=%d cues_missing=%d duck=%d/%d music=%d ambience=%d mix=%d"), A.VariantsLoaded,
+		AudioInfo = FString::Printf(TEXT(" mouth_max=%.2f audio_variants=%d cues=%d cues_missing=%d duck=%d/%d music=%d ambience=%d mix=%d"), MaxMouthOpen, A.VariantsLoaded,
 			A.CuesPlayed, A.CuesMissing, A.DuckPushes, A.DuckPops, A.bMusicLoaded ? 1 : 0, A.bAmbienceLoaded ? 1 : 0, A.bMixLoaded ? 1 : 0);
 		if (!A.bMusicLoaded || !A.bAmbienceLoaded || !A.bMixLoaded || A.CuesPlayed < 10 || A.CuesMissing > 0)
 		{

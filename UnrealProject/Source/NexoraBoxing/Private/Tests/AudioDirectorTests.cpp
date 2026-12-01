@@ -10,7 +10,7 @@ namespace NexoraAudioTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter;
 
-	FBoxingCombatEvent Event(EBoxingEventType Type, int32 Combo = 0)
+	FBoxingCombatEvent AudioEvent(EBoxingEventType Type, int32 Combo = 0)
 	{
 		FBoxingCombatEvent E;
 		E.Type = Type;
@@ -45,15 +45,15 @@ bool FNexoraAudioCuesTest::RunTest(const FString& Parameters)
 	};
 	for (const auto& P : Map)
 	{
-		M.OnCombatEvent(Event(P.Key));
+		M.OnCombatEvent(AudioEvent(P.Key));
 		TArray<FBoxingCueRequest> R;
 		M.ConsumeRequests(R);
 		TestTrue(FString::Printf(TEXT("cue for event %d"), static_cast<int32>(P.Key)), R.Num() == 1 && R[0].Cue == P.Value);
 	}
 	// The player's own hits are close; the opponent's sounds come from him.
 	TArray<FBoxingCueRequest> R;
-	M.OnCombatEvent(Event(EBoxingEventType::PlayerHit));
-	M.OnCombatEvent(Event(EBoxingEventType::PunchLanded));
+	M.OnCombatEvent(AudioEvent(EBoxingEventType::PlayerHit));
+	M.OnCombatEvent(AudioEvent(EBoxingEventType::PunchLanded));
 	M.ConsumeRequests(R);
 	TestTrue(TEXT("spaces"), R[0].Space == ECueSpace::Player && R[1].Space == ECueSpace::Opponent);
 
@@ -62,7 +62,7 @@ bool FNexoraAudioCuesTest::RunTest(const FString& Parameters)
 	R.Reset();
 	for (int32 i = 0; i < 200; ++i)
 	{
-		M.OnCombatEvent(Event(EBoxingEventType::PunchLanded, 1 + i % 5));
+		M.OnCombatEvent(AudioEvent(EBoxingEventType::PunchLanded, 1 + i % 5));
 	}
 	M.ConsumeRequests(R);
 	TSet<int32> Used;
@@ -78,14 +78,14 @@ bool FNexoraAudioCuesTest::RunTest(const FString& Parameters)
 
 	// A cue without assets is silently skipped.
 	FBoxingAudioDirectorModel Empty(1);
-	Empty.OnCombatEvent(Event(EBoxingEventType::PunchLanded));
+	Empty.OnCombatEvent(AudioEvent(EBoxingEventType::PunchLanded));
 	R.Reset();
 	Empty.ConsumeRequests(R);
 	TestEqual(TEXT("no asset, no request"), R.Num(), 0);
 	// One variant: always that one.
 	Empty.SetVariantCount(EBoxingCue::BellStart, 1);
-	Empty.OnCombatEvent(Event(EBoxingEventType::RoundStarted));
-	Empty.OnCombatEvent(Event(EBoxingEventType::RoundStarted));
+	Empty.OnCombatEvent(AudioEvent(EBoxingEventType::RoundStarted));
+	Empty.OnCombatEvent(AudioEvent(EBoxingEventType::RoundStarted));
 	Empty.ConsumeRequests(R);
 	TestTrue(TEXT("single variant repeats"), R.Num() == 2 && R[0].Variant == 0 && R[1].Variant == 0);
 	return true;

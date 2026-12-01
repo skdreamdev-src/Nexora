@@ -184,7 +184,7 @@ def interchange_import(filename, dest, skeleton=None, animations_only=False):
         set_props(skel, skeleton=skeleton)
     mesh = p.get_editor_property("mesh_pipeline")
     set_props(mesh, import_static_meshes=False, import_skeletal_meshes=not animations_only,
-              create_physics_asset=False, import_morph_targets=False)
+              create_physics_asset=False, import_morph_targets=True)  # MouthOpen (lip movement)
     anim = p.get_editor_property("animation_pipeline")
     set_props(anim, import_animations=animations_only)
     mat = p.get_editor_property("material_pipeline")
@@ -246,6 +246,8 @@ def build_instances(spec, dest, textures):
         "M_GloveCuffs": (g["cuff_color"], g["roughness"]), "M_Shorts": (s["color"], s["roughness"]),
         "M_ShortsTrim": (s["trim_color"], s["roughness"]), "M_Boots": (b["color"], b["roughness"]),
         "M_BootSoles": (b["sole_color"], 0.8), "M_BootAccents": (b["accent_color"], b["roughness"]),
+        # Inside the mouth, seen when the jaw opens while he talks (MouthOpen morph target).
+        "M_MouthInterior": ([0.045, 0.012, 0.012], 0.55),
     }
     for slot, (color, rough) in kit.items():
         inst[slot] = material_instance(f"MI_{cid}_{slot[2:]}", mdir, surface, {"Roughness": rough, "Metallic": 0.0},
@@ -280,6 +282,10 @@ def import_character(char_dir):
     skeleton = mesh.get_editor_property("skeleton")
     if skeleton is None:
         raise RuntimeError(f"{cid}: imported mesh has no skeleton")
+    morphs = [m.get_name() for m in (mesh.get_editor_property("morph_targets") or [])]
+    log(f"[nexora] {cid}: morph targets {morphs}")
+    if "MouthOpen" not in morphs:
+        raise RuntimeError(f"{cid}: the MouthOpen morph target was not imported")
     # Interchange creates the skeleton but does not save it: without this the mesh and every
     # clip reference a package that does not exist on disk in the next session.
     eal.save_loaded_asset(skeleton)

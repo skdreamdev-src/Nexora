@@ -26,7 +26,7 @@ namespace NexoraDialogueTest
 		return P;
 	}
 
-	FBoxingCombatSnapshot Fighting()
+	FBoxingCombatSnapshot DialogueFightSnapshot()
 	{
 		FBoxingCombatSnapshot S;
 		S.Phase = EBoxingSessionPhase::Fighting;
@@ -322,7 +322,7 @@ bool FNexoraBrainCommandsTest::RunTest(const FString& Parameters)
 {
 	FBoxingDialogueBrain B;
 	B.Reset(&RealPersona(), 5);
-	FBoxingCombatSnapshot S = Fighting();
+	FBoxingCombatSnapshot S = DialogueFightSnapshot();
 	B.Tick(10.0, S);
 	Drain(B);
 
@@ -378,7 +378,7 @@ bool FNexoraBrainModelTest::RunTest(const FString& Parameters)
 {
 	FBoxingDialogueBrain B;
 	B.Reset(&RealPersona(), 9);
-	const FBoxingCombatSnapshot S = Fighting();
+	const FBoxingCombatSnapshot S = DialogueFightSnapshot();
 	double T = 100.0;
 	B.Tick(T, S);
 	B.SetModelAvailable(true);
@@ -457,7 +457,7 @@ bool FNexoraBrainBarksTest::RunTest(const FString& Parameters)
 {
 	FBoxingDialogueBrain B;
 	B.Reset(&RealPersona(), 13);
-	FBoxingCombatSnapshot S = Fighting();
+	FBoxingCombatSnapshot S = DialogueFightSnapshot();
 	double T = 50.0;
 	B.Tick(T, S);
 	// A hit every 0.5 s for 60 s: he comments sometimes, never over himself, never the same line twice in a row.

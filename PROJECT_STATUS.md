@@ -244,6 +244,12 @@ _Last updated: 2026-12-01 (Phases G-L)_
     only on `NexoraCore` (characters are found by tag, not by the boxing class).
   - Drill smoke test: a scripted player answering after 350 ms (every tenth answer wrong):
     11 cues, 10 hits, 1 wrong, 387 ms average, the board lit, results shown.
+- Lip movement (2026-12-01): a scripted `MouthOpen` shape key on the character (jaw hinge, lips
+  separated by flood fill, lower teeth and tongue following, dark mouth interior), imported as a
+  morph target and driven by each line's envelope. The launch smoke test now requires the mouth to
+  move while he speaks (max opening 1.00) and captures him talking. Getting there took four
+  review renders: the lips were first split by height, which stretched the lower lip; the
+  teeth-based lip line was 3-14 mm off; the flood fill fixed it.
 - Problems found and fixed in Phases G-L:
   - The first voice smoke run: Whisper `small` took 5-10 s per phrase under the game's load
     and one-shot synthesis missed the budget. Fixed with `base.en` and sentence streaming.
@@ -258,6 +264,13 @@ _Last updated: 2026-12-01 (Phases G-L)_
     one key press, full settings snapshot and restore in the test, the version cleared before
     each load, literal defaults.
   - The drill's gloves were just outside the view (smaller than the boxing gloves).
+  - The mouth morph target crashed the game at start (engine check in
+    `SkeletalRenderGPUSkin.cpp`, double-buffered morph buffers read before written while render
+    resources were recreated). Keeping the morph active and `r.MorphTarget.ForceUpdate=1` were not
+    enough; enabling the GPU skin cache (no double-buffered morph path; the usual setting with
+    Lumen) fixed it. The launch smoke test then passed repeatedly with the mouth moving.
+  - The game target did not compile in unity builds: two test files had a helper with the same
+    name (`Fighting()`); the editor's adaptive build had hidden it. Renamed.
 
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or
@@ -271,8 +284,8 @@ _Last updated: 2026-12-01 (Phases G-L)_
 - On this CPU, speech recognition takes 2-4.5 s and synthesis about 1 s per second of speech
   while the game runs; on a faster PC both drop sharply. Late synthesized lines fall back to
   subtitles.
-- The character has no mouth shape yet: the game computes the mouth envelope and drives a
-  "MouthOpen" morph target when the mesh has one.
+- Mouth movement follows the loudness of each line (jaw open/close); there are no visemes
+  (lip shapes per sound) and no facial expressions yet.
 - The voice has no emotion control; mood shows in tempo and wording only.
 - Audio levels were verified numerically, not by listening on good speakers.
 - No screen-reader support in the menus.

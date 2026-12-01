@@ -15,7 +15,8 @@
       "verts": 7546,
       "tris": 14908,
       "materials": [
-        "M_Skin"
+        "M_Skin",
+        "M_MouthInterior"
       ]
     },
     "Eyebrows": {
@@ -106,11 +107,36 @@
     "T_Opponent01_Tongue_D.png"
   ],
   "fbx": "Export\\SK_Opponent01.fbx",
+  "mouth_shape": {
+    "body": {
+      "vertices": 654,
+      "max_cm": 1.44
+    },
+    "lips": {
+      "upper": 100,
+      "lower": 75
+    },
+    "teeth": {
+      "vertices": 332,
+      "max_cm": 1.17
+    },
+    "tongue": {
+      "vertices": 226,
+      "max_cm": 0.84
+    },
+    "interior_faces": 26,
+    "hinge": [
+      0.0,
+      -0.068,
+      1.608
+    ]
+  },
   "previews": [
     "Previews\\rest_front.png",
     "Previews\\rest_three_quarter.png",
     "Previews\\rest_back.png",
-    "Previews\\rest_face.png"
+    "Previews\\rest_face.png",
+    "Previews\\mouth_open.png"
   ],
-  "seconds": 101.5
+  "seconds": 101.8
 }

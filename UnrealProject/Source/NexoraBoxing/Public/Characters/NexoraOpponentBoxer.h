@@ -86,6 +86,8 @@ public:
 	bool IsSpeaking() const;
 	/** 0..1 mouth opening right now (also applied to the "MouthOpen" morph target when the mesh has it). */
 	float GetMouthOpen() const { return MouthOpen; }
+	/** True when the character mesh has the "MouthOpen" morph target (the mouth moves visibly). */
+	bool HasMouthShape() const;
 	UAudioComponent* GetVoiceComponent() const { return Voice; }
 
 	/** 0..1 telegraph (wind-up glow) and the hand it is on, for HUD accessibility cues. */

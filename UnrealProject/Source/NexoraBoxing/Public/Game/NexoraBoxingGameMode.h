@@ -85,6 +85,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UNexoraUserSettings> SavedSettings;
 	bool bUiKeySent = false;
 	bool bRecordAudio = false;
+	float MaxMouthOpen = 0.f;
 	bool bRecording = false;
 	double VoiceReadyTime = -1.0;
 	double VoiceShotTime = -1.0;

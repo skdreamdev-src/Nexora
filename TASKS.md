@@ -49,7 +49,8 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] 5 automation tests `Nexora.Animation.*`; smoke test captures wind-up, strike, hit reaction and guard in game
 - [x] Character record + asset manifest (CC0 sources, licences)
 - [ ] Player's first-person arms and gloves as real models (still basic shapes)
-- [ ] Facial animation / expressions (with Phase G/H voice and personality)
+- [x] Mouth movement while talking (MouthOpen morph target)
+- [ ] Facial expressions (brows, eyes) tied to mood
 - [ ] Export in centimetres so the root bone has no scale (see PROJECT_STATUS)
 - [ ] Animation polish with a person watching (timing, weight); motion-captured or hand-keyed refinements
 
@@ -62,7 +63,8 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] Tests: 51 pytest (service), Unreal Nexora.Dialogue.* / Nexora.Voice.*; end-to-end voice smoke (real service, simulated microphone through real VAD and Whisper)
 - [ ] Test with a physical microphone and real players (no microphone on the development machine)
 - [ ] Live test of the Anthropic provider with credentials (tested against a fake Messages API only)
-- [ ] Mouth morph target on the character (the game drives "MouthOpen" when the mesh has it; the mesh does not yet)
+- [x] Mouth morph target on the character ("MouthOpen", scripted in the Blender pipeline), driven by each line's envelope
+- [ ] Visemes (lip shapes per sound) and facial expressions
 
 ## Phase H — personality and bounded combat influence
 - [x] Bounded anger / confidence / focus / respect with decay and moods (calm, provoked, frustrated, confident, tired, respectful) with hysteresis

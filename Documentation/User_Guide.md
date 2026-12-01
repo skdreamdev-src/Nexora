@@ -102,6 +102,7 @@ your streak grows and longer after a miss. Results show your average and best re
 - Not yet tested with a physical webcam or microphone, or by players: thresholds for punches
   and speech may need tuning on real hardware.
 - His voice has no emotion control; mood shows in tempo and word choice, not tone.
-- His mouth does not move yet (the character has no mouth shape); subtitles carry the words.
+- His mouth opens and closes with his voice, but there is no full lip sync (no visemes) and no
+  facial expressions yet.
 - Your own arms are simple shapes.
 - No screen-reader support in the menus.

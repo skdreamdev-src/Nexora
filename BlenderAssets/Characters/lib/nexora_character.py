@@ -694,3 +694,147 @@ def export_fbx(path, rig, meshes, *, with_animation=False, action=None):
 def mesh_stats(objs):
     return {o.name: {"verts": len(o.data.vertices), "tris": sum(len(p.vertices) - 2 for p in o.data.polygons),
                      "materials": [m.name for m in o.data.materials if m]} for o in objs}
+
+
+# --------------------------------------------------------------------------- face
+
+def add_mouth_shape(body, parts, materials=None, angle_deg=8.0):
+    """A "MouthOpen" shape key, driven in the game by each line's speech envelope.
+
+    The jaw drops around a hinge in front of the ears (about 8.5 cm behind the front teeth).
+    The teeth mesh locates the mouth; the lips meet about 3 mm above the teeth's midline.
+    Height alone cannot tell the lips apart (the lower lip curls up to the upper one), so each
+    lip's outer surface is found by a flood fill from its most forward vertex, staying in front
+    of the inner lip surfaces, mirrored for symmetry: the upper lip is pinned, the lower lip
+    moves fully. Other skin uses smooth weights that fade into the neck and the jaw angles.
+    The lower teeth and the tongue move with the jaw. Faces between the lips that open up get
+    a dark mouth-interior material instead of showing stretched skin. The face looks along -Y.
+    """
+    import bmesh
+    from mathutils import kdtree
+
+    teeth = parts.get("teeth")
+    if teeth is None:
+        return None
+    tv = world_verts(teeth)
+    front_y = min(p.y for p in tv)
+    mid_z = (min(p.z for p in tv) + max(p.z for p in tv)) * 0.5
+    stomion = mid_z + 0.003
+    hinge = Vector((0.0, front_y + 0.085, stomion + 0.02))
+    angle = math.radians(angle_deg)
+    outer_y = front_y - 0.0055
+    chin_z = stomion - 0.08
+    mw = body.matrix_world
+
+    def rotated(p, w):
+        rel = p - hinge
+        a = angle * w
+        c, s = math.cos(a), math.sin(a)
+        return hinge + Vector((rel.x, rel.y * c - rel.z * s, rel.y * s + rel.z * c))
+
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table()
+    pos = [mw @ v.co for v in bm.verts]
+
+    def lip_region(z_lo, z_hi, depth):
+        cands = [v for v in bm.verts if abs(pos[v.index].x) < 0.005 and z_lo < pos[v.index].z < z_hi]
+        if not cands:
+            return set()
+        seed = min(cands, key=lambda v: pos[v.index].y)
+        seen, todo = {seed.index}, [seed]
+        while todo:
+            v = todo.pop()
+            for e in v.link_edges:
+                o = e.other_vert(v)
+                q = pos[o.index]
+                if o.index not in seen and abs(q.x) < 0.045 and q.y < outer_y + depth and abs(q.z - stomion) < 0.02:
+                    seen.add(o.index)
+                    todo.append(o)
+        return seen
+
+    tree = kdtree.KDTree(len(pos))
+    for i, q in enumerate(pos):
+        tree.insert(q, i)
+    tree.balance()
+
+    def mirrored(ids):
+        out = set(ids)
+        for i in ids:
+            q = pos[i]
+            _co, j, d = tree.find(Vector((-q.x, q.y, q.z)))
+            if d < 0.0015:
+                out.add(j)
+        return out
+
+    upper = mirrored(lip_region(stomion + 0.002, stomion + 0.016, 0.0))
+    lower = mirrored(lip_region(stomion - 0.016, stomion - 0.001, 0.003)) - upper
+    bm.free()
+
+    def skin_weight(i, p):
+        if i in upper:
+            return 0.0
+        if i in lower:
+            return smoothstep(0.045, 0.02, abs(p.x))
+        if p.y > hinge.y + 0.01:
+            return 0.0
+        half = 0.0012 + 0.006 * smoothstep(0.0, 0.028, abs(p.x))
+        below_lip = smoothstep(stomion + half, stomion - half, p.z)
+        above_neck = smoothstep(chin_z - 0.045, chin_z, p.z)
+        inside_jaw = smoothstep(0.078, 0.045, abs(p.x))
+        forward = smoothstep(hinge.y, hinge.y - 0.05, p.y)
+        return below_lip * above_neck * inside_jaw * forward
+
+    def add_key(obj, weight_fn):
+        if obj.data.shape_keys is None:
+            obj.shape_key_add(name="Basis", from_mix=False)
+        key = obj.shape_key_add(name="MouthOpen", from_mix=False)
+        omw = obj.matrix_world
+        inv = omw.inverted()
+        moved, max_d = 0, 0.0
+        for i, v in enumerate(obj.data.vertices):
+            p = omw @ v.co
+            w = weight_fn(i, p)
+            if w <= 1e-4:
+                continue
+            q = rotated(p, w)
+            key.data[i].co = inv @ q
+            moved += 1
+            max_d = max(max_d, (q - p).length)
+        return key, {"vertices": moved, "max_cm": round(max_d * 100, 2)}
+
+    body_key, body_report = add_key(body, skin_weight)
+    report = {"body": body_report, "lips": {"upper": len(upper), "lower": len(lower)}}
+    report["teeth"] = add_key(teeth, lambda i, p: 1.0 if p.z < mid_z else 0.0)[1]
+    if parts.get("tongue") is not None:
+        report["tongue"] = add_key(parts["tongue"], lambda i, p: 0.75)[1]
+
+    # Dark mouth interior on the faces that open up between the lips.
+    basis = body.data.shape_keys.key_blocks["Basis"]
+
+    def area(coords):
+        a = Vector((0.0, 0.0, 0.0))
+        for k in range(1, len(coords) - 1):
+            a += (coords[k] - coords[0]).cross(coords[k + 1] - coords[0])
+        return a.length * 0.5
+
+    interior, _ = _principled("M_MouthInterior", (0.045, 0.012, 0.012), roughness=0.55)
+    body.data.materials.append(interior)
+    slot = len(body.data.materials) - 1
+    dark = 0
+    for f in body.data.polygons:
+        c = mw @ f.center
+        if abs(c.x) > 0.024 or abs(c.z - stomion) > 0.014 or c.y > front_y + 0.02 or c.y < outer_y:
+            continue
+        if all(v in upper or v in lower for v in f.vertices):
+            continue
+        a0 = area([basis.data[v].co for v in f.vertices])
+        a1 = area([body_key.data[v].co for v in f.vertices])
+        if a0 > 0 and a1 / a0 > 2.0:
+            f.material_index = slot
+            dark += 1
+    report["interior_faces"] = dark
+    if materials is not None:
+        materials["mouth_interior"] = interior
+    report["hinge"] = [round(c, 3) for c in hinge]
+    return report

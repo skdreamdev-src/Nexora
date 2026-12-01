@@ -31,9 +31,16 @@ New-Item -ItemType Directory -Force $logDir | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 
 if (-not $SkipPackage) {
+    # 1. The game target, through the same script as the editor (UBT with -WaitMutex: another
+    #    build on the machine makes it wait instead of failing).
+    $buildArgs = @("-ExecutionPolicy", "Bypass", "-File", (Join-Path $PSScriptRoot "build_editor.ps1"), "-Target", "Nexora", "-Configuration", $Configuration)
+    if ($EngineDir) { $buildArgs += @("-EngineDir", $EngineDir) }
+    & powershell @buildArgs
+    if ($LASTEXITCODE -ne 0) { Write-Host "Game target build failed"; exit 1 }
+    # 2. Cook, stage, pak and archive (no build step here).
     $log = Join-Path $logDir "package-$stamp.log"
     $uatArgs = @("BuildCookRun", "-project=`"$NexoraUProject`"", "-noP4", "-platform=Win64", "-clientconfig=$Configuration",
-                 "-build", "-cook", "-stage", "-pak", "-archive", "-archivedirectory=`"$out`"", "-utf8output", "-unattended", "-nocompileeditor")
+                 "-cook", "-stage", "-pak", "-archive", "-archivedirectory=`"$out`"", "-utf8output", "-unattended", "-nocompileeditor", "-nocompile", "-skipbuild")
     Write-Host "Packaging ($Configuration) -> $out  (log: $log)"
     $t0 = Get-Date
     $p = Start-Process -FilePath $uat -ArgumentList $uatArgs -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err"
