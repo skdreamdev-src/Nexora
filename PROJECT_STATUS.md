@@ -293,6 +293,22 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
   - The game target did not compile in unity builds: two test files had a helper with the same
     name (`Fighting()`); the editor's adaptive build had hidden it. Renamed.
 
+## Final verification (2026-12-01, after the last fix, same build)
+| Check | Result |
+|---|---|
+| Editor build (all modules) and game target | succeeded |
+| Tracker tests (pytest) | 469 passed |
+| Unreal automation `Nexora.*` | 37 run, 0 failed |
+| Voice service tests (pytest) | 51 passed |
+| Launch smoke (scripted fight) | PASS: 5/5 animation states captured, mouth max 1.00, 29 cues, duck 3/3, worst frame 1.0 s |
+| Audio smoke (recorded output) | PASS: -28.7 dBFS RMS, peak -10.5 dBFS, bed >= -33.4 dBFS, 16 transients |
+| Voice smoke (real service, simulated mic) | PASS: 7/7 heard, 2/2 commands, 4 generated replies, 0 fallbacks; STT 957 ms, TTS 919 ms |
+| Tracking smoke (real tracker over UDP) | PASS: 91/91 datagrams, 8/8 punches, 2/2 slips, 1/1 guard, disconnect and restart |
+| UI smoke (real key presses) | PASS: 12 steps |
+| Drill smoke (launched from the hub) | PASS: 12 cues, 10 hits, 392 ms average |
+| Packaged build (Development, 1011 MB) | fight and UI smoke PASS, no default-material fallback |
+| Private-string check on tracked files | 0 matches |
+
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or
   people (see TASKS.md and the limitations below).
