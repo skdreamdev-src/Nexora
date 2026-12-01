@@ -685,13 +685,15 @@ class Renderer:
         bed = looped(game_sound("MUS_Training"), n) * music_env[:, None]
         mix = speech + (game * 0.55 + bed) * duck[:, None]
         peak = float(np.max(np.abs(mix))) or 1.0
-        mix = np.tanh(mix / max(peak, 1.0) * 1.1) / math.tanh(1.1) * 0.95
+        # Soft-limit to -1.5 dBFS: AAC encoding overshoots the sample peak by up to about 1 dB.
+        mix = np.tanh(mix / max(peak, 1.0) * 1.1) / math.tanh(1.1) * 0.84
         return mix.astype(np.float32)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=int, default=None, help="write one PNG per segment at this line index")
+    ap.add_argument("--audio-only", action="store_true", help="rebuild only the sound and remux it with the existing picture")
     args = ap.parse_args()
     script = json.loads((HERE / "guide_script.json").read_text(encoding="utf-8"))
     narration = json.loads((WORK / "narration" / "index.json").read_text(encoding="utf-8"))
@@ -728,6 +730,14 @@ def main() -> int:
             srt.append(f"{k}\n{ts(st['start'] + ls)} --> {ts(st['start'] + le + 0.3)}\n{line['text']}\n")
             k += 1
     OUT.with_suffix(".srt").write_text("\n".join(srt), encoding="utf-8")
+
+    if args.audio_only:
+        tmp = OUT.with_name(OUT.stem + ".remux.mp4")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(OUT), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                        "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", str(tmp)], check=True)
+        tmp.replace(OUT)
+        print(f"VIDEO {OUT} (sound rebuilt) size_mb={OUT.stat().st_size / 1e6:.1f}")
+        return 0
 
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-i", str(wav), "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-pix_fmt", "yuv420p", "-tune", "animation",
