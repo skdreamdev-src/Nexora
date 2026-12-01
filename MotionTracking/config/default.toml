@@ -1,0 +1,124 @@
+# Nexora motion tracking - default configuration.
+#
+# Units used throughout:
+#   sw   = shoulder widths of the calibrated player (distance unit for all
+#          landmark thresholds, so they do not depend on camera resolution or
+#          how far the player stands from the camera)
+#   sw/s = shoulder widths per second
+#   ms   = milliseconds, deg = degrees
+#
+# Normalised coordinates (player-centric, see src/nexora_tracking/landmarks.py):
+#   origin = current shoulder midpoint, +x = player's RIGHT, +y = UP,
+#   +z = TOWARD THE CAMERA.
+#
+# Every key is optional; omitted keys use the built-in defaults (identical to
+# the values below). Unknown keys are rejected to catch typos.
+# IMPORTANT: these defaults were tuned on synthetic data only. Re-tune them with
+# real webcam footage before relying on them.
+
+[transport]
+host = "127.0.0.1"            # Receiver address. Keep loopback: the protocol requires auth before exposing it.
+port = 7777                   # Receiver UDP port (protocol default).
+heartbeat_interval_ms = 500   # Sender rule 1: HEARTBEAT every 500 ms, even when idle (carries guard/tracking/calibrated state).
+max_messages_per_second = 60  # Sender rule 5: total output cap per rolling second. Action events may use at most
+                              # this minus 10, so state events (HEARTBEAT, GUARD_OFF, TRACKING_*) always have room.
+
+[events]
+min_confidence = 0.6          # Sender rule 3: action events (punches, dodges, GUARD_ON) below this are not sent.
+                              # Status events (GUARD_OFF, CALIBRATED, TRACKING_*, HEARTBEAT) are always sent with 1.0.
+
+[camera]
+index = 0                     # OpenCV camera index (override with: run --camera N).
+width = 640                   # Requested capture size; the camera may choose another.
+height = 480
+fps = 30
+backend = "auto"              # auto | dshow | msmf | any  (auto = DirectShow then Media Foundation on Windows).
+mirrored_input = false        # Set true ONLY if the camera driver/app already delivers a mirrored (selfie) image:
+                              # frames are then flipped back before pose estimation, because MediaPipe's
+                              # LEFT/RIGHT labels are only the player's anatomical sides on an unmirrored image.
+                              # The preview is always mirrored for display regardless of this setting.
+reconnect_interval_ms = 2000  # Retry period while the camera is unavailable / disconnected.
+frame_timeout_ms = 500        # No frame for this long -> treated as "player not visible" (leads to TRACKING_LOST).
+model_path = "models/pose_landmarker_lite.task"  # Relative to MotionTracking/. Get it with scripts/download_model.py.
+min_pose_detection_confidence = 0.5  # MediaPipe PoseLandmarker options.
+min_pose_presence_confidence = 0.5
+min_tracking_confidence = 0.5
+
+[smoothing]
+# One Euro filter (Casiez et al. 2012) on normalised landmarks.
+min_cutoff_hz = 1.5           # Cutoff at rest. Lower = smoother but laggier when still.
+beta = 0.6                    # Speed coefficient (per sw/s). Higher = less lag during fast moves.
+d_cutoff_hz = 4.0             # Cutoff for the speed estimate.
+max_speed = 40.0              # sw/s; single-frame jumps faster than this are treated as estimator glitches...
+max_outlier_frames = 2        # ...for at most this many consecutive frames (then accepted as real).
+
+[calibration]
+# Player stands facing the camera in a relaxed ready stance (fists up at chest/chin height,
+# elbows bent) and holds still for duration_ms.
+duration_ms = 2000
+min_frames = 20               # Fewer frames in the window -> NOT_ENOUGH_FRAMES.
+min_valid_ratio = 0.8         # Fraction of frames where face, shoulders, elbows and wrists are visible.
+min_visibility = 0.6          # Per-landmark visibility needed for a frame to count as valid.
+min_brightness = 40.0         # Mean grey level 0-255; below -> TOO_DARK.
+max_brightness = 220.0        # Above -> TOO_BRIGHT (over-exposed / backlit).
+min_shoulder_width_frac = 0.08  # Shoulder span as a fraction of image width; below -> TOO_FAR.
+max_shoulder_width_frac = 0.6   # Above -> TOO_CLOSE.
+max_torso_motion = 0.15       # sw (std dev of shoulder midpoint); above -> TOO_MUCH_MOTION.
+max_wrist_motion = 0.3        # sw (std dev of wrist positions); above -> TOO_MUCH_MOTION.
+max_guard_elbow_angle_deg = 140.0  # Elbows straighter than this -> HANDS_NOT_IN_GUARD.
+min_wrist_height = -0.9       # sw relative to the shoulder line; wrists lower -> HANDS_NOT_IN_GUARD.
+retry_delay_ms = 1500         # Wait before retrying after a failed calibration.
+
+[tracking]
+lost_visibility = 0.5         # Mean visibility of nose + both shoulders below this...
+lost_after_ms = 300           # ...for this long -> TRACKING_LOST.
+restore_visibility = 0.65     # Above this (hysteresis)...
+restore_after_ms = 300        # ...for this long -> TRACKING_RESTORED.
+max_gap_ms = 250              # Frame gaps longer than this reset motion history (no velocity across gaps).
+
+[punch]
+# Forward punch toward a front-facing camera. Confidence =
+#   weight_velocity     * ramp(peak forward wrist velocity, min_velocity .. full_velocity)
+# + weight_elbow        * ramp(elbow angle - calibrated guard angle, elbow_open_min_deg .. elbow_open_full_deg)
+# + weight_displacement * ramp(|wrist - calibrated guard position|, displacement_min .. displacement_full)
+# scaled down when arm landmarks are poorly visible.
+cooldown_ms = 250             # Sender rule 2: per hand.
+min_visibility = 0.5          # Shoulder, elbow and wrist of that arm.
+velocity_window_ms = 70       # Forward velocity is measured over this window.
+start_velocity = 1.5          # sw/s; a stroke starts when forward velocity exceeds this...
+end_velocity = 0.5            # ...and ends when it drops below this (wrist stopped / retracting).
+min_velocity = 2.0            # sw/s; velocity score ramp.
+full_velocity = 6.0
+elbow_open_min_deg = 15.0     # Elbow opening beyond the calibrated guard angle; score ramp.
+elbow_open_full_deg = 60.0
+displacement_min = 0.25       # sw; wrist displacement from calibrated guard position; score ramp.
+displacement_full = 0.8
+min_forward_displacement = 0.2  # sw; wrist must travel at least this far toward the camera.
+weight_velocity = 0.4         # Weights must sum to 1.0.
+weight_elbow = 0.3
+weight_displacement = 0.3
+min_stroke_ms = 50            # Ignore strokes shorter than this (single-frame glitches).
+max_stroke_ms = 450           # Strokes longer than this are closed (slow pushes).
+early_trigger_confidence = 0.8  # Emit mid-stroke once confidence reaches this (lower latency);
+                                # otherwise emit at stroke end if peak confidence >= events.min_confidence.
+
+[guard]
+# Guard zone: ellipse in the frontal plane centred on the calibrated face position.
+hold_ms = 200                 # Both wrists must stay in the zone this long -> GUARD_ON.
+release_ms = 100              # Out of the (larger) exit zone this long -> GUARD_OFF.
+zone_center_offset_y = -0.1   # sw; zone centre relative to the nose (negative = lower, toward the chin).
+zone_radius_x = 0.6           # sw; half-width of the entry ellipse.
+zone_radius_y = 0.4           # sw; half-height of the entry ellipse.
+exit_scale = 1.25             # Exit ellipse = entry ellipse * this (geometric hysteresis).
+max_forward = 0.45            # sw; a wrist this far in front of its guard position is punching, not guarding.
+min_visibility = 0.5          # Both wrists.
+
+[dodge]
+# EXPERIMENTAL: lateral shift of the shoulder midpoint relative to the calibrated neutral position.
+enabled = true
+threshold = 0.35              # sw; shift beyond this -> DODGE_LEFT / DODGE_RIGHT (player's side).
+full_shift = 0.5              # sw; shift giving confidence 1.0 (confidence = shift / full_shift).
+rearm_threshold = 0.2         # sw; must come back within this before the next dodge (hysteresis).
+cooldown_ms = 600             # Sender rule 2: shared by both directions.
+baseline_tau_ms = 1500        # Neutral position slowly follows the player while near neutral (0 = off).
+min_visibility = 0.5          # Both shoulders.

@@ -21,6 +21,7 @@ from .protocol import (
     EventType,
     Session,
     Source,
+    TrackerState,
     TrackingMessage,
     make_message,
 )
@@ -174,20 +175,35 @@ class HeartbeatScheduler:
 
 
 class RollingRateLimiter:
-    """At most ``max_count`` messages per rolling ``window_ms`` (mirrors receiver rule 5)."""
+    """At most ``max_count`` messages per rolling ``window_ms``.
+
+    ``allow(now, limit)`` lets a caller use a lower per-call ceiling: the
+    emitter caps action events below the total so state events always have
+    headroom, while the total never exceeds ``max_count`` (sender rule 5).
+    """
 
     def __init__(self, max_count: int = 60, window_ms: int = 1000) -> None:
         self._max = max_count
         self._window = window_ms
         self._times: deque[int] = deque()
 
-    def allow(self, now_ms: int) -> bool:
+    @property
+    def max_count(self) -> int:
+        return self._max
+
+    def allow(self, now_ms: int, limit: int | None = None) -> bool:
         while self._times and now_ms - self._times[0] >= self._window:
             self._times.popleft()
-        if len(self._times) >= self._max:
+        ceiling = self._max if limit is None else min(limit, self._max)
+        if len(self._times) >= ceiling:
             return False
         self._times.append(now_ms)
         return True
+
+
+def state_reserve(max_messages_per_second: int) -> int:
+    """Slots per second kept free for state events (heartbeats, GUARD_OFF, ...)."""
+    return min(10, max_messages_per_second // 2)
 
 
 @dataclass(slots=True)
@@ -207,12 +223,17 @@ class EventEmitter:
     * assigns ``session_id`` / ``seq`` (via :class:`Session`),
     * stamps ``timestamp_ms`` from the injected monotonic clock at send time and
       ``capture_latency_ms`` = send time - frame capture time,
-    * enforces ``min_confidence`` on action events (rule 3),
-    * keeps the stream under the receiver's 60 msg/s limit,
-    * sends HEARTBEAT from :meth:`tick` (rule 1).
+    * enforces ``min_confidence`` on action events (sender rule 3); state
+      events are always sent with confidence 1.0,
+    * caps total output at ``max_messages_per_second`` (sender rule 5), with
+      action events limited to ``max - state_reserve`` so state events
+      (HEARTBEAT, GUARD_OFF, TRACKING_*) always have headroom,
+    * sends HEARTBEAT with the current :class:`TrackerState` from :meth:`tick`
+      (sender rule 1).
 
-    Per-action cooldowns (rule 2) are applied upstream by the classifier, which
-    owns the per-hand state.
+    Per-action cooldowns (sender rule 2) and GUARD_OFF-before-TRACKING_LOST
+    (sender rule 4) are applied upstream by the classifier/pipeline, which own
+    that state.
     """
 
     def __init__(
@@ -235,6 +256,7 @@ class EventEmitter:
         self._session = session or Session()
         self._heartbeat = HeartbeatScheduler(heartbeat_interval_ms)
         self._limiter = RollingRateLimiter(max_messages_per_second, 1000)
+        self._action_limit = max(1, max_messages_per_second - state_reserve(max_messages_per_second))
         self._listeners: list[Callable[[TrackingMessage], None]] = []
         self._rl = RateLimitedLog(log, clock)
         self.stats = EmitterStats()
@@ -262,30 +284,39 @@ class EventEmitter:
             self.stats.dropped_low_confidence += 1
             log.debug("dropping %s: confidence %.3f < %.3f", event, confidence, self._min_conf)
             return None
+        if event is EventType.HEARTBEAT:
+            raise ValueError("HEARTBEAT is sent by tick(state), not emit()")
         if event not in ACTION_EVENTS:
             confidence = 1.0
         return self._send(event, confidence, capture_ts_ms)
 
-    def tick(self) -> TrackingMessage | None:
-        """Send a HEARTBEAT if one is due. Call this every loop iteration."""
+    def tick(self, state: TrackerState) -> TrackingMessage | None:
+        """Send a HEARTBEAT carrying ``state`` if one is due. Call every loop iteration."""
         now = self._clock.now_ms()
         if not self._heartbeat.due(now):
             return None
         self._heartbeat.mark_sent(now)
-        msg = self._send(EventType.HEARTBEAT, 1.0, None)
+        msg = self._send(EventType.HEARTBEAT, 1.0, None, state)
         if msg is not None:
             self.stats.heartbeats += 1
         return msg
 
-    def _send(self, event: EventType, confidence: float, capture_ts_ms: int | None) -> TrackingMessage | None:
+    def _send(
+        self,
+        event: EventType,
+        confidence: float,
+        capture_ts_ms: int | None,
+        state: TrackerState | None = None,
+    ) -> TrackingMessage | None:
         now = self._clock.now_ms()
-        if not self._limiter.allow(now):
+        limit = self._action_limit if event in ACTION_EVENTS else None
+        if not self._limiter.allow(now, limit):
             self.stats.dropped_rate_limit += 1
             self._rl.warning("rate", "Outgoing rate limit reached; dropping %s", event)
             return None
         latency = None if capture_ts_ms is None else now - capture_ts_ms
         try:
-            msg = make_message(self._session, event, confidence, now, self._source, latency)
+            msg = make_message(self._session, event, confidence, now, self._source, latency, state)
             payload = msg.to_bytes()
         except ValueError as exc:
             self.stats.dropped_invalid += 1

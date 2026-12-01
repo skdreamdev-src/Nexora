@@ -33,8 +33,26 @@ _Last updated: 2026-11-30_
 - UE 5.8 project skeleton: `Nexora.uproject`, `NexoraCore` + `NexoraBoxing` modules, targets, config.
 - GitHub auto-sync tooling (`Scripts/nexora_sync.py`) with transcript redaction and secret scan.
 
+- Motion-tracking service (`MotionTracking/`, Phase D): MediaPipe 1.2.3 Tasks `PoseLandmarker`,
+  One Euro smoothing, calibration, punch/guard/dodge classifier, UDP sender, synthetic scenarios,
+  `run` / `synthetic` / `listen` CLI. **290 tests pass** (synthetic data). Synthetic → UDP → listener
+  verified end to end (43/43 datagrams accepted).
+- Protocol v1 amended: heartbeat carries guard/tracking/calibration state; action vs state event
+  rules; integer encoding; retired session ids.
+
+- Tracker updated for the protocol amendments (heartbeat state fields, integral-number handling,
+  retired session ids, action/state rate limits). A dropped GUARD_OFF is corrected by the next
+  heartbeat within 500 ms (tested over real UDP).
+
 ## In progress
-- Motion-tracking service (`MotionTracking/`) — being implemented with synthetic-data tests.
+- Nothing running. Next: Phase C (UE project compile + baseline level).
+
+## Known limitations of the tracker
+- **Never run against a real camera** (none on this machine). Recognition accuracy is unknown;
+  punch detection leans on MediaPipe's noisy wrist depth (`z`) and all thresholds are tuned on
+  synthetic data — they must be re-tuned with real footage.
+- Uses `opencv-contrib-python` (mediapipe dependency; GUI needed for preview), not the headless build.
+- Pose model licence must be confirmed before release (see `Assets/ASSET_MANIFEST.csv`).
 
 ## Not yet verified
 - **The UE project has not been confirmed to compile.** The first build was interrupted.

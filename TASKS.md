@@ -19,7 +19,10 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [ ] Headless automation smoke test
 
 ## Phase D — motion tracking (standalone)
-- [ ] Protocol, transport, filters, calibration, classifier, synthetic data, CLI, tests
+- [x] Protocol, transport, filters, calibration, classifier, synthetic data, CLI, tests (290 passing)
+- [x] Heartbeat state fields + receiver-rule validator updates (protocol amendment)
+- [ ] Re-tune thresholds with real webcam footage (needs a camera)
+- [ ] Confirm pose model licence
 
 ## Phase E — tracking → Unreal
 - [ ] `UPlayerTrackingSubsystem` UDP receiver per protocol (validation, rate limit, seq, heartbeat)

@@ -1,0 +1,27 @@
+# Runtime dependencies (Python 3.12, Windows 11 x64). Exact pins, verified installing together.
+#
+# Direct dependencies
+mediapipe==1.2.3                 # Apache-2.0  - PoseLandmarker (Tasks API); only needed for `run`
+opencv-contrib-python==5.1.0.95  # Apache-2.0 (bundles LGPL FFmpeg) - camera + preview; required by mediapipe 1.2.3
+numpy==2.5.5                     # BSD-3-Clause - core math (required by everything)
+#
+# Do NOT also install opencv-python / opencv-python-headless: they provide the
+# same `cv2` module and conflict with opencv-contrib-python.
+#
+# Transitive dependencies of mediapipe 1.2.3 (pinned for reproducibility)
+absl-py==2.5.1
+certifi==2026.11.20
+cffi==2.1.1
+contourpy==1.4.0
+cycler==0.12.1
+flatbuffers==25.12.19
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+packaging==26.4
+pillow==13.0.0
+pycparser==3.12
+pyparsing==3.3.3
+python-dateutil==4.0.0
+sounddevice==0.5.6
+tzdata==2026.6

@@ -298,17 +298,47 @@ def scan_staged(redactor_literals: list[str]) -> list[str]:
         if not line.startswith("+") or line.startswith("+++"):
             continue
         body = line[1:]
-        for name, rx in SECRET_PATTERNS:
-            if rx.search(body):
-                findings.append(f"{current}: {name}")
-        for lit, rx in literal_res:
-            if rx.search(body):
-                findings.append(f"{current}: redaction-list literal #{redactor_literals.index(lit) + 1}")
-        for m in EMAIL_RE.finditer(body):
+        # JSON lines (session exports) are scanned as decoded strings as well, like the
+        # redactor sees them: in raw JSON a newline escape before a Python decorator
+        # (backslash, "n", "@", "pytest" ...) looks like an address with local part "n",
+        # and \uXXXX escapes could hide a real one.
+        decoded = _decoded_json_text(body)
+        texts = [body] if decoded is None else [body, decoded]
+        for text in texts:
+            for name, rx in SECRET_PATTERNS:
+                if rx.search(text):
+                    findings.append(f"{current}: {name}")
+            for lit, rx in literal_res:
+                if rx.search(text):
+                    findings.append(f"{current}: redaction-list literal #{redactor_literals.index(lit) + 1}")
+        for m in EMAIL_RE.finditer(body if decoded is None else decoded):
             e = m.group(0).lower()
             if not (e in EMAIL_ALLOW_EXACT or e.endswith(EMAIL_ALLOW_SUFFIXES)):
                 findings.append(f"{current}: email address")
     return sorted(set(findings))
+
+
+def _decoded_json_text(line: str) -> str | None:
+    """All keys and string values of a JSON line, one per line; None if not JSON."""
+    s = line.strip()
+    if not (s.startswith("{") or s.startswith("[")):
+        return None
+    try:
+        obj = json.loads(s)
+    except ValueError:
+        return None
+    out: list[str] = []
+    stack = [obj]
+    while stack:
+        o = stack.pop()
+        if isinstance(o, str):
+            out.append(o)
+        elif isinstance(o, dict):
+            out.extend(k for k in o if isinstance(k, str))
+            stack.extend(o.values())
+        elif isinstance(o, list):
+            stack.extend(o)
+    return "\n".join(out)
 
 
 # ---------------------------------------------------------------------- git / gh

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexora-tracking"
+version = "0.1.0"
+description = "Webcam motion tracking service for the Nexora boxing game (Tracking Event Protocol v1 over UDP)"
+requires-python = ">=3.12"
+# Exact, tested pins live in requirements.txt / requirements-dev.txt.
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+camera = ["mediapipe==1.2.3", "opencv-contrib-python==5.1.0.95"]
+
+[project.scripts]
+nexora-tracking = "nexora_tracking.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
