@@ -62,7 +62,7 @@ protected:
 	virtual float GetPhaseRemaining() const override { return Model.MakeSnapshot().StepRemaining; }
 	virtual void SetSessionPaused(bool bPaused) override { Model.SetPaused(bPaused); }
 	virtual void GetResults(TArray<FText>& OutLines) const override;
-	virtual void PlaceCharacter(AActor* Character) override { PlaceCharacterAt(Character, 240.f, -150.f); }
+	virtual void PlaceCharacter(AActor* Character) override { PlaceCharacterAt(Character, 320.f, 178.f); }
 	virtual void SmokeStep(float DeltaSeconds) override;
 	virtual bool SmokeWantsShot() const override;
 	virtual FString SmokeVerdict() const override;

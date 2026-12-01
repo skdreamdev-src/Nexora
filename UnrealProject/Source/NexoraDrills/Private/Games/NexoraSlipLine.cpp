@@ -64,12 +64,16 @@ ASlipLineRig::ASlipLineRig()
 	{
 		Part(FString::Printf(TEXT("Arrow%d"), a), EShape::Cube, Arrows, false);
 	}
-	// Floor arrows ~1.1 m ahead: shafts and heads pointing left / right, and a square for "guard".
-	PlaceBox(Arrows[0], FVector(110.f, -22.f, 0.6f), FVector(10.f, 34.f, 1.f));
-	PlaceBox(Arrows[1], FVector(110.f, -42.f, 0.6f), FVector(16.f, 16.f, 1.f), FRotator(0.f, 45.f, 0.f));
-	PlaceBox(Arrows[2], FVector(110.f, 22.f, 0.6f), FVector(10.f, 34.f, 1.f));
-	PlaceBox(Arrows[3], FVector(110.f, 42.f, 0.6f), FVector(16.f, 16.f, 1.f), FRotator(0.f, 45.f, 0.f));
-	PlaceBox(Arrows[4], FVector(110.f, 0.f, 0.6f), FVector(30.f, 30.f, 1.f));
+	// The escape arrows on a low sign at the foot of the gantry (the floor near the player is out of
+	// view): shafts and diamond heads pointing left / right, and a square for "guard".
+	const float SignX = FarX + 8.f, SignZ = 48.f;
+	PlaceBox(Part(TEXT("Sign"), EShape::Cube, Structure), FVector(SignX + 4.f, 0.f, SignZ), FVector(4.f, 128.f, 46.f));
+	PlaceRod(Part(TEXT("SignPost"), EShape::Cylinder, Structure), FVector(SignX + 5.f, 0.f, 0.f), FVector(SignX + 5.f, 0.f, SignZ - 20.f), 5.f);
+	PlaceBox(Arrows[0], FVector(SignX, -24.f, SignZ), FVector(1.5f, 36.f, 10.f));
+	PlaceBox(Arrows[1], FVector(SignX, -44.f, SignZ), FVector(1.5f, 17.f, 17.f), FRotator(0.f, 0.f, 45.f));
+	PlaceBox(Arrows[2], FVector(SignX, 24.f, SignZ), FVector(1.5f, 36.f, 10.f));
+	PlaceBox(Arrows[3], FVector(SignX, 44.f, SignZ), FVector(1.5f, 17.f, 17.f), FRotator(0.f, 0.f, 45.f));
+	PlaceBox(Arrows[4], FVector(SignX, 0.f, SignZ), FVector(1.5f, 30.f, 30.f));
 }
 
 void ASlipLineRig::BeginPlay()

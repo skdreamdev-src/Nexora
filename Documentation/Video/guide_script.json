@@ -38,7 +38,7 @@
       },
       "lines": [
         {
-          "text": "Nexora is a boxing game. You box against Tobi, a computer boxer who moves, talks, and reacts to you."
+          "text": "Nexora has eight games that you play by moving. The main one is boxing: you box against Tobi, a computer boxer who moves, talks, and reacts to you."
         },
         {
           "text": "You can play with your body and a webcam, or simply with the keyboard."
@@ -208,49 +208,20 @@
           "text": "Next is the main menu. We call it the hub."
         },
         {
-          "text": "Sparring is the boxing match against Tobi.",
-          "box": [
-            64,
-            188,
-            472,
-            92
-          ]
+          "text": "It has eight games. Sparring is the boxing match against Tobi.",
+          "box": "TBD"
         },
         {
-          "text": "Reflex Lights is a short reaction game.",
-          "box": [
-            64,
-            280,
-            472,
-            66
-          ]
+          "text": "The other seven are shorter games. You will see each of them later in this video.",
+          "box": "TBD"
         },
         {
-          "text": "Calibration sets up your webcam and microphone.",
-          "box": [
-            64,
-            346,
-            472,
-            38
-          ]
-        },
-        {
-          "text": "Settings changes sound, difficulty and more. Controls and safety shows all the keys.",
-          "box": [
-            64,
-            384,
-            472,
-            76
-          ]
+          "text": "Below them are Calibration, Settings, Controls and safety, Credits, and Quit.",
+          "box": "TBD"
         },
         {
           "text": "Arrow keys move, Enter selects, and Escape goes back.",
-          "box": [
-            60,
-            578,
-            350,
-            20
-          ]
+          "box": "TBD"
         }
       ]
     },
@@ -613,42 +584,167 @@
       ]
     },
     {
-      "id": "drill",
-      "chapter": "Reflex Lights",
+      "id": "g_reflex",
+      "chapter": "The other games",
       "visual": {
         "type": "footage",
         "clip": "drill",
         "anchor": {
           "cue": "SFX_BellStart",
           "nth": 1,
-          "offset": -0.5
+          "offset": 1.0
         },
         "game_audio": 1.0
       },
       "lines": [
         {
-          "text": "Reflex Lights is a short reaction game."
-        },
-        {
-          "text": "A lamp lights up and tells you a move. The move is also written at the top of the screen.",
-          "box": [
-            470,
-            118,
-            340,
-            70
-          ]
+          "text": "Reflex Lights is a reaction game. A lamp lights up, and the move is also written on screen."
         },
         {
           "text": "Do that move before the light fades: punch, slip, or raise your guard."
+        }
+      ]
+    },
+    {
+      "id": "g_range",
+      "chapter": "The other games",
+      "visual": {
+        "type": "footage",
+        "clip": "range",
+        "anchor": {
+          "cue": "SFX_BellStart",
+          "nth": 1,
+          "offset": 3.0
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "In Target Range, discs slide past two glowing frames. Punch a disc with the fist on its side while it is inside the frame."
         },
         {
-          "text": "Fast answers build a streak and a higher score.",
-          "box": [
-            484,
-            8,
-            312,
-            66
-          ]
+          "text": "Gold discs score double. Let the red ones pass."
+        }
+      ]
+    },
+    {
+      "id": "g_slip",
+      "chapter": "The other games",
+      "visual": {
+        "type": "footage",
+        "clip": "slip",
+        "anchor": {
+          "cue": "SFX_BellStart",
+          "nth": 1,
+          "offset": 4.0
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "In Slip Line, padded bags swing at you. Slip away from the side they come from. The sign under the bags shows the way."
+        },
+        {
+          "text": "Red heavy bags are too wide to slip, so raise your guard for those. You have three lives."
+        }
+      ]
+    },
+    {
+      "id": "g_circuit",
+      "chapter": "The other games",
+      "visual": {
+        "type": "footage",
+        "clip": "circuit",
+        "anchor": {
+          "cue": "SFX_BellStart",
+          "nth": 1,
+          "offset": 1.0
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "Training Circuit is a short workout on the heavy bag: four stations of twenty seconds, with a rest between them."
+        },
+        {
+          "text": "Speed punches, slips, guard and counter, and combos. Each station gives you a medal.",
+          "anchor": {
+            "cue": "SFX_BellStart",
+            "nth": 4,
+            "offset": 1.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "g_keeper",
+      "chapter": "The other games",
+      "visual": {
+        "type": "footage",
+        "clip": "keeper",
+        "anchor": {
+          "cue": "SFX_Kick",
+          "nth": 2,
+          "offset": -1.4
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "In Goalkeeper, a machine shoots ten penalties. Its lamp shows where it is aiming."
+        },
+        {
+          "text": "When it kicks, dive with a left or right punch, or catch a high ball with your guard.",
+          "anchor": {
+            "cue": "SFX_Kick",
+            "nth": 5,
+            "offset": -1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "g_quiz",
+      "chapter": "The other games",
+      "visual": {
+        "type": "footage",
+        "clip": "quiz",
+        "anchor": {
+          "cue": "voice",
+          "nth": 2,
+          "offset": 0.5
+        },
+        "game_audio": 0.7
+      },
+      "lines": [
+        {
+          "text": "In Corner Quiz, Tobi reads eight questions about boxing and training."
+        },
+        {
+          "text": "Answer A, B or C. Say it, type it, press 1, 2 or 3, or punch left, guard, or punch right.",
+          "say": "Answer A, B, or C. Say it, type it, press one, two, or three. Or punch left, guard, or punch right."
+        }
+      ]
+    },
+    {
+      "id": "g_beat",
+      "chapter": "The other games",
+      "visual": {
+        "type": "footage",
+        "clip": "beat",
+        "anchor": {
+          "cue": "MUS_BeatPads",
+          "nth": 1,
+          "offset": 3.0
+        },
+        "game_audio": 1.0
+      },
+      "lines": [
+        {
+          "text": "Beat Pads is a rhythm game with its own music. Rings close onto the pads on the beat."
+        },
+        {
+          "text": "Hit each pad as its ring closes. Good timing and long combos give the most points."
         }
       ]
     },
@@ -821,14 +917,14 @@
       "visual": {
         "type": "title",
         "title": "Have fun!",
-        "subtitle": "Double-click Play Nexora  >  choose Sparring",
+        "subtitle": "Double-click Play Nexora  >  choose a game",
         "bg": {
           "still": "smoke:NexoraUi_Hub.png"
         }
       },
       "lines": [
         {
-          "text": "That's it. Double-click Play Nexora, choose Sparring, and have fun. Take breaks, and stay safe."
+          "text": "That's it. Double-click Play Nexora, choose a game, and have fun. Take breaks, and stay safe."
         }
       ]
     },
@@ -839,6 +935,7 @@
         "seconds": 5.0,
         "text": [
           "Music: \"Exit the Premises\" and \"Limit 70\" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0",
+          "Beat Pads track, whistle and quiz chimes: synthesized for Nexora",
           "Narration: Kokoro-82M text-to-speech (Apache-2.0)   Font: Roboto (Apache-2.0)",
           "Footage: recorded from the game frame by frame (Documentation/Video)"
         ]

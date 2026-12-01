@@ -13,7 +13,7 @@ using namespace NexoraShapes;
 
 namespace
 {
-	constexpr float MachineX = 440.f;
+	constexpr float MachineX = 380.f;
 	const FVector Muzzle(MachineX - 38.f, 0.f, 104.f);
 	const FLinearColor Amber(1.f, 0.6f, 0.1f);
 }
@@ -48,14 +48,14 @@ AGoalRig::AGoalRig()
 		PlaceRod(Part(FString::Printf(TEXT("Leg%d"), i), EShape::Cylinder, Machine), FVector(X, Y, 0.f), FVector(X, Y, 75.f), 5.f);
 	}
 	PlaceBox(Part(TEXT("Body"), EShape::Cube, Machine), FVector(MachineX, 0.f, 98.f), FVector(70.f, 56.f, 46.f));
-	PlaceBox(Part(TEXT("LampBar"), EShape::Cube, Machine), FVector(MachineX - 10.f, 0.f, 140.f), FVector(10.f, 78.f, 16.f));
+	PlaceBox(Part(TEXT("LampBar"), EShape::Cube, Machine), FVector(MachineX - 10.f, 0.f, 140.f), FVector(10.f, 96.f, 22.f));
 	PlaceRod(Part(TEXT("LampPost"), EShape::Cylinder, Machine), FVector(MachineX - 6.f, 0.f, 120.f), FVector(MachineX - 6.f, 0.f, 133.f), 5.f);
 	Barrel = CreatePart(this, Root, TEXT("Barrel"), EShape::Cylinder);
 	PlaceRod(Barrel, FVector(MachineX - 10.f, 0.f, 104.f), Muzzle, 28.f);
 	for (int32 i = 0; i < 3; ++i)
 	{
 		UStaticMeshComponent* L = CreatePart(this, Root, *FString::Printf(TEXT("AimLamp%d"), i), EShape::Cylinder, false);
-		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), FVector(MachineX - 15.5f, -26.f + 26.f * i, 140.f), FVector(0.16f, 0.16f, 0.02f)));
+		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), FVector(MachineX - 15.5f, -31.f + 31.f * i, 140.f), FVector(0.2f, 0.2f, 0.02f)));
 		AimLamps.Add(L);
 	}
 	Ball = CreatePart(this, Root, TEXT("Ball"), EShape::Sphere);
@@ -79,7 +79,7 @@ void AGoalRig::BeginPlay()
 	Super::BeginPlay();
 	for (UStaticMeshComponent* P : Machine)
 	{
-		ApplySurface(P, FLinearColor(0.05f, 0.12f, 0.08f), 0.4f, 0.6f);
+		ApplySurface(P, FLinearColor(0.12f, 0.32f, 0.18f), 0.4f, 0.5f);
 	}
 	ApplySurface(Barrel, FLinearColor(0.02f, 0.02f, 0.025f), 0.3f, 0.8f);
 	ApplySurface(Ball, FLinearColor(0.92f, 0.92f, 0.9f), 0.45f);

@@ -10,7 +10,7 @@
 class UStaticMeshComponent;
 class USoundBase;
 
-/** A ball machine 4.4 m ahead with three aim lamps, the ball, and penalty-box lines on the floor. Player space: +X ahead, +Y right. */
+/** A ball machine 3.8 m ahead with three aim lamps, the ball, and penalty-box lines on the floor. Player space: +X ahead, +Y right. */
 UCLASS()
 class NEXORADRILLS_API AGoalRig : public AActor
 {
@@ -55,7 +55,7 @@ protected:
 	virtual float GetPhaseRemaining() const override { return Model.MakeSnapshot().PhaseRemaining; }
 	virtual void SetSessionPaused(bool bPaused) override { Model.SetPaused(bPaused); }
 	virtual void GetResults(TArray<FText>& OutLines) const override;
-	virtual void PlaceCharacter(AActor* Character) override { PlaceCharacterAt(Character, 420.f, -150.f); }
+	virtual void PlaceCharacter(AActor* Character) override { PlaceCharacterAt(Character, 360.f, -145.f); }
 	virtual void SmokeStep(float DeltaSeconds) override;
 	virtual bool SmokeWantsShot() const override;
 	virtual FString SmokeVerdict() const override;

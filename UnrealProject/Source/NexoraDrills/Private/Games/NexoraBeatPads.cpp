@@ -32,11 +32,11 @@ FVector ABeatPadsRig::PadPosition(EBeatLane Lane)
 {
 	switch (Lane)
 	{
-	case EBeatLane::Left: return FVector(118.f, -31.f, 136.f);
-	case EBeatLane::Right: return FVector(118.f, 31.f, 136.f);
-	case EBeatLane::Guard: return FVector(122.f, 0.f, 180.f);
-	case EBeatLane::SlipLeft: return FVector(112.f, -70.f, 120.f);
-	default: return FVector(112.f, 70.f, 120.f);
+	case EBeatLane::Left: return FVector(168.f, -33.f, 138.f);
+	case EBeatLane::Right: return FVector(168.f, 33.f, 138.f);
+	case EBeatLane::Guard: return FVector(172.f, 0.f, 184.f);
+	case EBeatLane::SlipLeft: return FVector(162.f, -74.f, 120.f);
+	default: return FVector(162.f, 74.f, 120.f);
 	}
 }
 
@@ -75,19 +75,19 @@ ABeatPadsRig::ABeatPadsRig()
 		Structure.Add(Arm);
 	}
 	UStaticMeshComponent* Base = CreatePart(this, Root, TEXT("Base"), EShape::Cylinder);
-	PlaceBox(Base, FVector(150.f, 0.f, 30.f), FVector(70.f, 70.f, 60.f));
+	PlaceBox(Base, FVector(200.f, 0.f, 30.f), FVector(70.f, 70.f, 60.f));
 	Structure.Add(Base);
 	for (int32 s = 0; s < 2; ++s)
 	{
 		// Speaker stacks on both sides.
 		UStaticMeshComponent* Box = CreatePart(this, Root, *FString::Printf(TEXT("Speaker%d"), s), EShape::Cube);
-		PlaceBox(Box, FVector(270.f, s == 0 ? -175.f : 175.f, 70.f), FVector(55.f, 60.f, 140.f));
+		PlaceBox(Box, FVector(320.f, s == 0 ? -185.f : 185.f, 70.f), FVector(55.f, 60.f, 140.f));
 		Structure.Add(Box);
 	}
 	for (int32 i = 0; i < 8; ++i)
 	{
 		UStaticMeshComponent* L = CreatePart(this, Root, *FString::Printf(TEXT("BeatLight%d"), i), EShape::Cylinder, false);
-		PlaceBox(L, FVector(190.f + 22.f * i, (i % 2 == 0) ? -40.f : 40.f, 0.8f), FVector(14.f, 14.f, 1.6f));
+		PlaceBox(L, FVector(250.f + 24.f * i, (i % 2 == 0) ? -45.f : 45.f, 0.8f), FVector(14.f, 14.f, 1.6f));
 		BeatLights.Add(L);
 	}
 }
@@ -134,7 +134,7 @@ void ABeatPadsRig::Tick(float DeltaSeconds)
 		const float D = PadSize(N.Lane) * (1.08f + 1.9f * Until);
 		Ring->SetRelativeScale3D(FVector(D / 100.f, D / 100.f, 0.01f));
 		Ring->SetVisibility(true);
-		ApplySurface(Ring, FLinearColor(0.02f, 0.02f, 0.02f), 0.3f, 0.f, LaneColor(N.Lane) * (120.f + 700.f * (1.f - Until)));
+		ApplySurface(Ring, FLinearColor(0.02f, 0.02f, 0.02f), 0.3f, 0.f, LaneColor(N.Lane) * (50.f + 280.f * (1.f - Until)));
 	}
 	for (int32 l = 0; l < 5; ++l)
 	{
@@ -144,7 +144,7 @@ void ABeatPadsRig::Tick(float DeltaSeconds)
 		if (FlashLeft[l] > 0.f)
 		{
 			const FLinearColor C = FlashJudge[l] == EBeatJudge::Perfect ? FLinearColor(0.85f, 1.f, 0.9f) : FlashJudge[l] == EBeatJudge::Good ? LaneColor(Lane) : FLinearColor(1.f, 0.05f, 0.05f);
-			E = C * (900.f * FlashLeft[l] / 0.22f);
+			E = C * (450.f * FlashLeft[l] / 0.22f);
 		}
 		ApplySurface(Pads[l], FLinearColor(0.05f, 0.055f, 0.06f), 0.35f, 0.f, E);
 	}

@@ -293,6 +293,33 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
   - The game target did not compile in unity builds: two test files had a helper with the same
     name (`Fighting()`); the editor's adaptive build had hidden it. Renamed.
 
+- **Eight games (2026-12-01): verified by unit tests and by playing each one from the hub.**
+  - The hub now has eight kinds of game: Sparring (fight), Reflex Lights (reaction), Target
+    Range (accuracy), Slip Line (footwork), Training Circuit (timed fitness), Goalkeeper (sports
+    skill), Corner Quiz (dialogue and knowledge), Beat Pads (rhythm). The six new ones follow the
+    design pack's expansion list (document 14) plus rhythm.
+  - A shared drill framework in `NexoraDrills` (base game mode, first-person pawn, input from
+    keys, gamepad, webcam, typed and spoken lines, the HUD, pause and results menus, the smoke
+    test flow). Reflex Lights was moved onto it. Each game is its own engine-independent rules
+    model plus props built from code, its own sounds and its own scripted smoke-test player.
+  - Corner Quiz: 18 original questions stored with Tobi's lines in his persona file (one source
+    for the voice, the screen and the answers); 51 new lines recorded with his voice and checked
+    by Whisper (options reworded where a letter merged with the next word). Answers by voice,
+    typing, the keys 1-3 or moves. Tobi speaks through a new core interface (`INexoraTalker`),
+    so the games module still does not depend on boxing.
+  - Beat Pads: an original 112 BPM track synthesized by `AudioAssets/build_audio.py` (kicks
+    measured within 5 ms of the beat grid); the chart is generated from the tempo. New sounds:
+    kick, whistle, quiz chimes.
+  - The hub is now a two-column grid of game cards (all eight fit on one screen). The boxing
+    dialogue and the gym music now only run where they belong (no boxing replies in the quiz, no
+    gym music over Beat Pads).
+  - Tests: 9 new `Nexora.Games.*` automation tests (each game's rules, the session clock, quiz
+    answer parsing, and every real question: three options, read aloud, recorded, and saying an
+    option's words picks it). `Scripts/run_games_smoke_test.ps1` launches each game from the hub,
+    plays it with a scripted player on a fixed 30 fps game clock, and checks its verdict and
+    results screen: 7/7 PASS on the first run. The review of their screenshots then led to four
+    visual fixes (Slip Line's arrows were below the view, the circuit board was behind the HUD
+    panel, the ball machine was too small, the rhythm pads too close).
 - **Player onboarding (2026-12-01):**
   - `Play Nexora.cmd` (runs `Scripts/play_nexora.ps1`): starts the voice service, and the webcam
     tracker only when Windows reports a camera (without one the tracker would report "tracking

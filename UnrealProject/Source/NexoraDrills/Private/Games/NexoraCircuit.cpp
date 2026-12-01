@@ -15,7 +15,7 @@ namespace
 	const FVector MountPoint(95.f, 0.f, 262.f);
 	constexpr float ChainLength = 82.f;
 	constexpr float BagHeight = 110.f;
-	const FVector BoardPos(215.f, -118.f, 0.f);
+	const FVector BoardPos(230.f, 95.f, 0.f);
 	const FLinearColor MedalColor[4] = { FLinearColor(0.1f, 0.12f, 0.15f), FLinearColor(0.8f, 0.42f, 0.15f), FLinearColor(0.75f, 0.78f, 0.82f), FLinearColor(1.f, 0.78f, 0.2f) };
 	const FLinearColor Cyan(0.1f, 0.75f, 1.f);
 
