@@ -102,7 +102,7 @@ image-space left/right. The tracker is responsible for un-mirroring.
    2000 ms, otherwise `Disconnected`. On disconnect, clear guard. Disconnect
    must never freeze gameplay; keyboard/gamepad fallback stays active at all
    times.
-8. Gameplay cooldowns and combat rules are applied by `UCombatSubsystem`, not by
+8. Gameplay cooldowns and combat rules are applied by `UBoxingCombatSubsystem` (NexoraBoxing), not by
    the transport layer. The tracker also applies its own cooldowns to avoid
    flooding.
 

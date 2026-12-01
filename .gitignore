@@ -46,3 +46,6 @@ desktop.ini
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Local build/test logs
+.build-logs/

@@ -1,0 +1,44 @@
+// Copyright Nexora project.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/HUD.h"
+#include "Combat/BoxingCombatTypes.h"
+#include "NexoraBoxingHUD.generated.h"
+
+class UBoxingCombatSubsystem;
+class UFont;
+
+/**
+ * Canvas HUD for the baseline (Phase C): round, timer, score, stamina bars, combat
+ * call-outs and session screens. Phase J replaces it with a styled UMG interface.
+ */
+UCLASS()
+class NEXORABOXING_API ANexoraBoxingHUD : public AHUD
+{
+	GENERATED_BODY()
+
+public:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void DrawHUD() override;
+
+private:
+	UFUNCTION()
+	void HandleCombatEvent(const FBoxingCombatEvent& Event);
+
+	void Callout(const FString& Text, const FLinearColor& Color);
+	void DrawPanel(float X, float Y, float W, float H, float Alpha = 0.55f);
+	void DrawBar(float X, float Y, float W, float H, float Fraction, const FLinearColor& Fill, const FString& Label, bool bRightAligned);
+	void DrawTextAt(const FString& Text, float X, float Y, UFont* Font, float Scale, const FLinearColor& Color, float AlignX = 0.f);
+
+	TWeakObjectPtr<UBoxingCombatSubsystem> Combat;
+
+	FString CalloutText;
+	FLinearColor CalloutColor = FLinearColor::White;
+	double CalloutTime = -100.0;
+	double HitFlashTime = -100.0;
+	FString LastWarning;
+	double LastWarningTime = -100.0;
+	float UIScale = 1.f;
+};
