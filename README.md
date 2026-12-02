@@ -19,6 +19,16 @@ game are original designs.*
    (and the webcam tracker when a webcam is connected) in the background, then the game; closing
    the game stops them. It needs the packaged game (`Scripts\package_game.ps1` builds it).
 3. **Read:** [Documentation/User_Guide.md](Documentation/User_Guide.md) has everything in writing.
+4. **See the evidence:** [Documentation/EVIDENCE.md](Documentation/EVIDENCE.md): screenshots of
+   all eight games and the menus from the packaged build, each test's result, and the video.
+
+![Highlights: the hub, sparring and the seven other games](Documentation/Media/evidence/nexora-highlights.gif)
+
+*27 seconds from the guide video: the hub, a sparring exchange, then Reflex Lights, Target Range,
+Slip Line, Training Circuit, Goalkeeper, Corner Quiz and Beat Pads. Full video (7 min): click below,
+then Download.*
+
+[![Guide video](Documentation/Media/evidence/guide-video-poster.jpg)](Documentation/Video/Nexora_Guide.mp4)
 
 ## Status
 
@@ -57,10 +67,10 @@ What you can play:
 - **Sound**: gym ambience, music that follows the fight, layered punches and blocks, a real ring
   bell, a duck that keeps his voice clear, and volume sliders per category.
 
-![The hub over the gym](Documentation/Media/phase-j-hub.png)
+![The hub over the gym: eight games](Documentation/Media/evidence/menu-hub.jpg)
 
-*The hub (UI smoke test capture): activities with their inputs and duration, calibration,
-settings, controls and safety, credits.*
+*The hub (packaged build, UI smoke test capture): the eight games with their inputs and
+duration, then calibration, settings, controls and safety, credits and quit.*
 
 ![Talking to the opponent](Documentation/Media/phase-g-voice.png)
 
