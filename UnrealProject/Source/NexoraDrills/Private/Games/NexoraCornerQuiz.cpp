@@ -17,9 +17,9 @@ using namespace NexoraShapes;
 
 namespace
 {
-	const TCHAR* PersonaId = TEXT("Opponent01");
-	const FVector BoardPos(235.f, 125.f, 0.f);
-	const TCHAR* LetterOf[3] = { TEXT("A"), TEXT("B"), TEXT("C") };
+	const TCHAR* QuizPersonaId = TEXT("Opponent01");
+	const FVector QuizBoardPos(235.f, 125.f, 0.f);
+	const TCHAR* QuizLetter[3] = { TEXT("A"), TEXT("B"), TEXT("C") };
 }
 
 // ---------------------------------------------------------------- board
@@ -41,13 +41,13 @@ AQuizBoard::AQuizBoard()
 		Stand.Add(P);
 		return P;
 	};
-	PlaceRod(Part(TEXT("Post"), EShape::Cylinder), BoardPos, BoardPos + FVector(0.f, 0.f, 128.f), 7.f);
-	PlaceBox(Part(TEXT("Foot"), EShape::Cube), BoardPos + FVector(0.f, 0.f, 2.f), FVector(50.f, 50.f, 4.f));
-	PlaceBox(Part(TEXT("Panel"), EShape::Cube), BoardPos + FVector(-2.f, 0.f, 150.f), FVector(6.f, 34.f, 92.f));
+	PlaceRod(Part(TEXT("Post"), EShape::Cylinder), QuizBoardPos, QuizBoardPos + FVector(0.f, 0.f, 128.f), 7.f);
+	PlaceBox(Part(TEXT("Foot"), EShape::Cube), QuizBoardPos + FVector(0.f, 0.f, 2.f), FVector(50.f, 50.f, 4.f));
+	PlaceBox(Part(TEXT("Panel"), EShape::Cube), QuizBoardPos + FVector(-2.f, 0.f, 150.f), FVector(6.f, 34.f, 92.f));
 	for (int32 i = 0; i < 3; ++i)
 	{
 		UStaticMeshComponent* L = CreatePart(this, Root, *FString::Printf(TEXT("Lamp%d"), i), EShape::Cylinder, false);
-		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), BoardPos + FVector(-5.5f, 0.f, 180.f - 29.f * i), FVector(0.2f, 0.2f, 0.02f)));
+		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), QuizBoardPos + FVector(-5.5f, 0.f, 180.f - 29.f * i), FVector(0.2f, 0.2f, 0.02f)));
 		Lamps.Add(L);
 	}
 }
@@ -103,11 +103,11 @@ void ANexoraCornerQuizGameMode::SetupScene()
 	SoundRight = LoadGameSound(TEXT("Sfx/SFX_QuizRight"));
 	SoundWrong = LoadGameSound(TEXT("Sfx/SFX_QuizWrong"));
 	FString Error;
-	if (!FNexoraPersona::Load(PersonaId, Persona, Error))
+	if (!FNexoraPersona::Load(QuizPersonaId, Persona, Error))
 	{
 		LoadError = Error;
 	}
-	if (!FCornerQuizModel::LoadQuestions(FPaths::Combine(FNexoraPersona::PersonaDirectory(), FString(PersonaId) + TEXT(".json")), Pool, Error))
+	if (!FCornerQuizModel::LoadQuestions(FPaths::Combine(FNexoraPersona::PersonaDirectory(), FString(QuizPersonaId) + TEXT(".json")), Pool, Error))
 	{
 		LoadError = Error;
 	}
@@ -133,8 +133,8 @@ void ANexoraCornerQuizGameMode::SetupScene()
 		{
 			continue;
 		}
-		const FString Name = FString::Printf(TEXT("VO_%s_%s"), PersonaId, *L.Id);
-		USoundWave* Wave = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Nexora/Audio/Voice/%s/%s.%s"), PersonaId, *Name, *Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		const FString Name = FString::Printf(TEXT("VO_%s_%s"), QuizPersonaId, *L.Id);
+		USoundWave* Wave = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Nexora/Audio/Voice/%s/%s.%s"), QuizPersonaId, *Name, *Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
 		if (Wave) Voice.Add(L.Id, Wave); else ++SoundsMissing;
 	}
 	UE_LOG(LogNexora, Log, TEXT("Corner Quiz: %d questions, %d recorded quiz lines (%d missing)%s%s"), Pool.Num(), Voice.Num(), SoundsMissing,
@@ -274,17 +274,17 @@ void ANexoraCornerQuizGameMode::TickSession(float DeltaSeconds)
 			break;
 		case EQuizEventType::Answered:
 			PlayCue(E.bCorrect ? (SoundRight ? SoundRight.Get() : SoundSelect.Get()) : (SoundWrong ? SoundWrong.Get() : SoundBack.Get()));
-			Feedback(E.bCorrect ? FString::Printf(TEXT("CORRECT  +%d"), E.Points) : FString::Printf(TEXT("NOT QUITE - it was %s"), LetterOf[S.Question.Answer]),
+			Feedback(E.bCorrect ? FString::Printf(TEXT("CORRECT  +%d"), E.Points) : FString::Printf(TEXT("NOT QUITE - it was %s"), QuizLetter[S.Question.Answer]),
 				E.bCorrect ? FLinearColor(0.3f, 1.f, 0.45f) : FLinearColor(1.f, 0.3f, 0.25f));
 			SpeechQueue.Reset();
 			SpeechQueue.Add(E.bCorrect ? PickLine(RightIds, LastRight) : PickLine(WrongIds, LastWrong));
 			SpeechQueue.Add(S.Question.ExplainId);
-			UE_LOG(LogNexora, Log, TEXT("Corner Quiz: question %d answered %s by %s (%s)"), E.Index + 1, LetterOf[FMath::Clamp(E.Choice, 0, 2)], *LastHeardHow,
+			UE_LOG(LogNexora, Log, TEXT("Corner Quiz: question %d answered %s by %s (%s)"), E.Index + 1, QuizLetter[FMath::Clamp(E.Choice, 0, 2)], *LastHeardHow,
 				E.bCorrect ? TEXT("correct") : TEXT("wrong"));
 			break;
 		case EQuizEventType::TimedOut:
 			PlayCue(SoundBack);
-			Feedback(FString::Printf(TEXT("TIME - it was %s"), LetterOf[S.Question.Answer]), FLinearColor(1.f, 0.55f, 0.1f));
+			Feedback(FString::Printf(TEXT("TIME - it was %s"), QuizLetter[S.Question.Answer]), FLinearColor(1.f, 0.55f, 0.1f));
 			SpeechQueue.Reset();
 			SpeechQueue.Add(PickLine(TimeoutIds, LastTimeout));
 			SpeechQueue.Add(S.Question.ExplainId);
@@ -336,7 +336,7 @@ void ANexoraCornerQuizGameMode::FillHud(FNexoraDrillHud& Out) const
 			{
 				C = i == S.Question.Answer ? FLinearColor(0.3f, 1.f, 0.45f) : i == S.Choice ? FLinearColor(1.f, 0.3f, 0.25f) : FLinearColor(0.5f, 0.52f, 0.55f);
 			}
-			Out.Panel.Add(FString::Printf(TEXT("%s    %s"), LetterOf[i], *S.Question.Options[i]));
+			Out.Panel.Add(FString::Printf(TEXT("%s    %s"), QuizLetter[i], *S.Question.Options[i]));
 			Out.PanelColors.Add(C);
 		}
 	}
@@ -385,7 +385,7 @@ void ANexoraCornerQuizGameMode::SmokeStep(float DeltaSeconds)
 	// move, a wrong number key on purpose, and the spoken words of the right option.
 	switch (S.Index)
 	{
-	case 0: Text(FString::Printf(TEXT("I think it's %s"), LetterOf[Correct]), true); break;
+	case 0: Text(FString::Printf(TEXT("I think it's %s"), QuizLetter[Correct]), true); break;
 	case 1: Move(Correct == 0 ? ENexoraMove::PunchLeft : Correct == 1 ? ENexoraMove::Guard : ENexoraMove::PunchRight); GuardReleased(); break;
 	case 2: Option((Correct + 1) % 3); break;
 	default: Text(S.Question.Options[Correct], false); break;

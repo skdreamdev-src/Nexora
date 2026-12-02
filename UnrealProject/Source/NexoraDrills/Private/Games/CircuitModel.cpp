@@ -3,17 +3,17 @@
 
 namespace
 {
-	using M = ENexoraMove;
+	using CM = ENexoraMove;
 	// Four-move combos from punches and slips (the guard is held, not "thrown", so it is left out).
-	const ENexoraMove Combos[][4] = {
-		{ M::PunchLeft, M::PunchRight, M::PunchLeft, M::PunchRight },
-		{ M::PunchLeft, M::PunchRight, M::SlipLeft, M::PunchRight },
-		{ M::PunchLeft, M::PunchLeft, M::PunchRight, M::SlipRight },
-		{ M::SlipLeft, M::PunchRight, M::PunchLeft, M::PunchRight },
-		{ M::PunchLeft, M::PunchRight, M::SlipRight, M::PunchLeft },
-		{ M::SlipRight, M::PunchLeft, M::PunchRight, M::PunchLeft },
+	const ENexoraMove CircuitCombos[][4] = {
+		{ CM::PunchLeft, CM::PunchRight, CM::PunchLeft, CM::PunchRight },
+		{ CM::PunchLeft, CM::PunchRight, CM::SlipLeft, CM::PunchRight },
+		{ CM::PunchLeft, CM::PunchLeft, CM::PunchRight, CM::SlipRight },
+		{ CM::SlipLeft, CM::PunchRight, CM::PunchLeft, CM::PunchRight },
+		{ CM::PunchLeft, CM::PunchRight, CM::SlipRight, CM::PunchLeft },
+		{ CM::SlipRight, CM::PunchLeft, CM::PunchRight, CM::PunchLeft },
 	};
-	constexpr int32 ComboCount = UE_ARRAY_COUNT(Combos);
+	constexpr int32 CircuitComboCount = UE_ARRAY_COUNT(CircuitCombos);
 }
 
 const TCHAR* FCircuitModel::StationName(ECircuitStation S)
@@ -133,14 +133,14 @@ void FCircuitModel::Finish()
 
 void FCircuitModel::NewCombo()
 {
-	int32 Index = Random.RandRange(0, ComboCount - 1);
+	int32 Index = Random.RandRange(0, CircuitComboCount - 1);
 	if (Index == LastComboIndex)
 	{
-		Index = (Index + 1) % ComboCount;
+		Index = (Index + 1) % CircuitComboCount;
 	}
 	LastComboIndex = Index;
 	Combo.Reset();
-	for (ENexoraMove Mv : Combos[Index])
+	for (ENexoraMove Mv : CircuitCombos[Index])
 	{
 		Combo.Add(Mv);
 	}

@@ -4,11 +4,11 @@
 namespace
 {
 	// One bar = eight eighth-note slots: L/R punch, G guard, < slip left, > slip right, . rest.
-	const TCHAR* Warmup[] = { TEXT("L...R..."), TEXT("L...R..."), TEXT("L.L.R..."), TEXT("L...R.R.") };
-	const TCHAR* Groove[] = { TEXT("L.R.L.R."), TEXT("L.R.G..."), TEXT("L.L.R.G."), TEXT("R.L.R.L."), TEXT("L.R.L.G.") };
-	const TCHAR* Slips[] = { TEXT("L.R.<..."), TEXT("L.R.>..."), TEXT("L.R.L.<."), TEXT("R.L.R.>."), TEXT("<...>...") };
-	const TCHAR* Combos[] = { TEXT("LRL.R.G."), TEXT("L.RL.R<."), TEXT("LR.LR.>."), TEXT("L.R.LRG."), TEXT("LRL.<.R.") };
-	const TCHAR* Finale[] = { TEXT("LRLR<.>."), TEXT("LRLRG..."), TEXT("L.R.L.R."), TEXT("LRLRLRG.") };
+	const TCHAR* BeatWarmup[] = { TEXT("L...R..."), TEXT("L...R..."), TEXT("L.L.R..."), TEXT("L...R.R.") };
+	const TCHAR* BeatGroove[] = { TEXT("L.R.L.R."), TEXT("L.R.G..."), TEXT("L.L.R.G."), TEXT("R.L.R.L."), TEXT("L.R.L.G.") };
+	const TCHAR* BeatSlips[] = { TEXT("L.R.<..."), TEXT("L.R.>..."), TEXT("L.R.L.<."), TEXT("R.L.R.>."), TEXT("<...>...") };
+	const TCHAR* BeatCombos[] = { TEXT("LRL.R.G."), TEXT("L.RL.R<."), TEXT("LR.LR.>."), TEXT("L.R.LRG."), TEXT("LRL.<.R.") };
+	const TCHAR* BeatFinale[] = { TEXT("LRLR<.>."), TEXT("LRLRG..."), TEXT("L.R.L.R."), TEXT("LRLRLRG.") };
 
 	template <int32 N>
 	const TCHAR* PickBar(const TCHAR* (&Bars)[N], FRandomStream& R, int32 Bar)
@@ -29,8 +29,8 @@ void FBeatPadsModel::BuildChart(const FBeatConfig& C, int32 Seed, TArray<FBeatNo
 	{
 		// Sections over the song: warm-up, groove, slips, combos, finale (scaled to its length).
 		const float P = C.Bars > 1 ? static_cast<float>(Bar) / C.Bars : 0.f;
-		const TCHAR* Pattern = P < 0.125f ? PickBar(Warmup, R, Bar) : P < 0.375f ? PickBar(Groove, R, Bar)
-			: P < 0.625f ? PickBar(Slips, R, Bar) : P < 0.875f ? PickBar(Combos, R, Bar) : PickBar(Finale, R, Bar);
+		const TCHAR* Pattern = P < 0.125f ? PickBar(BeatWarmup, R, Bar) : P < 0.375f ? PickBar(BeatGroove, R, Bar)
+			: P < 0.625f ? PickBar(BeatSlips, R, Bar) : P < 0.875f ? PickBar(BeatCombos, R, Bar) : PickBar(BeatFinale, R, Bar);
 		for (int32 Slot = 0; Slot < 8 && Pattern[Slot]; ++Slot)
 		{
 			EBeatLane Lane;

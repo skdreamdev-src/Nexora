@@ -195,7 +195,7 @@ FQuizSnapshot FCornerQuizModel::MakeSnapshot() const
 
 namespace
 {
-	void Words(const FString& Text, TArray<FString>& Out)
+	void QuizWords(const FString& Text, TArray<FString>& Out)
 	{
 		FString Clean;
 		for (TCHAR C : Text.ToLower())
@@ -205,7 +205,7 @@ namespace
 		Clean.ParseIntoArray(Out, TEXT(" "), true);
 	}
 
-	bool IsStopWord(const FString& W)
+	bool QuizIsStopWord(const FString& W)
 	{
 		static const TSet<FString> Stop = { TEXT("the"), TEXT("and"), TEXT("with"), TEXT("your"), TEXT("for"), TEXT("from"), TEXT("that"), TEXT("this"),
 			TEXT("only"), TEXT("you"), TEXT("its"), TEXT("think"), TEXT("answer"), TEXT("option"), TEXT("letter") };
@@ -213,7 +213,7 @@ namespace
 	}
 
 	/** Index 0-2 for a word in one of the three lists, -1 for none, -2 for conflicting words. */
-	int32 PickFrom(const TArray<FString>& T, const TArray<TArray<FString>>& Lists, bool bAll)
+	int32 QuizPickFrom(const TArray<FString>& T, const TArray<TArray<FString>>& Lists, bool bAll)
 	{
 		static const TSet<FString> Cue = { TEXT("answer"), TEXT("option"), TEXT("letter"), TEXT("number"), TEXT("is"), TEXT("s"), TEXT("its"), TEXT("say"), TEXT("pick"), TEXT("choose") };
 		int32 Found = -1;
@@ -239,7 +239,7 @@ namespace
 int32 FCornerQuizModel::ParseAnswer(const FString& Text, const TArray<FString>& Options)
 {
 	TArray<FString> T;
-	Words(Text, T);
+	QuizWords(Text, T);
 	if (T.Num() == 0)
 	{
 		return -1;
@@ -256,7 +256,7 @@ int32 FCornerQuizModel::ParseAnswer(const FString& Text, const TArray<FString>& 
 		{ TEXT("three"), TEXT("3"), TEXT("third") },
 	};
 	const bool bShort = T.Num() <= 2;
-	const int32 Letter = PickFrom(T, Letters, bShort);
+	const int32 Letter = QuizPickFrom(T, Letters, bShort);
 	if (Letter >= 0)
 	{
 		return Letter;
@@ -273,11 +273,11 @@ int32 FCornerQuizModel::ParseAnswer(const FString& Text, const TArray<FString>& 
 	for (int32 k = 0; k < Options.Num() && k < 3; ++k)
 	{
 		TArray<FString> OptionWords;
-		Words(Options[k], OptionWords);
+		QuizWords(Options[k], OptionWords);
 		int32 Score = 0;
 		for (const FString& W : OptionWords)
 		{
-			if (!IsStopWord(W) && (Heard.Contains(W) || Heard.Contains(W + TEXT("s")) || (W.EndsWith(TEXT("s")) && Heard.Contains(W.LeftChop(1)))))
+			if (!QuizIsStopWord(W) && (Heard.Contains(W) || Heard.Contains(W + TEXT("s")) || (W.EndsWith(TEXT("s")) && Heard.Contains(W.LeftChop(1)))))
 			{
 				++Score;
 			}
@@ -298,7 +298,7 @@ int32 FCornerQuizModel::ParseAnswer(const FString& Text, const TArray<FString>& 
 		return Best;
 	}
 	// Positions: "two", "option three", "the first one".
-	const int32 Number = PickFrom(T, Numbers, T.Num() <= 3);
+	const int32 Number = QuizPickFrom(T, Numbers, T.Num() <= 3);
 	return Number >= 0 ? Number : -1;
 }
 

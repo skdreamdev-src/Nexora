@@ -12,14 +12,14 @@ using namespace NexoraShapes;
 
 namespace
 {
-	const FVector MountPoint(95.f, 0.f, 262.f);
-	constexpr float ChainLength = 82.f;
-	constexpr float BagHeight = 110.f;
-	const FVector BoardPos(230.f, 95.f, 0.f);
-	const FLinearColor MedalColor[4] = { FLinearColor(0.1f, 0.12f, 0.15f), FLinearColor(0.8f, 0.42f, 0.15f), FLinearColor(0.75f, 0.78f, 0.82f), FLinearColor(1.f, 0.78f, 0.2f) };
-	const FLinearColor Cyan(0.1f, 0.75f, 1.f);
+	const FVector CircuitMountPoint(95.f, 0.f, 262.f);
+	constexpr float CircuitChainLength = 82.f;
+	constexpr float CircuitBagHeight = 110.f;
+	const FVector CircuitBoardPos(230.f, 95.f, 0.f);
+	const FLinearColor CircuitMedalColor[4] = { FLinearColor(0.1f, 0.12f, 0.15f), FLinearColor(0.8f, 0.42f, 0.15f), FLinearColor(0.75f, 0.78f, 0.82f), FLinearColor(1.f, 0.78f, 0.2f) };
+	const FLinearColor CircuitCyan(0.1f, 0.75f, 1.f);
 
-	const TCHAR* MoveShort(ENexoraMove M)
+	const TCHAR* CircuitMoveShort(ENexoraMove M)
 	{
 		switch (M)
 		{
@@ -44,7 +44,7 @@ ACircuitRig::ACircuitRig()
 	Bag = CreatePart(this, Root, TEXT("Bag"), EShape::Cylinder);
 	BagTop = CreatePart(this, Root, TEXT("BagTop"), EShape::Cylinder);
 	BagBand = CreatePart(this, Root, TEXT("BagBand"), EShape::Cylinder, false);
-	PlaceBox(Mount, MountPoint + FVector(0.f, 0.f, 6.f), FVector(40.f, 40.f, 12.f));
+	PlaceBox(Mount, CircuitMountPoint + FVector(0.f, 0.f, 6.f), FVector(40.f, 40.f, 12.f));
 	// The station board: a stand, a panel, four medal lamps in a row and a counter light above.
 	auto BoardPart = [this](const TCHAR* Name, EShape Shape)
 	{
@@ -52,17 +52,17 @@ ACircuitRig::ACircuitRig()
 		Board.Add(P);
 		return P;
 	};
-	PlaceRod(BoardPart(TEXT("BoardPost"), EShape::Cylinder), BoardPos + FVector(4.f, 0.f, 0.f), BoardPos + FVector(4.f, 0.f, 150.f), 7.f);
-	PlaceBox(BoardPart(TEXT("BoardFoot"), EShape::Cube), BoardPos + FVector(4.f, 0.f, 2.f), FVector(50.f, 50.f, 4.f));
-	PlaceBox(BoardPart(TEXT("BoardPanel"), EShape::Cube), BoardPos + FVector(0.f, 0.f, 168.f), FVector(6.f, 92.f, 58.f));
+	PlaceRod(BoardPart(TEXT("BoardPost"), EShape::Cylinder), CircuitBoardPos + FVector(4.f, 0.f, 0.f), CircuitBoardPos + FVector(4.f, 0.f, 150.f), 7.f);
+	PlaceBox(BoardPart(TEXT("BoardFoot"), EShape::Cube), CircuitBoardPos + FVector(4.f, 0.f, 2.f), FVector(50.f, 50.f, 4.f));
+	PlaceBox(BoardPart(TEXT("BoardPanel"), EShape::Cube), CircuitBoardPos + FVector(0.f, 0.f, 168.f), FVector(6.f, 92.f, 58.f));
 	for (int32 i = 0; i < 4; ++i)
 	{
 		UStaticMeshComponent* L = CreatePart(this, Root, *FString::Printf(TEXT("StationLamp%d"), i), EShape::Cylinder, false);
-		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), BoardPos + FVector(-3.5f, -33.f + 22.f * i, 158.f), FVector(0.15f, 0.15f, 0.02f)));
+		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), CircuitBoardPos + FVector(-3.5f, -33.f + 22.f * i, 158.f), FVector(0.15f, 0.15f, 0.02f)));
 		StationLamps.Add(L);
 	}
 	CueLamp = CreatePart(this, Root, TEXT("CueLamp"), EShape::Cylinder, false);
-	CueLamp->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), BoardPos + FVector(-3.5f, 0.f, 183.f), FVector(0.2f, 0.2f, 0.02f)));
+	CueLamp->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), CircuitBoardPos + FVector(-3.5f, 0.f, 183.f), FVector(0.2f, 0.2f, 0.02f)));
 }
 
 void ACircuitRig::BeginPlay()
@@ -103,11 +103,11 @@ void ACircuitRig::Tick(float DeltaSeconds)
 	Swing.Y = FMath::Clamp(Swing.Y, -20.f, 20.f);
 	const FRotator Tilt(-Swing.X, 0.f, Swing.Y);
 	const FVector Down = Tilt.RotateVector(FVector(0.f, 0.f, -1.f));
-	const FVector Top = MountPoint + Down * ChainLength;
-	PlaceRod(Chain, MountPoint, Top, 2.5f);
-	const FVector Centre = Top + Down * (BagHeight * 0.5f);
+	const FVector Top = CircuitMountPoint + Down * CircuitChainLength;
+	PlaceRod(Chain, CircuitMountPoint, Top, 2.5f);
+	const FVector Centre = Top + Down * (CircuitBagHeight * 0.5f);
 	Bag->SetRelativeLocationAndRotation(Centre, Tilt);
-	Bag->SetRelativeScale3D(FVector(0.4f, 0.4f, BagHeight / 100.f));
+	Bag->SetRelativeScale3D(FVector(0.4f, 0.4f, CircuitBagHeight / 100.f));
 	BagTop->SetRelativeLocationAndRotation(Top + Down * 3.f, Tilt);
 	BagTop->SetRelativeScale3D(FVector(0.405f, 0.405f, 0.06f));
 	BagBand->SetRelativeLocationAndRotation(Centre - Down * 18.f, Tilt);
@@ -122,13 +122,13 @@ void ACircuitRig::Tick(float DeltaSeconds)
 		FLinearColor Base(0.03f, 0.035f, 0.04f);
 		if (bCurrent)
 		{
-			Emissive = Cyan * (250.f + 200.f * FMath::Sin(Clock * 6.f));
+			Emissive = CircuitCyan * (250.f + 200.f * FMath::Sin(Clock * 6.f));
 		}
 		else if (bDone)
 		{
 			const int32 Medal = FMath::Clamp(Shown.Medals[i], 0, 3);
-			Base = MedalColor[Medal];
-			Emissive = MedalColor[Medal] * (Medal > 0 ? 260.f : 20.f);
+			Base = CircuitMedalColor[Medal];
+			Emissive = CircuitMedalColor[Medal] * (Medal > 0 ? 260.f : 20.f);
 		}
 		ApplySurface(StationLamps[i], Base, 0.3f, 0.f, Emissive);
 	}
@@ -277,7 +277,7 @@ void ANexoraCircuitGameMode::FillHud(FNexoraDrillHud& Out) const
 			Out.Call = TEXT("COPY THE COMBO");
 			for (int32 n = 0; n < S.Combo.Num(); ++n)
 			{
-				Out.Panel.Add(FString::Printf(TEXT("%d.  %s"), n + 1, MoveShort(S.Combo[n])));
+				Out.Panel.Add(FString::Printf(TEXT("%d.  %s"), n + 1, CircuitMoveShort(S.Combo[n])));
 				Out.PanelColors.Add(n < S.ComboProgress ? FLinearColor(0.3f, 1.f, 0.45f) : n == S.ComboProgress ? FLinearColor(1.f, 0.85f, 0.3f) : FLinearColor(0.8f, 0.82f, 0.85f));
 			}
 			break;

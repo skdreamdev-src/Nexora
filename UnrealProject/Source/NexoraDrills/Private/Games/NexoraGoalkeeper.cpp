@@ -13,9 +13,9 @@ using namespace NexoraShapes;
 
 namespace
 {
-	constexpr float MachineX = 380.f;
-	const FVector Muzzle(MachineX - 38.f, 0.f, 104.f);
-	const FLinearColor Amber(1.f, 0.6f, 0.1f);
+	constexpr float KeeperMachineX = 380.f;
+	const FVector KeeperMuzzle(KeeperMachineX - 38.f, 0.f, 104.f);
+	const FLinearColor KeeperAmber(1.f, 0.6f, 0.1f);
 }
 
 // ---------------------------------------------------------------- rig
@@ -44,18 +44,18 @@ AGoalRig::AGoalRig()
 	// The machine: four legs, a body, a top bar with the aim lamps, and a barrel toward the player.
 	for (int32 i = 0; i < 4; ++i)
 	{
-		const float X = MachineX + (i < 2 ? -22.f : 22.f), Y = (i % 2 == 0) ? -22.f : 22.f;
+		const float X = KeeperMachineX + (i < 2 ? -22.f : 22.f), Y = (i % 2 == 0) ? -22.f : 22.f;
 		PlaceRod(Part(FString::Printf(TEXT("Leg%d"), i), EShape::Cylinder, Machine), FVector(X, Y, 0.f), FVector(X, Y, 75.f), 5.f);
 	}
-	PlaceBox(Part(TEXT("Body"), EShape::Cube, Machine), FVector(MachineX, 0.f, 98.f), FVector(70.f, 56.f, 46.f));
-	PlaceBox(Part(TEXT("LampBar"), EShape::Cube, Machine), FVector(MachineX - 10.f, 0.f, 140.f), FVector(10.f, 96.f, 22.f));
-	PlaceRod(Part(TEXT("LampPost"), EShape::Cylinder, Machine), FVector(MachineX - 6.f, 0.f, 120.f), FVector(MachineX - 6.f, 0.f, 133.f), 5.f);
+	PlaceBox(Part(TEXT("Body"), EShape::Cube, Machine), FVector(KeeperMachineX, 0.f, 98.f), FVector(70.f, 56.f, 46.f));
+	PlaceBox(Part(TEXT("LampBar"), EShape::Cube, Machine), FVector(KeeperMachineX - 10.f, 0.f, 140.f), FVector(10.f, 96.f, 22.f));
+	PlaceRod(Part(TEXT("LampPost"), EShape::Cylinder, Machine), FVector(KeeperMachineX - 6.f, 0.f, 120.f), FVector(KeeperMachineX - 6.f, 0.f, 133.f), 5.f);
 	Barrel = CreatePart(this, Root, TEXT("Barrel"), EShape::Cylinder);
-	PlaceRod(Barrel, FVector(MachineX - 10.f, 0.f, 104.f), Muzzle, 28.f);
+	PlaceRod(Barrel, FVector(KeeperMachineX - 10.f, 0.f, 104.f), KeeperMuzzle, 28.f);
 	for (int32 i = 0; i < 3; ++i)
 	{
 		UStaticMeshComponent* L = CreatePart(this, Root, *FString::Printf(TEXT("AimLamp%d"), i), EShape::Cylinder, false);
-		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), FVector(MachineX - 15.5f, -31.f + 31.f * i, 140.f), FVector(0.2f, 0.2f, 0.02f)));
+		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), FVector(KeeperMachineX - 15.5f, -31.f + 31.f * i, 140.f), FVector(0.2f, 0.2f, 0.02f)));
 		AimLamps.Add(L);
 	}
 	Ball = CreatePart(this, Root, TEXT("Ball"), EShape::Sphere);
@@ -70,7 +70,7 @@ AGoalRig::AGoalRig()
 	Line(TEXT("BoxLeft"), FVector(95.f, -235.f, 0.4f), FVector(190.f, 6.f, 0.8f));
 	Line(TEXT("BoxRight"), FVector(95.f, 235.f, 0.4f), FVector(190.f, 6.f, 0.8f));
 	UStaticMeshComponent* Spot = CreatePart(this, Root, TEXT("Spot"), EShape::Cylinder, false);
-	PlaceBox(Spot, FVector(MachineX - 70.f, 0.f, 0.4f), FVector(18.f, 18.f, 0.8f));
+	PlaceBox(Spot, FVector(KeeperMachineX - 70.f, 0.f, 0.4f), FVector(18.f, 18.f, 0.8f));
 	Lines.Add(Spot);
 }
 
@@ -107,7 +107,7 @@ void AGoalRig::Tick(float DeltaSeconds)
 		{
 			if (S.Stage == EShotStage::Aiming)
 			{
-				E = Amber * (150.f + 700.f * FMath::Clamp(S.StageTime / FMath::Max(S.StageDuration, 0.01f), 0.f, 1.f));
+				E = KeeperAmber * (150.f + 700.f * FMath::Clamp(S.StageTime / FMath::Max(S.StageDuration, 0.01f), 0.f, 1.f));
 			}
 			else if (S.Stage == EShotStage::Flying)
 			{
@@ -116,7 +116,7 @@ void AGoalRig::Tick(float DeltaSeconds)
 		}
 		ApplySurface(AimLamps[i], FLinearColor(0.04f, 0.04f, 0.045f), 0.25f, 0.f, E);
 	}
-	FVector P = Muzzle;
+	FVector P = KeeperMuzzle;
 	bool bShow = false;
 	if (bRunning && S.Stage == EShotStage::Aiming)
 	{
@@ -125,7 +125,7 @@ void AGoalRig::Tick(float DeltaSeconds)
 	else if (bRunning && S.Stage == EShotStage::Flying)
 	{
 		const float T = FMath::Clamp(S.StageTime / FMath::Max(S.StageDuration, 0.01f), 0.f, 1.f);
-		P = FMath::Lerp(Muzzle, TargetFor(S.Aim), T) + FVector(0.f, 0.f, 140.f * T * (1.f - T));
+		P = FMath::Lerp(KeeperMuzzle, TargetFor(S.Aim), T) + FVector(0.f, 0.f, 140.f * T * (1.f - T));
 		bShow = true;
 	}
 	else if (S.Record.Num() > 0 && S.Stage == EShotStage::Waiting && S.StageTime < 0.7f && S.Phase != EDrillPhase::Ready)

@@ -12,9 +12,9 @@ using namespace NexoraShapes;
 
 namespace
 {
-	const FLinearColor FrameCyan(0.1f, 0.75f, 1.f);
-	const FLinearColor Good(0.25f, 1.f, 0.4f);
-	const FLinearColor Bad(1.f, 0.12f, 0.08f);
+	const FLinearColor RangeCyan(0.1f, 0.75f, 1.f);
+	const FLinearColor RangeGood(0.25f, 1.f, 0.4f);
+	const FLinearColor RangeBad(1.f, 0.12f, 0.08f);
 }
 
 // ---------------------------------------------------------------- rig
@@ -84,12 +84,12 @@ void ATargetRangeRig::Paint(int32 Slot, ETargetKind Kind)
 		ApplySurface(Dots[Slot], FLinearColor(1.f, 1.f, 1.f), 0.3f, 0.f, FLinearColor::White * 400.f);
 		break;
 	case ETargetKind::Decoy:
-		ApplySurface(Discs[Slot], FLinearColor(0.6f, 0.02f, 0.02f), 0.4f, 0.f, Bad * 300.f);
+		ApplySurface(Discs[Slot], FLinearColor(0.6f, 0.02f, 0.02f), 0.4f, 0.f, RangeBad * 300.f);
 		ApplySurface(Dots[Slot], FLinearColor(0.02f, 0.02f, 0.02f), 0.6f);
 		break;
 	default:
 		ApplySurface(Discs[Slot], FLinearColor(0.85f, 0.86f, 0.88f), 0.45f);
-		ApplySurface(Dots[Slot], FLinearColor(0.f, 0.4f, 0.6f), 0.3f, 0.f, FrameCyan * 300.f);
+		ApplySurface(Dots[Slot], FLinearColor(0.f, 0.4f, 0.6f), 0.3f, 0.f, RangeCyan * 300.f);
 		break;
 	}
 }
@@ -154,7 +154,7 @@ void ATargetRangeRig::Pop(int32 TargetId, float X, bool bGood)
 	SlotX[Slot] = X;
 	PopAge[Slot] = 0.f;
 	bPopGood[Slot] = bGood;
-	ApplySurface(Discs[Slot], FLinearColor(0.9f, 0.9f, 0.9f), 0.4f, 0.f, (bGood ? Good : Bad) * 700.f);
+	ApplySurface(Discs[Slot], FLinearColor(0.9f, 0.9f, 0.9f), 0.4f, 0.f, (bGood ? RangeGood : RangeBad) * 700.f);
 }
 
 void ATargetRangeRig::FlashFrame(int32 Hand, bool bGood)
@@ -173,7 +173,7 @@ void ATargetRangeRig::Tick(float DeltaSeconds)
 	for (int32 h = 0; h < 2; ++h)
 	{
 		FrameFlash[h] = FMath::Max(0.f, FrameFlash[h] - DeltaSeconds);
-		const FLinearColor C = FrameFlash[h] > 0.f ? (bFrameGood[h] ? Good : Bad) : FrameCyan;
+		const FLinearColor C = FrameFlash[h] > 0.f ? (bFrameGood[h] ? RangeGood : RangeBad) : RangeCyan;
 		const float Level = FrameFlash[h] > 0.f ? 600.f : (bInZone[h] ? 300.f : 60.f);
 		for (int32 b = 0; b < 4; ++b)
 		{

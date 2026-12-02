@@ -12,11 +12,11 @@ using namespace NexoraShapes;
 
 namespace
 {
-	constexpr float FarX = 430.f;
-	constexpr float NearX = 22.f;
-	constexpr float BeamZ = 245.f;
-	const FLinearColor Amber(1.f, 0.6f, 0.1f);
-	const FLinearColor Red(1.f, 0.12f, 0.08f);
+	constexpr float SlipFarX = 430.f;
+	constexpr float SlipNearX = 22.f;
+	constexpr float SlipBeamZ = 245.f;
+	const FLinearColor SlipAmber(1.f, 0.6f, 0.1f);
+	const FLinearColor SlipRed(1.f, 0.12f, 0.08f);
 }
 
 // ---------------------------------------------------------------- rig
@@ -36,14 +36,14 @@ ASlipLineRig::ASlipLineRig()
 	for (int32 s = 0; s < 2; ++s)
 	{
 		const float Y = s == 0 ? -75.f : 75.f;
-		PlaceRod(Part(FString::Printf(TEXT("Post%d"), s), EShape::Cylinder, Structure), FVector(FarX + 25.f, Y, 0.f), FVector(FarX + 25.f, Y, BeamZ + 4.f), 9.f);
-		PlaceBox(Part(FString::Printf(TEXT("Foot%d"), s), EShape::Cube, Structure), FVector(FarX + 25.f, Y, 2.f), FVector(46.f, 46.f, 4.f));
+		PlaceRod(Part(FString::Printf(TEXT("Post%d"), s), EShape::Cylinder, Structure), FVector(SlipFarX + 25.f, Y, 0.f), FVector(SlipFarX + 25.f, Y, SlipBeamZ + 4.f), 9.f);
+		PlaceBox(Part(FString::Printf(TEXT("Foot%d"), s), EShape::Cube, Structure), FVector(SlipFarX + 25.f, Y, 2.f), FVector(46.f, 46.f, 4.f));
 	}
-	PlaceBox(Part(TEXT("Cross"), EShape::Cube, Structure), FVector(FarX + 25.f, 0.f, BeamZ + 4.f), FVector(10.f, 160.f, 10.f));
+	PlaceBox(Part(TEXT("Cross"), EShape::Cube, Structure), FVector(SlipFarX + 25.f, 0.f, SlipBeamZ + 4.f), FVector(10.f, 160.f, 10.f));
 	for (int32 l = 0; l < 3; ++l)
 	{
 		const float Y = LaneY(static_cast<EBagLane>(l));
-		PlaceBox(Part(FString::Printf(TEXT("Rail%d"), l), EShape::Cube, Structure), FVector((FarX + NearX) * 0.5f + 20.f, Y, BeamZ), FVector(FarX - NearX + 20.f, 5.f, 5.f));
+		PlaceBox(Part(FString::Printf(TEXT("Rail%d"), l), EShape::Cube, Structure), FVector((SlipFarX + SlipNearX) * 0.5f + 20.f, Y, SlipBeamZ), FVector(SlipFarX - SlipNearX + 20.f, 5.f, 5.f));
 	}
 	for (int32 i = 0; i < PoolSize; ++i)
 	{
@@ -66,7 +66,7 @@ ASlipLineRig::ASlipLineRig()
 	}
 	// The escape arrows on a low sign at the foot of the gantry (the floor near the player is out of
 	// view): shafts and diamond heads pointing left / right, and a square for "guard".
-	const float SignX = FarX + 8.f, SignZ = 48.f;
+	const float SignX = SlipFarX + 8.f, SignZ = 48.f;
 	PlaceBox(Part(TEXT("Sign"), EShape::Cube, Structure), FVector(SignX + 4.f, 0.f, SignZ), FVector(4.f, 128.f, 46.f));
 	PlaceRod(Part(TEXT("SignPost"), EShape::Cylinder, Structure), FVector(SignX + 5.f, 0.f, 0.f), FVector(SignX + 5.f, 0.f, SignZ - 20.f), 5.f);
 	PlaceBox(Arrows[0], FVector(SignX, -24.f, SignZ), FVector(1.5f, 36.f, 10.f));
@@ -96,7 +96,7 @@ void ASlipLineRig::Paint(int32 Slot, bool bHeavy)
 	SlotHeavy[Slot] = bHeavy;
 	ApplySurface(BagBodies[Slot], bHeavy ? FLinearColor(0.45f, 0.03f, 0.03f) : FLinearColor(0.06f, 0.05f, 0.045f), 0.55f);
 	ApplySurface(BagBands[Slot], bHeavy ? FLinearColor(0.9f, 0.85f, 0.8f) : FLinearColor(0.75f, 0.42f, 0.12f), 0.5f, 0.f,
-		bHeavy ? Red * 120.f : FLinearColor::Black);
+		bHeavy ? SlipRed * 120.f : FLinearColor::Black);
 }
 
 void ASlipLineRig::Arrow(int32 Direction, float Level, bool bHeavy)
@@ -113,7 +113,7 @@ void ASlipLineRig::Arrow(int32 Direction, float Level, bool bHeavy)
 		Arrows[a]->SetVisibility(bOn);
 		if (bOn)
 		{
-			ApplySurface(Arrows[a], FLinearColor(0.05f, 0.05f, 0.05f), 0.4f, 0.f, (bHeavy ? Red : Amber) * (400.f * Level));
+			ApplySurface(Arrows[a], FLinearColor(0.05f, 0.05f, 0.05f), 0.4f, 0.f, (bHeavy ? SlipRed : SlipAmber) * (400.f * Level));
 		}
 	}
 }
@@ -134,7 +134,7 @@ void ASlipLineRig::Sync(const TArray<FIncomingBag>& Bags)
 		}
 		SlotLane[Slot] = B.Lane;
 		const float U = FMath::Clamp(B.TimeToImpact / FMath::Max(B.Approach, 0.01f), 0.f, 1.f);
-		SlotPos[Slot] = FVector(FMath::Lerp(NearX, FarX, U), LaneY(B.Lane) + FMath::Sin(Clock * 3.f + B.Id) * 4.f * U, B.bHeavy ? 138.f : 150.f);
+		SlotPos[Slot] = FVector(FMath::Lerp(SlipNearX, SlipFarX, U), LaneY(B.Lane) + FMath::Sin(Clock * 3.f + B.Id) * 4.f * U, B.bHeavy ? 138.f : 150.f);
 		if (!Next || B.TimeToImpact < Next->TimeToImpact)
 		{
 			Next = &B;
@@ -157,12 +157,12 @@ void ASlipLineRig::Sync(const TArray<FIncomingBag>& Bags)
 		{
 			const float T = AfterAge[i] / 0.45f;
 			// Slipped past: on behind the player; hit or blocked: bounces back.
-			P.X = AfterResult[i] == ESlipEventType::Dodged ? NearX - 160.f * T : NearX + 120.f * FMath::Sin(T * PI * 0.5f);
+			P.X = AfterResult[i] == ESlipEventType::Dodged ? SlipNearX - 160.f * T : SlipNearX + 120.f * FMath::Sin(T * PI * 0.5f);
 		}
 		const float D = SlotHeavy[i] ? 46.f : 34.f, Hgt = SlotHeavy[i] ? 92.f : 72.f;
 		PlaceBox(BagBodies[i], P, FVector(D, D, Hgt)); // a cylinder scaled like a box: diameter D, height Hgt
 		PlaceBox(BagBands[i], P + FVector(0.f, 0.f, Hgt * 0.18f), FVector(D + 1.2f, D + 1.2f, Hgt * 0.12f));
-		PlaceRod(Cables[i], P + FVector(0.f, 0.f, Hgt * 0.5f), FVector(P.X, P.Y * 0.3f, BeamZ), 1.6f);
+		PlaceRod(Cables[i], P + FVector(0.f, 0.f, Hgt * 0.5f), FVector(P.X, P.Y * 0.3f, SlipBeamZ), 1.6f);
 	}
 	if (Next && Next->TimeToImpact < 1.2f)
 	{
@@ -181,7 +181,7 @@ void ASlipLineRig::Resolve(int32 BagId, ESlipEventType Result)
 	SlotId[Slot] = BagId;
 	AfterAge[Slot] = 0.f;
 	AfterResult[Slot] = Result;
-	SlotPos[Slot].X = NearX;
+	SlotPos[Slot].X = SlipNearX;
 }
 
 void ASlipLineRig::Tick(float DeltaSeconds)

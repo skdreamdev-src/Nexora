@@ -17,7 +17,10 @@ param(
     [string]$Target = "NexoraEditor",
     [ValidateSet("Debug", "DebugGame", "Development", "Shipping", "Test")]
     [string]$Configuration = "Development",
-    [string]$EngineDir = ""
+    [string]$EngineDir = "",
+    # Compile every file in unity blobs, also files with uncommitted changes (UBT's adaptive unity
+    # otherwise builds those alone, which hides name clashes between files until they are committed).
+    [switch]$FullUnity
 )
 
 $ErrorActionPreference = "Stop"
@@ -32,7 +35,9 @@ New-Item -ItemType Directory -Force $logDir | Out-Null
 $log = Join-Path $logDir ("ubt-{0}-{1}.log" -f $Target, (Get-Date -Format "yyyyMMdd-HHmmss"))
 
 Write-Host "Building $Target $Configuration with $ubt"
-& $ubt $Target Win64 $Configuration "-Project=$NexoraUProject" -WaitMutex -NoHotReloadFromIDE "-Log=$log"
+$extra = @()
+if ($FullUnity) { $extra += "-DisableAdaptiveUnity" }
+& $ubt $Target Win64 $Configuration "-Project=$NexoraUProject" -WaitMutex -NoHotReloadFromIDE "-Log=$log" @extra
 $code = $LASTEXITCODE
 Write-Host "UnrealBuildTool exit code: $code (log: $log)"
 exit $code
