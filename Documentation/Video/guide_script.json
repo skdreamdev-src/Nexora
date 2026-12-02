@@ -494,8 +494,7 @@
       },
       "lines": [
         {
-          "text": "If your microphone is on, just speak to him. For example: \"Hello Tobi.\"",
-          "say": "If your microphone is on, just speak to him. For example: Hello, Tobi."
+          "text": "If your microphone is on, just speak to him: say hello, ask him something, or tease him."
         },
         {
           "text": "The game shows what it heard, and then his answer.",
@@ -673,7 +672,12 @@
           "text": "In Slip Line, padded bags swing at you. Slip away from the side they come from. The sign under the bags shows the way."
         },
         {
-          "text": "Red heavy bags are too wide to slip, so raise your guard for those. You have three lives."
+          "text": "Red heavy bags are too wide to slip, so raise your guard for those. You have three lives.",
+          "anchor": {
+            "cue": "SFX_PlayerBlock",
+            "nth": 1,
+            "offset": -1.3
+          }
         }
       ]
     },

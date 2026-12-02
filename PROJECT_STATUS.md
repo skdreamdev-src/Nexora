@@ -337,21 +337,22 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
     now use the engine's frame clock (`NexoraTime::Now`, identical in normal play); network
     timestamps stay on the wall clock. All smoke tests and the package were re-run afterwards.
 
-## Final verification (2026-12-01, after the last fix, same build)
+## Final verification (2026-12-01, eight games, same build)
 | Check | Result |
 |---|---|
-| Editor build (all modules) and game target | succeeded |
+| Editor build (all modules, full unity) and game target | succeeded |
 | Tracker tests (pytest) | 469 passed |
-| Unreal automation `Nexora.*` | 37 run, 0 failed |
+| Unreal automation `Nexora.*` | 46 run, 0 failed (9 new `Nexora.Games.*`) |
 | Voice service tests (pytest) | 51 passed |
-| Launch smoke (scripted fight) | PASS: 5/5 animation states captured, mouth max 1.00, 29 cues, duck 3/3, worst frame 1.0 s |
-| Audio smoke (recorded output) | PASS: -28.7 dBFS RMS, peak -10.5 dBFS, bed >= -33.4 dBFS, 16 transients |
-| Voice smoke (real service, simulated mic) | PASS: 7/7 heard, 2/2 commands, 4 generated replies, 0 fallbacks; STT 957 ms, TTS 919 ms |
-| Tracking smoke (real tracker over UDP) | PASS: 91/91 datagrams, 8/8 punches, 2/2 slips, 1/1 guard, disconnect and restart |
-| UI smoke (real key presses) | PASS: 12 steps |
-| Drill smoke (launched from the hub) | PASS: 12 cues, 10 hits, 392 ms average |
-| Packaged build (Development, 1011 MB) | fight and UI smoke PASS, no default-material fallback |
-| Private-string check on tracked files | 0 matches |
+| Launch smoke (scripted fight) | PASS: 5/5 animation states, mouth max 1.00, cues and duck |
+| Audio smoke (recorded output) | PASS: -29.1 dBFS RMS, peak -9.9 dBFS, bed >= -36.4 dBFS, 12 transients |
+| Voice smoke (real service, simulated mic) | PASS: 7/7 heard, 2/2 commands, 4 generated replies, 0 fallbacks |
+| Tracking smoke (real tracker over UDP) | PASS: 60/60 datagrams, 8/8 punches, 2/2 slips, 2/2 guard, disconnect and restart |
+| UI smoke (real key presses) | PASS: 12 steps; all 8 games listed in the hub |
+| Games smoke (7 games, each launched from the hub) | PASS 7/7 in the editor and 7/7 in the package |
+| Packaged build (Development, 1026 MB) | fight, UI and the 7 games PASS; no default-material fallback |
+| Guide video (7 min, all 8 games) | narration transcribed back at 1.4 % word error; no clipping |
+| Private-string check on tracked files | see the last sync |
 
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or
