@@ -11,7 +11,7 @@ through a webcam, hears what you say and talks back. Keyboard and gamepad always
 | Windows 10/11 PC with a discrete GPU | everything | Integrated graphics run it, slowly (3-11 FPS on an Intel UHD 630) |
 | Webcam (USB, 720p is plenty) | moving to play | Optional: keyboard and gamepad always work |
 | Microphone | talking to him | Optional: you can type to him (T) |
-| Python 3.12 | the tracker and the voice service | Both are separate local programs; the game runs without them |
+| Python 3.12 | the tracker and the voice service | Both are separate local programs; the game runs without them. Not needed with the single-file `Nexora.exe` (it brings its own) |
 | An Anthropic API key, or Ollama | free AI replies | Optional: without one he answers from his line library |
 
 ## Before you play: space and safety
@@ -25,6 +25,18 @@ through a webcam, hears what you say and talks back. Keyboard and gamepad always
 ## Starting
 
 A narrated guide video shows all of this: [Video/Nexora_Guide.mp4](Video/Nexora_Guide.mp4).
+
+**With the single file `Nexora.exe`** (the portable build: the game, Tobi's voice and the
+webcam tracker in one file, nothing else to install, not even Python): double-click it. The
+first start unpacks it into `%LOCALAPPDATA%\Nexora\App` with a progress window (about 2 GB, a
+minute or a few); later starts begin at once. It then does what `Play Nexora.cmd` does (below).
+Windows may warn "Windows protected your PC" because the file is not code-signed: "More info",
+then "Run anyway". Settings and saves are in `%LOCALAPPDATA%\Nexora\Saved`, helper logs in
+`%LOCALAPPDATA%\Nexora\Logs`; to remove Nexora, delete the file and `%LOCALAPPDATA%\Nexora`.
+`Scripts\build_portable.ps1` builds it into `Packaged\Portable\` (with a README and the
+third-party licence notices).
+
+**From the project folder:**
 
 1. Double-click **`Play Nexora.cmd`** in the project folder. A small window starts the voice
    service (he speaks and, once you allow the microphone, hears you) and, when Windows reports a

@@ -558,8 +558,7 @@ void ANexoraBoxingGameMode::FinishSmokeTest()
 		S.HitsTaken, S.StrikesBlocked, S.StrikesDodged, S.Score, Combat ? Combat->GetEventsBroadcast() : 0,
 		*FString::Join(CapturedStates, TEXT(",")), *(FrameStats() + AudioInfo),
 		Failures.IsEmpty() ? TEXT("") : TEXT(" failures="), *FString::Join(Failures, TEXT("; ")));
-	UE_LOG(LogNexora, Display, TEXT("%s"), *Result);
-	GLog->Flush();
+	NexoraReportSmoke(Result);
 	if (bRecording)
 	{
 		// The WAV is written asynchronously: give it a moment before exiting.
@@ -599,8 +598,7 @@ void ANexoraBoxingGameMode::TrackingSmokeStep()
 		{
 			TrackingReadyTime = Now;
 			const FTrackingStatus T = Tracking->GetStatus();
-			UE_LOG(LogNexora, Display, TEXT("NEXORA_TRACKING_SMOKE ready endpoint=%s listening=%d"), *T.Endpoint, T.bListening ? 1 : 0);
-			GLog->Flush();
+			NexoraReportSmoke(FString::Printf(TEXT("NEXORA_TRACKING_SMOKE ready endpoint=%s listening=%d"), *T.Endpoint, T.bListening ? 1 : 0));
 		}
 		else if (SmokeElapsed > SmokeTimeout)
 		{
@@ -685,8 +683,7 @@ void ANexoraBoxingGameMode::FinishTrackingSmokeTest()
 		Count(ETrackingEventType::Heartbeat), St.StateCorrections, TrackedPunches, TrackedDodges, In.PunchesAccepted, In.Punches,
 		In.DodgesAccepted, In.Dodges, In.GuardApplied, In.GuardRaises, S.PunchesLanded, S.Score, T.Expired, T.LastDispatchLatencyMs,
 		*FrameStats(), Failures.IsEmpty() ? TEXT("") : TEXT(" failures="), *FString::Join(Failures, TEXT("; ")));
-	UE_LOG(LogNexora, Display, TEXT("%s"), *Result);
-	GLog->Flush();
+	NexoraReportSmoke(Result);
 	FPlatformMisc::RequestExitWithStatus(false, Failures.IsEmpty() ? 0 : 1, TEXT("NexoraTrackingSmoke"));
 }
 
@@ -716,8 +713,7 @@ void ANexoraBoxingGameMode::VoiceSmokeStep()
 			// The player turns the microphone on (privacy default is off); the service's
 			// simulated microphone starts speaking when it is enabled.
 			Voice->SetMicrophoneEnabled(true);
-			UE_LOG(LogNexora, Display, TEXT("NEXORA_VOICE_SMOKE ready endpoint=%s"), *Voice->GetStatus().Endpoint);
-			GLog->Flush();
+			NexoraReportSmoke(FString::Printf(TEXT("NEXORA_VOICE_SMOKE ready endpoint=%s"), *Voice->GetStatus().Endpoint));
 		}
 		else if (SmokeElapsed > SmokeTimeout)
 		{
@@ -786,8 +782,7 @@ void ANexoraBoxingGameMode::FinishVoiceSmokeTest()
 		A.GeneratedSpoken, St.GeneratedRejected, St.Fallbacks, St.ModelFailures, St.ModelTimeouts, A.RecordedTakesPlayed, A.SynthesizedPlayed,
 		A.SubtitleOnly, St.Barks, Dialogue ? FOpponentPersonality::MoodName(Dialogue->GetBrain().GetPersonality().GetMood()) : TEXT("-"),
 		V.LastSttMs, V.LastTtsMs, V.LastLlmMs, *FrameStats(), Failures.IsEmpty() ? TEXT("") : TEXT(" failures="), *FString::Join(Failures, TEXT("; ")));
-	UE_LOG(LogNexora, Display, TEXT("%s"), *Result);
-	GLog->Flush();
+	NexoraReportSmoke(Result);
 	FPlatformMisc::RequestExitWithStatus(false, Failures.IsEmpty() ? 0 : 1, TEXT("NexoraVoiceSmoke"));
 }
 
@@ -1043,6 +1038,6 @@ void ANexoraBoxingGameMode::FinishUiSmokeTest(const FString& Failure)
 	{
 		UE_LOG(LogNexora, Display, TEXT("NEXORA_UI_SMOKE step: %s"), *L);
 	}
-	UE_LOG(LogNexora, Display, TEXT("%s"), *Result);
+	NexoraReportSmoke(Result);
 	ExitSmoke(Failure.IsEmpty(), TEXT("NexoraUiSmoke"));
 }

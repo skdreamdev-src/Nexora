@@ -17,6 +17,10 @@ param(
     [string]$Configuration = "Development",
     [string]$EngineDir = "",
     [switch]$SkipPackage,
+    # A release build for players (Scripts\build_portable.ps1): Shipping, no debug symbols, the
+    # Microsoft C++ runtime staged next to the game, into Packaged\Release. Shipping strips the
+    # log, so the log-based smoke tests below are skipped; build_portable.ps1 tests the release.
+    [switch]$Release,
     [int]$TimeoutMinutes = 180
 )
 
@@ -27,6 +31,10 @@ $engine = Resolve-NexoraEngine -EngineDir $EngineDir
 $uat = Join-Path $engine "Engine\Binaries\DotNET\AutomationTool\AutomationTool.exe"
 if (-not (Test-Path $uat)) { throw "AutomationTool not found: $uat" }
 $out = Join-Path $NexoraRepoRoot "Packaged"
+if ($Release) {
+    $Configuration = "Shipping"
+    $out = Join-Path $NexoraRepoRoot "Packaged\Release"
+}
 $logDir = Join-Path $NexoraRepoRoot ".build-logs"
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
@@ -42,6 +50,10 @@ if (-not $SkipPackage) {
     $log = Join-Path $logDir "package-$stamp.log"
     $uatArgs = @("BuildCookRun", "-project=`"$NexoraUProject`"", "-noP4", "-platform=Win64", "-clientconfig=$Configuration",
                  "-cook", "-stage", "-pak", "-archive", "-archivedirectory=`"$out`"", "-utf8output", "-unattended", "-nocompileeditor", "-nocompile", "-skipbuild")
+    if ($Release) {
+        $appLocal = Join-Path $engine "Engine\Binaries\ThirdParty\AppLocalDependencies"
+        $uatArgs += @("-nodebuginfo", "-applocaldirectory=`"$appLocal`"")
+    }
     Write-Host "Packaging ($Configuration) -> $out  (log: $log)"
     $t0 = Get-Date
     $p = Start-Process -FilePath $uat -ArgumentList $uatArgs -PassThru -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError "$log.err"
@@ -57,6 +69,10 @@ $exe = Join-Path $out "Windows\Nexora.exe"
 if (-not (Test-Path $exe)) { throw "Packaged game not found: $exe" }
 $size = [math]::Round(((Get-ChildItem (Join-Path $out "Windows") -Recurse | Measure-Object Length -Sum).Sum) / 1MB)
 Write-Host "Package: $exe ($size MB)"
+if ($Release) {
+    Write-Host "Release package ready (Shipping; tested by Scripts\build_portable.ps1)"
+    exit 0
+}
 
 $results = @()
 foreach ($mode in @(@{ Flag = "-NexoraSmokeTest"; Tag = "NEXORA_SMOKE_TEST" }, @{ Flag = "-NexoraUiSmoke"; Tag = "NEXORA_UI_SMOKE" })) {

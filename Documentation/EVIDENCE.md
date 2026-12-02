@@ -133,6 +133,52 @@ dive) are part of each test: they prove that mistakes are counted, not only succ
 First-run safety and microphone question, settings, webcam calibration, controls and safety,
 pause, and sparring results.
 
+## The standalone file: one `Nexora.exe`
+
+The whole game in a single file of about 1 GB: the Shipping build, Tobi's voice service (with
+Whisper and Kokoro) and the webcam tracker (with its pose model), each helper with its own
+Python. Double-click it: the first start unpacks it once into `%LOCALAPPDATA%\Nexora` (no
+installer, no administrator rights), and later starts begin at once. Built by
+`Scripts/build_portable.ps1`. The file is too large for the repository, so it stays in
+`Packaged\Portable\` on the build PC.
+
+![First start: the one-time unpacking window](Media/evidence/portable-first-start.png)
+
+Then every test was run through that file, the way a player starts it
+(`Scripts/portable/test_portable.ps1`, 2026-12-02). The release build has no log, so the game
+writes each result line to `Saved\Smoke\SmokeResults.txt`; these are copied verbatim:
+
+| Check (through `Nexora.exe`) | Result |
+|---|---|
+| First start: unpack 1.67 GB, 11,120 files | PASS, 67 s |
+| Second start | PASS, 0.1 s (no unpacking) |
+| Sparring, menus, the seven games | PASS 9/9 |
+| Voice: the bundled service (simulated microphone) | PASS: 7/7 heard, Whisper and Kokoro loaded from the bundle |
+| Webcam tracking: the bundled tracker over UDP | PASS: 59/59 datagrams, 8/8 punches, disconnect and restart |
+| Helpers stopped when the game closed | PASS: none left running |
+| Private strings in the 11,119 bundled files | 0 |
+
+```
+NEXORA_SMOKE_TEST result=PASS punches=12 landed=9 blocked=3 counters=2 hits_taken=2 strikes_blocked=1 dodged=1 score=161 events=28 captured=[WindUp,Strike,Talking,HitReaction,Guard] avg_fps=5.6 worst_frame_ms=868.9 memory_mb=566 mouth_max=0.98 audio_variants=46 cues=24 cues_missing=0 duck=2/2 music=1 ambience=1 mix=1
+NEXORA_UI_SMOKE result=PASS steps=12 screenshots=[Safety,Hub,Settings,Calibration,Controls,Pause,Results] avg_fps=0.0 worst_frame_ms=0.0 memory_mb=546
+NEXORA_GAME_SMOKE activity=ReflexLights result=PASS cues=12 hits=11 wrong=1 late=0 score=2233 avg_ms=367 best_streak=9
+NEXORA_GAME_SMOKE activity=TargetRange result=PASS hits=23 perfect=18 gold=1 accuracy=0.83 decoy_hits=1 decoys_avoided=3 escaped=0 whiffs=0 score=4432
+NEXORA_GAME_SMOKE activity=SlipLine result=PASS slipped=15 blocked=8 hits=1 lives=2 best_streak=14 survived_s=30 score=3970
+NEXORA_GAME_SMOKE activity=TrainingCircuit result=PASS speed=33 slips=20 counters=3 combos=5 medals=3,3,3,3 wrong=2 score=2010
+NEXORA_GAME_SMOKE activity=Goalkeeper result=PASS shots=10 saves=8 goals=2 avg_ms=300 best_streak=3 score=1136
+NEXORA_GAME_SMOKE activity=CornerQuiz result=PASS questions=4 pool=18 correct=3 wrong=1 timed_out=0 lines_spoken=14 recorded=51 missing=0 score=464
+NEXORA_GAME_SMOKE activity=BeatPads result=PASS notes=46 perfect=35 good=6 miss=5 strays=0 max_combo=8 accuracy=0.83 grade=B score=11400 track=yes
+NEXORA_VOICE_SMOKE result=PASS heard=7 last_heard="Bring it on." commands=2 applied=2 paused_resumed=1 generated=4 rejected=0 fallbacks=0 model_failures=0 timeouts=0 recorded=6 synthesized=4 subtitle_only=0 barks=3 mood=confident stt_ms=802 tts_ms=842 llm_ms=300 avg_fps=5.9 worst_frame_ms=722.9 memory_mb=556
+NEXORA_TRACKING_SMOKE result=PASS sessions=2 disconnects=1 received=59 accepted=59 rejected=0 heartbeats=42 heartbeat_fixes=0 punch_events=8 dodge_events=2 fight_punches=8/8 fight_slips=2/2 fight_guard=2/2 landed=7 score=132 expired=0 last_dispatch_ms=4.5 avg_fps=5.6 worst_frame_ms=852.2 memory_mb=550
+```
+
+![The release build talking with the bundled voice service](Media/evidence/portable-voice-bundled.jpg)
+
+The voice test inside the standalone file: the F4 overlay shows the bundled speech model
+(`models/whisper-base.en`) and voice (Kokoro, `bm_george`), connected over the local link. The
+release build is also leaner: 452 MB on disk instead of 1026 MB, and 566 MB of memory in the
+sparring test instead of 689 MB for the Development package.
+
 ## All checks
 
 | Check | Result |
@@ -143,6 +189,7 @@ pause, and sparring results.
 | Sparring, audio, voice, webcam tracking, UI smoke tests | all PASS (lines above) |
 | The seven other games, launched from the hub | 7/7 PASS in the editor and 7/7 in the packaged build |
 | Packaged build (Windows, Development, 1026 MB) | every smoke test PASS; no missing-material fallback |
+| Standalone `Nexora.exe` (Shipping + voice + tracker, about 1 GB) | 15/15 PASS through the file, from unpacking to webcam tracking |
 | Guide video | narration transcribed back with Whisper at 1.4 % word error; no clipping |
 | Private-string check of every published file | 0 matches |
 
@@ -155,6 +202,7 @@ hardware (a playtest, a physical webcam and microphone, a discrete-GPU PC, live 
 ```
 powershell -ExecutionPolicy Bypass -File Scripts\run_tests.ps1                   # unit tests
 powershell -ExecutionPolicy Bypass -File Scripts\package_game.ps1                # package + every smoke test in it
+powershell -ExecutionPolicy Bypass -File Scripts\build_portable.ps1              # standalone Nexora.exe + every test through it
 powershell -ExecutionPolicy Bypass -File Scripts\run_games_smoke_test.ps1        # the seven games in the editor
 powershell -ExecutionPolicy Bypass -File Documentation\Video\capture_footage.ps1 # footage for the video
 ```

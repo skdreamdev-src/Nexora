@@ -406,9 +406,8 @@ void ANexoraDrillGameModeBase::SmokeDriver(float DeltaSeconds)
 void ANexoraDrillGameModeBase::FinishSmoke(const FString& Failure)
 {
 	bSmokeDone = true;
-	UE_LOG(LogNexora, Display, TEXT("NEXORA_GAME_SMOKE activity=%s result=%s %s%s%s"), *ActivityId.ToString(),
-		Failure.IsEmpty() ? TEXT("PASS") : TEXT("FAIL"), *SmokeSummary(), Failure.IsEmpty() ? TEXT("") : TEXT(" failure="), *Failure);
-	GLog->Flush();
+	NexoraReportSmoke(FString::Printf(TEXT("NEXORA_GAME_SMOKE activity=%s result=%s %s%s%s"), *ActivityId.ToString(),
+		Failure.IsEmpty() ? TEXT("PASS") : TEXT("FAIL"), *SmokeSummary(), Failure.IsEmpty() ? TEXT("") : TEXT(" failure="), *Failure));
 	FPlatformMisc::RequestExitWithStatus(false, Failure.IsEmpty() ? 0 : 1, TEXT("NexoraGameSmoke"));
 }
 

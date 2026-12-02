@@ -16,7 +16,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .audio_io import resample
-from .config import SttConfig
+from .config import SttConfig, resolve_path
 
 log = logging.getLogger("nexora_voice.stt")
 
@@ -70,7 +70,12 @@ class FasterWhisperStt:
                 from faster_whisper import WhisperModel
 
                 t = time.perf_counter()
-                self._model = WhisperModel(self.cfg.model, device="cpu", compute_type=self.cfg.compute_type)
+                # A size name ("base.en") downloads once to the Hugging Face cache; a folder path
+                # (the portable build ships the model) is relative to VoiceService/.
+                model = self.cfg.model
+                if "/" in model or "\\" in model:
+                    model = str(resolve_path(model))
+                self._model = WhisperModel(model, device="cpu", compute_type=self.cfg.compute_type)
                 self.ready = True
                 self.detail = f"{self.cfg.model} {self.cfg.compute_type}"
                 log.info("whisper model '%s' loaded in %.1f s", self.cfg.model, time.perf_counter() - t)

@@ -110,3 +110,11 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] One-click launcher `Play Nexora.cmd` (voice service, webcam tracker when a webcam is present, the game; helpers stopped when the game closes)
 - [x] Narrated guide video with captions (`Documentation/Video/Nexora_Guide.mp4`), rebuilt by scripts from real game footage
 - [ ] Watch the video with a new player and fix whatever still confuses them
+
+## Standalone build
+- [x] Shipping release package (`Scripts/package_game.ps1 -Release`: no debug symbols, C++ runtime next to the game)
+- [x] Portable single file `Nexora.exe` (`Scripts/build_portable.ps1`): the game, the voice service and the webcam tracker with their own Python and models; unpacks once into `%LOCALAPPDATA%\Nexora`; no install, no admin rights
+- [x] Build-time checks: private strings (0), this PC's build folder blanked in the game's binaries, path lengths, third-party licence notices (GPL/LGPL source links)
+- [x] Tested end to end through the exe (`Scripts/portable/test_portable.ps1`): unpacking from scratch, sparring, menus, the seven games, voice (bundled service and models), webcam tracking (bundled tracker); helpers stopped afterwards
+- [ ] Code-sign the exe (needs a code-signing certificate; until then Windows SmartScreen warns on first start)
+- [ ] Try it on a second, clean PC (no Python, no Unreal, no developer tools)

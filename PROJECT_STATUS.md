@@ -336,6 +336,30 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
     with the wall clock, so under a slowed capture (or a long hitch) they vanished too early. They
     now use the engine's frame clock (`NexoraTime::Now`, identical in normal play); network
     timestamps stay on the wall clock. All smoke tests and the package were re-run afterwards.
+- **Standalone build (2026-12-02):** one file a player double-clicks, `Packaged\Portable\Nexora.exe`
+  (about 1 GB; built by `Scripts/build_portable.ps1`, not in the repository).
+  - Contents: the Shipping game (`package_game.ps1 -Release`: 452 MB instead of 1026 MB, no debug
+    symbols, the C++ runtime next to the game), a Python 3.12 runtime isolated by a `._pth` file,
+    the voice service with Whisper base.en and Kokoro, and the webcam tracker with its pose model.
+    A C# launcher (compiled with the compiler that ships with Windows) carries them as an appended
+    ZIP. The first start unpacks into `%LOCALAPPDATA%\Nexora\App\<version>` (49-67 s here, with a
+    progress window); later starts take 0.1 s. Then it starts the voice service and, when Windows
+    reports a camera, the tracker; runs the game; and stops both when the game closes, like
+    `Play Nexora.cmd`.
+  - Shipping strips the log, so every smoke test now also writes its ready and result lines to
+    `Saved/Smoke/SmokeResults.txt` (`NexoraReportSmoke`). The release is tested with the same
+    lines as the Development build.
+  - The build fails on any private string in the bundle. This PC's build folder appeared once in
+    the game binary; it is blanked (same length) in the staged copy. Third-party files are exempt
+    only when they are proven byte-identical to their published source (wheel RECORD hashes,
+    Hugging Face blob ids); three such files contain a short word from the private list by
+    coincidence (an English vocabulary, a MediaPipe DLL).
+  - `THIRD_PARTY_NOTICES.txt` lists every package and model with its licence. It also names the
+    GPL/LGPL parts (espeak-ng, phonemizer, FFmpeg with x264/x265 in PyAV, OpenCV's FFmpeg) with
+    links to their source code.
+  - Found while doing this: Windows' 260-character path limit (long paths are off on this PC). The
+    stage lives under `%TEMP%`; on a player's PC the longest unpacked path is about 210 characters.
+    The Whisper model can now be a folder path relative to the voice service.
 
 ## Final verification (2026-12-01, eight games, same build)
 | Check | Result |
@@ -353,6 +377,18 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
 | Packaged build (Development, 1026 MB) | fight, UI and the 7 games PASS; no default-material fallback |
 | Guide video (7 min, all 8 games) | narration transcribed back at 1.4 % word error; no clipping |
 | Private-string check on tracked files | 0 matches |
+
+## Standalone build verification (2026-12-02, `Nexora.exe` version 20261202-0751-32cadd73)
+| Check (all through the single file, as a player starts it) | Result |
+|---|---|
+| Size / contents | 1,043 MB file; unpacks to 1.67 GB (11,120 files) |
+| First start (unpack from scratch) / second start | PASS: 67 s / 0.1 s |
+| Sparring, UI, the seven games (Shipping, result lines from `SmokeResults.txt`) | PASS 9/9 |
+| Voice smoke with the bundled service, Whisper and Kokoro | PASS: 7/7 heard, 2/2 commands, 0 fallbacks |
+| Tracking smoke with the bundled tracker and Python | PASS: 59/59 datagrams, 8/8 punches, 2/2 slips, disconnect + restart |
+| Helpers left running after the game closed | 0 |
+| Private strings in the bundle | 0 (11,119 files; 10,362 verified as published third-party files) |
+| Unit tests after the change (tracker, Unreal, voice) | 469 passed; 46 run, 0 failed; 51 passed |
 
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or

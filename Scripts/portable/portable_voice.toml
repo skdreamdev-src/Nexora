@@ -1,0 +1,12 @@
+# Nexora voice service - configuration of the portable build (Scripts/build_portable.ps1).
+# Same as config/default.toml except that every model and the persona files are bundled:
+# paths are relative to the Voice folder of the unpacked game.
+
+persona_dir = "data/Personas"
+
+[stt]
+model = "models/whisper-base.en"   # faster-whisper base.en, bundled (no download)
+
+[tts]
+kokoro_model = "models/kokoro/kokoro-v1.0.onnx"
+kokoro_voices = "models/kokoro/voices-v1.0.bin"
