@@ -199,7 +199,7 @@
           1.06
         ],
         "center": [
-          300,
+          440,
           360
         ]
       },
@@ -209,19 +209,47 @@
         },
         {
           "text": "It has eight games. Sparring is the boxing match against Tobi.",
-          "box": "TBD"
+          "box": [
+            68,
+            185,
+            370,
+            77
+          ]
         },
         {
           "text": "The other seven are shorter games. You will see each of them later in this video.",
-          "box": "TBD"
+          "boxes": [
+            [
+              441,
+              185,
+              370,
+              314
+            ],
+            [
+              68,
+              264,
+              370,
+              235
+            ]
+          ]
         },
         {
           "text": "Below them are Calibration, Settings, Controls and safety, Credits, and Quit.",
-          "box": "TBD"
+          "box": [
+            68,
+            506,
+            483,
+            37
+          ]
         },
         {
           "text": "Arrow keys move, Enter selects, and Escape goes back.",
-          "box": "TBD"
+          "box": [
+            62,
+            583,
+            334,
+            18
+          ]
         }
       ]
     },
