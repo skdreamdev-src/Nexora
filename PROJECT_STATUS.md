@@ -352,7 +352,7 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
 | Games smoke (7 games, each launched from the hub) | PASS 7/7 in the editor and 7/7 in the package |
 | Packaged build (Development, 1026 MB) | fight, UI and the 7 games PASS; no default-material fallback |
 | Guide video (7 min, all 8 games) | narration transcribed back at 1.4 % word error; no clipping |
-| Private-string check on tracked files | see the last sync |
+| Private-string check on tracked files | 0 matches |
 
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or
