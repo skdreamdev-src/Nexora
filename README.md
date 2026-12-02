@@ -15,9 +15,11 @@ game are original designs.*
 1. **Watch the guide video:** [Documentation/Video/Nexora_Guide.mp4](Documentation/Video/Nexora_Guide.mp4)
    (narrated, with captions: how to start, the menus, the controls, a fight, talking to Tobi,
    each of the other seven games, settings, webcam set-up, troubleshooting).
-2. **Play:** double-click the single file **`Nexora.exe`** (the portable build: game, Tobi's voice
-   and the webcam tracker in one file, nothing to install; the first start unpacks it once).
-   `Scripts\build_portable.ps1` builds it into `Packaged\Portable\` (too large for the repository).
+2. **Play:** download **[Nexora.exe](https://github.com/skdreamdev-src/Nexora/releases/latest/download/Nexora.exe)**
+   from the [latest release](https://github.com/skdreamdev-src/Nexora/releases/latest) (about
+   1 GB: game, Tobi's voice and the webcam tracker in one file, nothing to install) and
+   double-click it; the first start unpacks it once. Windows may warn that the file is not
+   code-signed: "More info", then "Run anyway". `Scripts\build_portable.ps1` builds it from source.
    Or, in the project folder, double-click **`Play Nexora.cmd`**: it starts the voice service
    (and the webcam tracker when a webcam is connected) in the background, then the packaged game
    (`Scripts\package_game.ps1` builds it); closing the game stops them.

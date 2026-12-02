@@ -27,7 +27,8 @@ through a webcam, hears what you say and talks back. Keyboard and gamepad always
 A narrated guide video shows all of this: [Video/Nexora_Guide.mp4](Video/Nexora_Guide.mp4).
 
 **With the single file `Nexora.exe`** (the portable build: the game, Tobi's voice and the
-webcam tracker in one file, nothing else to install, not even Python): double-click it. The
+webcam tracker in one file, nothing else to install, not even Python; download it from the
+[latest release](https://github.com/skdreamdev-src/Nexora/releases/latest)): double-click it. The
 first start unpacks it into `%LOCALAPPDATA%\Nexora\App` with a progress window (about 2 GB, a
 minute or a few); later starts begin at once. It then does what `Play Nexora.cmd` does (below).
 Windows may warn "Windows protected your PC" because the file is not code-signed: "More info",

@@ -139,8 +139,9 @@ The whole game in a single file of about 1 GB: the Shipping build, Tobi's voice 
 Whisper and Kokoro) and the webcam tracker (with its pose model), each helper with its own
 Python. Double-click it: the first start unpacks it once into `%LOCALAPPDATA%\Nexora` (no
 installer, no administrator rights), and later starts begin at once. Built by
-`Scripts/build_portable.ps1`. The file is too large for the repository, so it stays in
-`Packaged\Portable\` on the build PC.
+`Scripts/build_portable.ps1`. Download it from the
+[latest release](https://github.com/skdreamdev-src/Nexora/releases/latest) (it is too large for
+the repository itself).
 
 ![First start: the one-time unpacking window](Media/evidence/portable-first-start.png)
 
