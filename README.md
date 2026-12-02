@@ -14,7 +14,7 @@ game are original designs.*
 
 1. **Watch the guide video:** [Documentation/Video/Nexora_Guide.mp4](Documentation/Video/Nexora_Guide.mp4)
    (narrated, with captions: how to start, the menus, the controls, a fight, talking to Tobi,
-   Reflex Lights, settings, webcam set-up, troubleshooting).
+   each of the other seven games, settings, webcam set-up, troubleshooting).
 2. **Play:** double-click **`Play Nexora.cmd`** in the project folder. It starts the voice service
    (and the webcam tracker when a webcam is connected) in the background, then the game; closing
    the game stops them. It needs the packaged game (`Scripts\package_game.ps1` builds it).

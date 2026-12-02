@@ -167,7 +167,8 @@ class Clip:
                 self.music.append((fr, float(p["calm"]), float(p["fight"]), int(p["duck"])))
         # Frame number -> dump index. Every drawn frame is dumped, except frames that saved a
         # named test screenshot instead. The run ends at its result line.
-        self.named = [fr for fr, line in entries if "screenshot requested" in line or "captured opponent state" in line]
+        self.named = [fr for fr, line in entries if "screenshot requested" in line or "captured opponent state" in line
+                      or ("NEXORA_GAME_SMOKE" in line and " screenshot " in line)]
         last = [fr for fr, line in entries if "result=" in line]
         last_frame = last[-1] if last else entries[-1][0]
         self.first = last_frame - (len(self.frames) - 1) - len(self.named)
