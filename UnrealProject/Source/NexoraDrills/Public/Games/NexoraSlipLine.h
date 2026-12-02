@@ -1,4 +1,4 @@
-// Copyright Nexora project. "Slip Line": the rig (gantry, swinging bags, floor arrows) and the game mode.
+// Copyright Nexora project. "Slip Line": the rig (gantry, swinging bags, the escape-arrow sign) and the game mode.
 #pragma once
 
 #include "CoreMinimal.h"

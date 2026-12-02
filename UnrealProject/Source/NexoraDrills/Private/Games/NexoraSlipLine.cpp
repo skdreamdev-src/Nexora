@@ -293,7 +293,7 @@ void ANexoraSlipLineGameMode::FillHud(FNexoraDrillHud& Out) const
 	const int32 Secs = FMath::CeilToInt(S.PhaseRemaining);
 	Out.Title = TEXT("SLIP LINE");
 	Out.Status = FString::Printf(TEXT("%d:%02d     %d pts     lives %d/%d"), Secs / 60, Secs % 60, S.Score, S.Lives, Model.GetConfig().Lives);
-	Out.Instructions = TEXT("Bags swing at you. Slip away from the side they come at (the floor arrow shows the way); for red heavy bags, guard.");
+	Out.Instructions = TEXT("Bags swing at you. Slip away from the side they come at (the sign under the bags shows the way); for red heavy bags, guard.");
 	const FIncomingBag* Next = nullptr;
 	for (const FIncomingBag& B : S.Bags)
 	{

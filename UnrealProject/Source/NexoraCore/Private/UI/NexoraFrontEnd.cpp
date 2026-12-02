@@ -426,7 +426,7 @@ TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildHub(const TArray<FNexoraMenuI
 	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 	for (const FNexoraMenuItem& Item : System)
 	{
-		Row->AddSlot().FillWidth(1.f).Padding(5.f, 0.f)[MakeItem(Item)];
+		Row->AddSlot().AutoWidth().Padding(5.f, 0.f)[MakeItem(Item)];
 	}
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Grid]

@@ -12,7 +12,7 @@ class UStaticMeshComponent;
 class USoundBase;
 class USoundWave;
 
-/** Five pads in an arc (left, right, guard on top, slips at the sides); rings close onto a pad as its note comes due. Player space: +X ahead, +Y right. */
+/** Five pads in an arc (left, right, guard on top, slips at the sides); glowing notes fly into a pad and arrive on the beat. Player space: +X ahead, +Y right. */
 UCLASS()
 class NEXORADRILLS_API ABeatPadsRig : public AActor
 {

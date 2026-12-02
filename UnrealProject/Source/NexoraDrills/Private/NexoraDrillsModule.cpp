@@ -32,7 +32,7 @@ namespace
 				Moves, LOCTEXT("RangeDur", "45 s"), Settings, FLinearColor(0.3f, 0.95f, 0.5f), 20 },
 			{ TEXT("SlipLine"), TEXT("NexoraSlipLineGameMode"), LOCTEXT("SlipT", "Slip Line"),
 				LOCTEXT("SlipTag", "Footwork: slip the swinging bags, guard the heavy red ones. Three lives."),
-				LOCTEXT("SlipDesc", "Padded bags swing at you along three lanes. Slip away from the side a bag comes at (the floor arrow shows the way), either way for one at your head, and guard against heavy red bags. It gets faster."),
+				LOCTEXT("SlipDesc", "Padded bags swing at you along three lanes. Slip away from the side a bag comes at (the sign under the bags shows the way), either way for one at your head, and guard against heavy red bags. It gets faster."),
 				Moves, LOCTEXT("SlipDur", "up to 75 s"), Settings, FLinearColor(1.f, 0.35f, 0.3f), 30 },
 			{ TEXT("TrainingCircuit"), TEXT("NexoraCircuitGameMode"), LOCTEXT("CircuitT", "Training Circuit"),
 				LOCTEXT("CircuitTag", "Timed workout: four stations with short rests, a medal at each."),
@@ -48,7 +48,7 @@ namespace
 				LOCTEXT("QuizIn", "Microphone, keyboard, gamepad or webcam"), LOCTEXT("QuizDur", "4 min"), Settings, FLinearColor(1.f, 0.85f, 0.3f), 60 },
 			{ TEXT("BeatPads"), TEXT("NexoraBeatPadsGameMode"), LOCTEXT("BeatT", "Beat Pads"),
 				LOCTEXT("BeatTag", "Rhythm: hit the pads on the beat of an original training track."),
-				LOCTEXT("BeatDesc", "Rings close onto five pads in time with a 112 BPM track: punch, guard and slip as they land. Perfect within 70 ms; combos multiply the score."),
+				LOCTEXT("BeatDesc", "Glowing notes fly into five pads in time with a 112 BPM track: punch, guard and slip as they land. Perfect within 70 ms; combos multiply the score."),
 				Moves, LOCTEXT("BeatDur", "70 s"), Settings, FLinearColor(1.f, 0.4f, 0.8f), 70 },
 		};
 	}

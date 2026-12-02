@@ -1,6 +1,6 @@
 // Copyright Nexora project. "Beat Pads" (rhythm): an original 112 BPM training track; notes for
-// the left and right punch, the guard and both slips arrive on the beat, shown as rings closing
-// onto five pads. Hit on time: within 70 ms is perfect, within 140 ms good; a note left alone is a
+// the left and right punch, the guard and both slips arrive on the beat, shown as glowing notes
+// flying into five pads. Hit on time: within 70 ms is perfect, within 140 ms good; a note left alone is a
 // miss. The combo multiplies the score. The chart is generated from the track's tempo and a
 // seed (sections from simple to busy). Engine-independent (Nexora.Games.BeatPads.*).
 #pragma once

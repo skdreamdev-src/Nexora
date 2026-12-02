@@ -64,8 +64,9 @@ ABeatPadsRig::ABeatPadsRig()
 		Pads.Add(Pad);
 		for (int32 r = 0; r < RingsPerLane; ++r)
 		{
-			UStaticMeshComponent* Ring = CreatePart(this, Root, *FString::Printf(TEXT("Ring%d_%d"), l, r), EShape::Cylinder, false);
-			Ring->SetRelativeTransform(FTransform(Facing, P + FVector(3.f, 0.f, 0.f), FVector(0.4f, 0.4f, 0.01f)));
+			// A note: a small glowing ball that flies into its pad and arrives on the beat.
+			UStaticMeshComponent* Ring = CreatePart(this, Root, *FString::Printf(TEXT("Note%d_%d"), l, r), EShape::Sphere, false);
+			Ring->SetRelativeScale3D(FVector(0.1f));
 			Ring->SetVisibility(false);
 			Rings.Add(Ring);
 		}
@@ -131,10 +132,10 @@ void ABeatPadsRig::Tick(float DeltaSeconds)
 		}
 		UStaticMeshComponent* Ring = Rings[L * RingsPerLane + Used[L]++];
 		const float Until = FMath::Clamp((N.Time - Shown.SongTime) / ShownLookAhead, 0.f, 1.f);
-		const float D = PadSize(N.Lane) * (1.08f + 1.9f * Until);
-		Ring->SetRelativeScale3D(FVector(D / 100.f, D / 100.f, 0.01f));
+		// From 2.6 m behind the pad straight into its face, arriving exactly when the note is due.
+		Ring->SetRelativeLocation(PadPosition(N.Lane) + FVector(260.f * Until - 2.f, 0.f, 0.f));
 		Ring->SetVisibility(true);
-		ApplySurface(Ring, FLinearColor(0.02f, 0.02f, 0.02f), 0.3f, 0.f, LaneColor(N.Lane) * (50.f + 280.f * (1.f - Until)));
+		ApplySurface(Ring, LaneColor(N.Lane), 0.3f, 0.f, LaneColor(N.Lane) * (120.f + 180.f * (1.f - Until)));
 	}
 	for (int32 l = 0; l < 5; ++l)
 	{
@@ -299,7 +300,7 @@ void ANexoraBeatPadsGameMode::FillHud(FNexoraDrillHud& Out) const
 	const int32 Left = FMath::Max(0, FMath::CeilToInt(S.SongLength - S.SongTime));
 	Out.Title = TEXT("BEAT PADS");
 	Out.Status = FString::Printf(TEXT("0:%02d     %d pts     combo %d     x%d"), Left, S.Score, S.Combo, 1 + FMath::Min(S.Combo / 10, 3));
-	Out.Instructions = TEXT("Hit each pad as its ring closes, on the beat: left / right punch, guard for the top pad, slips for the side pads.");
+	Out.Instructions = TEXT("Hit each pad as its note arrives, on the beat: left / right punch, guard for the top pad, slips for the side pads.");
 	if (S.Phase == EDrillPhase::Running && S.SongTime < Model.GetConfig().CountInBeats * Model.BeatSeconds())
 	{
 		Out.Call = FString::Printf(TEXT("%d"), FMath::Min(Model.GetConfig().CountInBeats, S.Beat + 1));
