@@ -13,8 +13,9 @@ game are original designs.*
 ## Quick start
 
 1. **Watch the guide video:** [Documentation/Video/Nexora_Guide.mp4](Documentation/Video/Nexora_Guide.mp4)
-   (narrated, with captions: how to start, the menus, the controls, a fight, talking to Tobi,
-   each of the other seven games, settings, webcam set-up, troubleshooting).
+   (9 minutes, narrated, with captions: downloading and starting, the camera and how your arms
+   move the gloves, the menus, the moves, a fight, talking to Tobi, each of the other seven
+   games, settings, troubleshooting).
 2. **Play:** download **[Nexora.exe](https://github.com/skdreamdev-src/Nexora/releases/latest/download/Nexora.exe)**
    from the [latest release](https://github.com/skdreamdev-src/Nexora/releases/latest) (about
    1 GB: game, Tobi's voice and the webcam tracker in one file, nothing to install) and
@@ -27,11 +28,12 @@ game are original designs.*
 4. **See the evidence:** [Documentation/EVIDENCE.md](Documentation/EVIDENCE.md): screenshots of
    all eight games and the menus from the packaged build, each test's result, and the video.
 
-![Highlights: the hub, sparring and the seven other games](Documentation/Media/evidence/nexora-highlights.gif)
+![Highlights: the arms follow the player, sparring and the seven other games](Documentation/Media/evidence/nexora-highlights.gif)
 
-*27 seconds from the guide video: the hub, a sparring exchange, then Reflex Lights, Target Range,
-Slip Line, Training Circuit, Goalkeeper, Corner Quiz and Beat Pads. Full video (7 min): click below,
-then Download.*
+*Half a minute from the guide video: a player in front of the camera (computer-made) beside the
+game at the same moment, the boxing moves, a sparring exchange, then Reflex Lights, Target Range,
+Slip Line, Training Circuit, Goalkeeper, Corner Quiz and Beat Pads. Full video (9 min): click
+below, then Download.*
 
 [![Guide video](Documentation/Media/evidence/guide-video-poster.jpg)](Documentation/Video/Nexora_Guide.mp4)
 

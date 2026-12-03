@@ -9,20 +9,22 @@ Development machine: Intel UHD 630 integrated graphics (about 10 FPS), so the vi
 those of the lowest-end setup; no physical webcam or microphone (those inputs were simulated
 through the real software).
 
-## Guide video (7 minutes, narrated, with captions)
+## Guide video (9 minutes, narrated, with captions)
 
 [![Guide video: click to open](Media/evidence/guide-video-poster.jpg)](Video/Nexora_Guide.mp4)
 
-**[Open the video: Documentation/Video/Nexora_Guide.mp4](Video/Nexora_Guide.mp4)** (38 MB).
+**[Open the video: Documentation/Video/Nexora_Guide.mp4](Video/Nexora_Guide.mp4)** (49 MB).
 GitHub cannot play a video stored in a repository inside the page: open the link, then use
 **Download** (or "View raw"). Captions are also in [Nexora_Guide.srt](Video/Nexora_Guide.srt).
-The footage is recorded from the game frame by frame; how it is made:
-[Video/README.md](Video/README.md).
+It shows the current version: download and start, the camera, live arms, the moves, all eight
+games. The arms-follow scenes are recorded live, camera picture and game at the same moment (the
+player in front of the camera is computer-made); the fight and the games are recorded frame by
+frame. How it is made: [Video/README.md](Video/README.md).
 
-Highlights from the video (27 seconds: the hub, a sparring exchange, then each of the other
-seven games):
+Highlights from the video (half a minute: the arms following the player, the boxing moves, a
+sparring exchange, then each of the other seven games):
 
-![Highlights: the hub, sparring and the seven other games](Media/evidence/nexora-highlights.gif)
+![Highlights: the arms follow the player, sparring and the seven other games](Media/evidence/nexora-highlights.gif)
 
 ## The hub: eight games
 
@@ -139,9 +141,10 @@ A player reported that the camera did nothing and the virtual arms did not move 
 were true: the first version recognised only finished moves, needed a calibration that real
 movement never passed (zero events on 20 s of clear footage), and never sent arm positions to the
 game. Now the arms and head follow continuously, with nothing to calibrate. Left: the filmed player
-as the camera sees them, mirrored. Right: the game at the same moment.
+as the camera sees them, mirrored, with the detected arms. Right: the game at the same moment,
+recorded live from the packaged game (Target Range, Beat Pads, the fight, Goalkeeper).
 
-![Filmed player and game side by side: arms down, out, forward, guard, punch, lean, raised](Media/evidence/camera-arms-follow.jpg)
+![Filmed player and game side by side: arms up, guard, punches and a lean](Media/evidence/camera-arms-follow.jpg)
 
 How it was checked: the real tracker watched a film of a player whose true joint positions are known
 (the camera path from picture to pose detection to game, nothing scripted), the real game drew the
@@ -235,7 +238,7 @@ sparring test instead of 689 MB for the Development package.
 | The seven other games, launched from the hub | 7/7 PASS in the editor and 7/7 in the packaged build |
 | Packaged build (Windows, Development, 1026 MB) | every smoke test PASS; no missing-material fallback |
 | Standalone `Nexora.exe` (Shipping + voice + tracker, about 1 GB) | 32/32 PASS through the file, from unpacking to the arms following in all eight games |
-| Guide video | narration transcribed back with Whisper at 1.4 % word error; no clipping |
+| Guide video | the finished film's sound transcribed back with Whisper at 0.8 % word error (101 captions); peak -3.6 dB, no clipping; sound and picture aligned to the frame |
 | Private-string check of every published file | 0 matches |
 
 Full details: [PROJECT_STATUS.md](../PROJECT_STATUS.md). Open items that need people or
@@ -250,6 +253,7 @@ powershell -ExecutionPolicy Bypass -File Scripts\package_game.ps1               
 powershell -ExecutionPolicy Bypass -File Scripts\build_portable.ps1              # standalone Nexora.exe + every test through it
 powershell -ExecutionPolicy Bypass -File Scripts\run_games_smoke_test.ps1        # the seven games in the editor
 powershell -ExecutionPolicy Bypass -File Documentation\Video\capture_footage.ps1 # footage for the video
+powershell -ExecutionPolicy Bypass -File Documentation\Video\capture_moves.ps1 # live recordings: camera beside game
 ```
 
 Screenshots land in `UnrealProject\Saved\Smoke` (editor) or `Packaged\Windows\Nexora\Saved\Smoke`

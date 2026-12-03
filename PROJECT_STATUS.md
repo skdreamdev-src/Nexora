@@ -375,7 +375,7 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
 | UI smoke (real key presses) | PASS: 12 steps; all 8 games listed in the hub |
 | Games smoke (7 games, each launched from the hub) | PASS 7/7 in the editor and 7/7 in the package |
 | Packaged build (Development, 1026 MB) | fight, UI and the 7 games PASS; no default-material fallback |
-| Guide video (7 min, all 8 games) | narration transcribed back at 1.4 % word error; no clipping |
+| Guide video (first version: 7 min, all 8 games) | narration transcribed back at 1.4 % word error; no clipping |
 | Private-string check on tracked files | 0 matches |
 
 ## Standalone build verification (2026-12-02, `Nexora.exe` version 20261202-0751-32cadd73)
@@ -409,6 +409,10 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
   through the standalone file (version 20261202-2108-3ae9dc63, 32/32; 53-57 FPS, worst frame 158 ms).
 - **Published:** release `standalone-2026-12-02b` (SHA-256 41f5a1da...; GitHub's digest matches the
   tested file). The first release `standalone-2026-12-02` has no live arms and is superseded.
+- **Guide video renewed (2026-12-02):** 9 min 21 s, from the current game: download and start of
+  `Nexora.exe`, the camera, live arms beside the camera picture (recorded live, both windows with
+  one clock: `capture_moves.ps1`), the moves, all eight games, the new settings and help. 101
+  captions; the final mix transcribed back at 0.8 % word error; peak -3.6 dB.
 - **Open:** physical webcams, different light and players; depth is an estimate.
 
 ## In progress

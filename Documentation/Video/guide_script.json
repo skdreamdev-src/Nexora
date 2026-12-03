@@ -20,7 +20,24 @@
       },
       "lines": [
         {
-          "text": "Welcome to Nexora. This video shows you how to start the game, and how to play it."
+          "text": "Welcome to Nexora. This video shows you how to start the game, and how to play it with your own arms."
+        }
+      ]
+    },
+    {
+      "id": "intro_move",
+      "visual": {
+        "type": "split",
+        "recording": "move_targets",
+        "film": 1.5,
+        "label": "Your arms move the gloves"
+      },
+      "lines": [
+        {
+          "text": "In Nexora, you are the controller. Your webcam sees you, and the gloves in the game move with your arms."
+        },
+        {
+          "text": "On the left is a player in front of the camera. On the right is the game, at the same moment."
         }
       ]
     },
@@ -41,7 +58,7 @@
           "text": "Nexora has eight games that you play by moving. The main one is boxing: you box against Tobi, a computer boxer who moves, talks, and reacts to you."
         },
         {
-          "text": "You can play with your body and a webcam, or simply with the keyboard."
+          "text": "No webcam? The keyboard or a gamepad works in every game."
         }
       ]
     },
@@ -54,21 +71,27 @@
         "items": [
           {
             "icon": "pc",
-            "text": "This computer and a keyboard",
-            "note": "A gamepad works too",
+            "text": "A PC with Windows 10 or 11",
+            "note": "About 3 GB of free disk space; nothing to install",
             "line": 1
           },
           {
             "icon": "webcam",
             "text": "A webcam",
-            "note": "Optional: punch with your real hands",
+            "note": "Your arms and head move in the game",
             "line": 2
           },
           {
             "icon": "mic",
-            "text": "A microphone",
-            "note": "Optional: talk to Tobi, he answers",
+            "text": "A microphone (optional)",
+            "note": "Talk to Tobi, he answers",
             "line": 3
+          },
+          {
+            "icon": "keyboard",
+            "text": "Or: keyboard, mouse or gamepad",
+            "note": "Every game also works without a webcam",
+            "line": 4
           }
         ]
       },
@@ -77,13 +100,17 @@
           "text": "Here is what you need."
         },
         {
-          "text": "This computer, and a keyboard. A gamepad works too."
+          "text": "A PC with Windows 10 or 11, and about three gigabytes of free space.",
+          "say": "A PC with Windows ten or eleven, and about three gigabytes of free space."
         },
         {
-          "text": "A webcam is optional. With a webcam, you punch with your real hands."
+          "text": "A webcam, so that your arms and your head move in the game."
         },
         {
-          "text": "A microphone is optional. With a microphone, you can talk to Tobi, and he answers."
+          "text": "A microphone is optional. With it, you can talk to Tobi, and he answers."
+        },
+        {
+          "text": "Without a webcam, you can play with the keyboard, the mouse, or a gamepad."
         }
       ]
     },
@@ -95,8 +122,8 @@
       },
       "lines": [
         {
-          "text": "If you play with a webcam, clear a space of about 2 × 2 metres.",
-          "say": "If you play with a webcam, clear a space of about two by two metres."
+          "text": "Clear a space of about 2 × 2 metres.",
+          "say": "Clear a space of about two by two metres."
         },
         {
           "text": "Nothing within arm's reach. You never hit anything: you punch into the air.",
@@ -108,38 +135,85 @@
       ]
     },
     {
-      "id": "start_folder",
-      "chapter": "Start the game",
+      "id": "get_page",
+      "chapter": "Get the game",
       "visual": {
-        "type": "folder",
-        "highlight": [
-          {
-            "line": 1,
-            "row": "Play Nexora.cmd"
-          }
+        "type": "still",
+        "src": "work:release_top.png",
+        "zoom": [
+          1.0,
+          1.04
+        ],
+        "center": [
+          500,
+          300
         ]
       },
       "lines": [
         {
-          "text": "To start Nexora, open the project folder."
-        },
-        {
-          "text": "Double-click the file called Play Nexora."
+          "text": "In your browser, open github.com/skdreamdev-src/Nexora/releases/latest",
+          "say": "In your browser, open the Nexora release page on Git Hub. The address is shown below."
         }
       ]
     },
     {
-      "id": "start_console",
-      "chapter": "Start the game",
+      "id": "get_file",
+      "chapter": "Get the game",
       "visual": {
-        "type": "console"
+        "type": "still",
+        "src": "work:release_assets.png",
+        "zoom": [
+          1.0,
+          1.04
+        ],
+        "center": [
+          500,
+          260
+        ]
       },
       "lines": [
         {
-          "text": "A small window opens. It starts the voice helper, and the webcam helper when a webcam is connected."
+          "text": "Scroll down to Assets, and click Nexora.exe. The file is about one gigabyte.",
+          "say": "Scroll down to: Assets. And click the file, Nexora. It is about one gigabyte.",
+          "box": [
+            50,
+            308,
+            1180,
+            43
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start_exe",
+      "chapter": "Start the game",
+      "visual": {
+        "type": "exe",
+        "steps": [
+          "old",
+          "file",
+          "warning",
+          "unpack",
+          "game"
+        ]
+      },
+      "lines": [
+        {
+          "text": "Do you have an older Nexora? Close it, and delete the old file first."
         },
         {
-          "text": "Then the game starts. When you close the game, the helpers stop by themselves."
+          "text": "Then double-click Nexora.exe.",
+          "say": "Then double click the Nexora file."
+        },
+        {
+          "text": "Windows may warn you, because the file is not signed. Click More info, and then Run anyway.",
+          "say": "Windows may warn you, because the file is not signed. Click: More info. And then: Run anyway."
+        },
+        {
+          "text": "The first start unpacks the game. This takes about a minute. After that, it starts at once."
+        },
+        {
+          "text": "Your camera and Tobi's voice start by themselves. When you close the game, they stop too."
         }
       ]
     },
@@ -254,8 +328,213 @@
       ]
     },
     {
+      "id": "camera_place",
+      "chapter": "Your camera",
+      "visual": {
+        "type": "place"
+      },
+      "lines": [
+        {
+          "text": "The game finds your camera by itself. There is nothing to calibrate."
+        },
+        {
+          "text": "Sit or stand 0.7 to 2.5 metres from the camera.",
+          "say": "Sit or stand between seventy centimetres and two and a half metres from the camera."
+        },
+        {
+          "text": "Your head, your shoulders, and your hands must be in the picture."
+        },
+        {
+          "text": "Have a light in front of you, not behind you."
+        },
+        {
+          "text": "The camera pictures stay on your computer. They are never stored, and never sent."
+        }
+      ]
+    },
+    {
+      "id": "camera_follow",
+      "chapter": "Your camera",
+      "visual": {
+        "type": "split",
+        "recording": "move_beats",
+        "film": 3.3,
+        "label": "Move your arms"
+      },
+      "lines": [
+        {
+          "text": "Now move your arms. Up, down, forward: both gloves follow you, all the time."
+        },
+        {
+          "text": "It works in all eight games, and even in the menus."
+        }
+      ]
+    },
+    {
+      "id": "camera_figure",
+      "chapter": "Your camera",
+      "visual": {
+        "type": "live",
+        "recording": "move_boxing",
+        "film": 1.7,
+        "crop": [
+          640,
+          360,
+          640,
+          360
+        ]
+      },
+      "lines": [
+        {
+          "text": "The small figure at the lower right is you. It shows what the camera sees.",
+          "box": [
+            1124,
+            543,
+            140,
+            104
+          ]
+        },
+        {
+          "text": "The line below it tells you if everything is all right.",
+          "box": [
+            1084,
+            666,
+            182,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camera_messages",
+      "chapter": "Your camera",
+      "visual": {
+        "type": "slide",
+        "heading": "The game helps you",
+        "items": [
+          {
+            "icon": "step",
+            "text": "Step back / Come a little closer",
+            "note": "Your shoulders and hands must fit in the picture",
+            "line": 0
+          },
+          {
+            "icon": "hands",
+            "text": "Raise your hands into the picture",
+            "note": "The camera sees you, but not your hands",
+            "line": 0
+          },
+          {
+            "icon": "light",
+            "text": "Too dark: turn on a light in front of you",
+            "note": "The camera needs light on you",
+            "line": 1
+          },
+          {
+            "icon": "webcam",
+            "text": "No camera found",
+            "note": "Plug one in, or close the app that is using it",
+            "line": 2
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "If the camera cannot see you well, the game says what to do. For example: step back, or raise your hands into the picture."
+        },
+        {
+          "text": "Or: turn on a light."
+        },
+        {
+          "text": "If it finds no camera, plug one in, or close the program that is using it."
+        }
+      ]
+    },
+    {
+      "id": "calibration",
+      "chapter": "Check your moves",
+      "visual": {
+        "type": "live",
+        "recording": "move_menus",
+        "at": 3.0
+      },
+      "lines": [
+        {
+          "text": "To check your moves, open Calibration in the main menu."
+        },
+        {
+          "text": "Raise your right hand: the orange arm must go up.",
+          "at": 21.0,
+          "box": [
+            67,
+            250,
+            199,
+            113
+          ],
+          "crop": [
+            40,
+            225,
+            480,
+            270
+          ]
+        },
+        {
+          "text": "If the blue arm goes up instead, choose Swap left and right.",
+          "box": [
+            67,
+            497,
+            532,
+            32
+          ]
+        },
+        {
+          "text": "Then try your moves. Every move that the camera recognises gets an OK.",
+          "at": 11.2,
+          "box": [
+            60,
+            365,
+            172,
+            77
+          ],
+          "crop": [
+            40,
+            225,
+            480,
+            270
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moves",
+      "chapter": "Your moves",
+      "visual": {
+        "type": "split",
+        "recording": "move_boxing",
+        "film": 8.3
+      },
+      "lines": [
+        {
+          "text": "Guard: hold both hands up, in front of your face.",
+          "label": "Guard",
+          "film": 8.5,
+          "hold": 1.7
+        },
+        {
+          "text": "Punch: quickly stretch one arm towards the screen, and pull it back.",
+          "label": "Punch",
+          "film": 10.6
+        },
+        {
+          "text": "Slip: lean your upper body to the left or to the right, and the punch misses you.",
+          "label": "Slip",
+          "film": 15.6
+        }
+      ]
+    },
+    {
       "id": "keys",
-      "chapter": "Controls",
+      "chapter": "Keyboard and gamepad",
       "visual": {
         "type": "keys",
         "steps": [
@@ -294,18 +573,13 @@
           {
             "line": 5,
             "keys": [],
-            "label": "Webcam: punch at the screen, both hands up to guard, lean to slip"
-          },
-          {
-            "line": 6,
-            "keys": [],
             "label": "Gamepad: shoulder buttons punch, left trigger guards, D-pad slips"
           }
         ]
       },
       "lines": [
         {
-          "text": "These are the controls for the fight."
+          "text": "Without a webcam, use these keys."
         },
         {
           "text": "Q punches with your left hand. E punches with your right hand.",
@@ -321,9 +595,6 @@
         {
           "text": "P pauses the game. T lets you type to Tobi, and V is push-to-talk.",
           "say": "P pauses the game. T lets you type to Tobi, and V is push to talk."
-        },
-        {
-          "text": "With a webcam, use your body: punch at the screen, raise both hands to guard, and lean to slip."
         },
         {
           "text": "A gamepad works too: the shoulder buttons punch, the left trigger guards, and the D-pad slips.",
@@ -369,7 +640,7 @@
           "say": "Watch Tobi carefully. Before he punches, his glove glows, and the screen says, incoming."
         },
         {
-          "text": "When you see the warning, raise your guard, or slip to the side.",
+          "text": "When you see the warning, raise your guard, or slip to the side. With a webcam, you get a little more time.",
           "anchor": {
             "cue": "SFX_PlayerBlock",
             "nth": 1,
@@ -611,6 +882,21 @@
       ]
     },
     {
+      "id": "games_move",
+      "chapter": "The other games",
+      "visual": {
+        "type": "split",
+        "recording": "move_keeper",
+        "film": 9.0,
+        "label": "Seven more games"
+      },
+      "lines": [
+        {
+          "text": "The other seven games use the same moves: punch, guard, and slip."
+        }
+      ]
+    },
+    {
       "id": "g_reflex",
       "chapter": "The other games",
       "visual": {
@@ -823,64 +1109,47 @@
             530,
             38
           ]
-        },
-        {
-          "text": "Further down, you can make subtitles bigger, reduce flashes, and reduce camera movement."
         }
       ]
     },
     {
-      "id": "calibration",
-      "chapter": "Webcam set-up",
+      "id": "settings_camera",
+      "chapter": "Settings",
       "visual": {
-        "type": "still",
-        "src": "smoke:NexoraUi_Calibration.png",
-        "zoom": [
-          1.0,
-          1.06
-        ],
-        "center": [
-          330,
-          360
-        ]
+        "type": "live",
+        "recording": "move_menus",
+        "at": 53.0
       },
       "lines": [
         {
-          "text": "If you have a webcam, open Calibration before your first fight.",
+          "text": "Further down, under Gameplay, are the camera settings."
+        },
+        {
+          "text": "Swap left and right helps if your left arm moves the right glove.",
+          "at": 59.2,
           "box": [
-            60,
-            212,
-            550,
-            66
+            66,
+            320,
+            526,
+            34
           ]
         },
         {
-          "text": "Stand 1.5 to 2.5 metres from the camera, with your face and both hands in view.",
-          "say": "Stand one and a half to two and a half metres from the camera, with your face and both hands in view.",
+          "text": "Under Graphics, Automatic fits the picture to your computer. If the game stutters, choose Low.",
           "box": [
-            60,
-            244,
-            500,
-            20
+            66,
+            421,
+            526,
+            34
           ]
         },
         {
-          "text": "Hold your guard still while it calibrates. Then try each move until all five are ticked.",
+          "text": "You can also make the subtitles bigger, and reduce flashes.",
           "box": [
-            60,
-            302,
-            172,
-            76
-          ]
-        },
-        {
-          "text": "To test the microphone, say \"Hello Tobi\".",
-          "say": "To test the microphone, say: Hello, Tobi.",
-          "box": [
-            60,
-            385,
-            548,
-            54
+            66,
+            484,
+            526,
+            106
           ]
         }
       ]
@@ -893,34 +1162,40 @@
         "heading": "If something does not work",
         "items": [
           {
-            "icon": "sound",
-            "text": "No sound?",
-            "note": "Click on the game window: Windows mutes games in the background",
+            "icon": "webcam",
+            "text": "The arms do not follow you?",
+            "note": "Read the message at the lower right; close other programs that use the camera",
             "line": 1
           },
           {
-            "icon": "mic",
-            "text": "Tobi does not hear you?",
-            "note": "Settings > Microphone: On, and start with Play Nexora",
+            "icon": "lock",
+            "text": "Still not? Allow the camera in Windows",
+            "note": "Windows Settings > Privacy & security > Camera > desktop apps",
             "line": 2
           },
           {
-            "icon": "webcam",
-            "text": "The webcam does not react?",
-            "note": "Open Calibration: check the light and your distance",
+            "icon": "swap",
+            "text": "Left and right are swapped?",
+            "note": "Settings > Gameplay > Swap left and right",
             "line": 3
           },
           {
             "icon": "pc",
-            "text": "The game is slow?",
-            "note": "This PC has basic graphics; a gaming PC runs it smoothly",
+            "text": "The game stutters?",
+            "note": "Settings > Graphics > Picture quality: Low",
             "line": 4
           },
           {
-            "icon": "book",
-            "text": "Everything in writing",
-            "note": "Documentation > User_Guide.md",
+            "icon": "sound",
+            "text": "No sound?",
+            "note": "Click on the game window: Windows mutes games in the background",
             "line": 5
+          },
+          {
+            "icon": "mic",
+            "text": "Tobi does not hear you?",
+            "note": "Settings > Microphone: On",
+            "line": 6
           }
         ]
       },
@@ -929,19 +1204,54 @@
           "text": "If something does not work, try this."
         },
         {
+          "text": "The arms do not follow you? Read the message at the lower right, and close other programs that use the camera."
+        },
+        {
+          "text": "In the Windows settings, under Privacy and Camera, allow desktop apps to use it."
+        },
+        {
+          "text": "Left and right are swapped? Turn on Swap left and right."
+        },
+        {
+          "text": "Does the game stutter? Choose the picture quality Low."
+        },
+        {
           "text": "No sound? Click on the game window. Windows mutes games in the background."
         },
         {
-          "text": "Tobi does not hear you? Turn the microphone on in Settings, and start the game with Play Nexora."
+          "text": "Tobi does not hear you? Turn the microphone on in Settings."
+        }
+      ]
+    },
+    {
+      "id": "more_help",
+      "chapter": "If something does not work",
+      "visual": {
+        "type": "slide",
+        "heading": "Everything in writing",
+        "items": [
+          {
+            "icon": "book",
+            "text": "The user guide",
+            "note": "github.com/skdreamdev-src/Nexora > Documentation > User_Guide.md",
+            "line": 0
+          },
+          {
+            "icon": "disk",
+            "text": "The camera program's log",
+            "note": "%LOCALAPPDATA%\\Nexora\\Logs\\tracker.log",
+            "line": 1
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "The full user guide is on the Nexora page on GitHub, in the Documentation folder.",
+          "say": "The full user guide is on the Nexora page on Git Hub, in the Documentation folder."
         },
         {
-          "text": "The webcam does not react? Open Calibration, and check the light and your distance."
-        },
-        {
-          "text": "The game is slow? This computer has basic graphics. A gaming PC runs it smoothly."
-        },
-        {
-          "text": "The full written guide is in the Documentation folder. It is called User Guide."
+          "text": "If the camera still does not work, the file tracker.log tells you why.",
+          "say": "If the camera still does not work, the file, tracker log, tells you why."
         }
       ]
     },
@@ -950,14 +1260,14 @@
       "visual": {
         "type": "title",
         "title": "Have fun!",
-        "subtitle": "Double-click Play Nexora  >  choose a game",
+        "subtitle": "Double-click Nexora.exe  >  choose a game  >  move",
         "bg": {
           "still": "smoke:NexoraUi_Hub.png"
         }
       },
       "lines": [
         {
-          "text": "That's it. Double-click Play Nexora, choose a game, and have fun. Take breaks, and stay safe."
+          "text": "That's it. Start Nexora, choose a game, and move. Have fun, take breaks, and stay safe."
         }
       ]
     },
@@ -965,12 +1275,13 @@
       "id": "credits",
       "visual": {
         "type": "credits",
-        "seconds": 5.0,
+        "seconds": 7.0,
         "text": [
           "Music: \"Exit the Premises\" and \"Limit 70\" by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0",
           "Beat Pads track, whistle and quiz chimes: synthesized for Nexora",
           "Narration: Kokoro-82M text-to-speech (Apache-2.0)   Font: Roboto (Apache-2.0)",
-          "Footage: recorded from the game frame by frame (Documentation/Video)"
+          "Player in front of the camera: computer-made with MakeHuman (CC0), not a real person",
+          "Footage: recorded from the game, live beside the camera or frame by frame (Documentation/Video)"
         ]
       },
       "lines": []

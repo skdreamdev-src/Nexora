@@ -12,7 +12,7 @@
   Needs the packaged game (Scripts\package_game.ps1).
 #>
 [CmdletBinding()]
-param([string[]]$Clips = @("fight", "drill", "range", "slip", "circuit", "keeper", "quiz", "beat"), [int]$TimeoutMinutes = 40)
+param([string[]]$Clips = @("fight", "drill", "range", "slip", "circuit", "keeper", "quiz", "beat"), [int]$TimeoutMinutes = 60)
 
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -23,7 +23,7 @@ $shots = Join-Path $saved "Screenshots"
 $work = Join-Path $PSScriptRoot "Work"
 
 $common = @("-NoNexoraTracking", "-windowed", "-ResX=1280", "-ResY=720", "-nosound", "-nosplash", "-unattended",
-            "-dumpmovie", "-UseFixedTimeStep", "-FPS=30", "-NexoraCueLog")
+            "-dumpmovie", "-UseFixedTimeStep", "-FPS=30", "-NexoraCueLog", "-NexoraGraphics=2")  # High: these clips are not recorded in real time
 $modes = @{
     fight = @("-NexoraSmokeTest")
     drill = @("-NexoraDrillSmoke", "-NexoraHubLaunch=ReflexLights", "-NoNexoraVoice")

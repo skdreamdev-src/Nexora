@@ -2,7 +2,8 @@
 
     MotionTracking\\.venv\\Scripts\\python Documentation\\Video\\make_guide_video.py [--preview N]
 
-Needs: ffmpeg on PATH; the narration (render_narration.py); the footage (capture_footage.ps1);
+Needs: ffmpeg on PATH; the narration (render_narration.py); the footage (capture_footage.ps1); the
+camera recordings (capture_moves.ps1 and prepare_moves.py); the release page pictures (Work/stills);
 the packaged game's smoke-test screenshots (Scripts/package_game.ps1) and the voice smoke
 screenshot (Scripts/run_voice_smoke_test.ps1); the built game audio (AudioAssets/build_audio.py).
 
@@ -44,7 +45,8 @@ FONTS = Path("C:/Program Files/Epic Games/UE_5.8/Engine/Content/Slate/Fonts")
 EMOJI = Path("C:/Windows/Fonts/seguiemj.ttf")
 ICONS = {"pc": "\U0001F4BB", "webcam": "\U0001F4F7", "mic": "\U0001F3A4", "keyboard": "\u2328", "speech": "\U0001F4AC",
          "mood": "\U0001F620", "sound": "\U0001F50A", "book": "\U0001F4D6", "person": "\U0001F9CD",
-         "gamepad": "\U0001F3AE"}
+         "gamepad": "\U0001F3AE", "light": "\U0001F4A1", "swap": "\U0001F504", "disk": "\U0001F4BE", "step": "\U0001F463",
+         "hands": "\U0001F64C", "lock": "\U0001F512"}
 # The game's default mix (UNexoraUserSettings defaults, master 0.9).
 MIX = {"music": 0.9 * 0.6, "ambience": 0.9 * 0.8, "voice": 0.9 * 1.0, "effects": 0.9 * 0.9, "ui": 0.9 * 0.7}
 
@@ -83,7 +85,7 @@ def wrap(text: str, f: ImageFont.FreeTypeFont, width: int) -> list[str]:
 def source_path(ref: str) -> Path:
     kind, name = ref.split(":", 1)
     base = {"smoke": ROOT / "Packaged/Windows/Nexora/Saved/Smoke", "smoke-editor": ROOT / "UnrealProject/Saved/Smoke",
-            "media": ROOT / "Documentation/Media"}[kind]
+            "media": ROOT / "Documentation/Media", "work": WORK / "stills"}[kind]
     return base / name
 
 
@@ -233,6 +235,37 @@ class Clip:
         return out
 
 
+class Recording:
+    """The camera picture and the game, recorded at the same moments (capture_moves.ps1).
+
+    film.json (prepare_moves.py) holds for every recorded frame which moment of the test film the
+    camera window showed, so that a segment can ask for a movement by its time in the film.
+    """
+
+    def __init__(self, name: str):
+        d = WORK / name
+        self.game = sorted((d / "game").glob("*.jpg"))
+        self.cam = sorted((d / "cam").glob("*.jpg"))
+        self.film = json.loads((d / "film.json").read_text())
+        n = min(len(self.game), len(self.cam), len(self.film))
+        if n == 0:
+            raise FileNotFoundError(f"no recording {name}: run Documentation/Video/capture_moves.ps1")
+        self.game, self.cam, self.film = self.game[:n], self.cam[:n], self.film[:n]
+        print(f"recording {name}: {n} frames ({n / FPS:.1f} s)")
+
+    def start(self, film_t: float) -> float:
+        """Recording time at which the film reaches film_t (the first time it is played from there)."""
+        for i in range(1, len(self.film)):
+            if self.film[i - 1] < film_t <= self.film[i] and self.film[i] - self.film[i - 1] < 0.5:
+                return i / FPS
+        raise ValueError(f"film time {film_t} not in the recording")
+
+    @lru_cache(maxsize=32)
+    def pair(self, i: int):
+        i = min(max(i, 0), len(self.game) - 1)
+        return Image.open(self.cam[i]).convert("RGB"), Image.open(self.game[i]).convert("RGB")
+
+
 # ----------------------------------------------------------------------------- drawing
 
 def draw_box(ov: ImageDraw.ImageDraw, box, k: float, pulse: float, transform) -> None:
@@ -295,6 +328,7 @@ class Renderer:
         self.script = script
         self.narr = narration
         self.clips: dict[str, Clip] = {}
+        self.recordings: dict[str, Recording] = {}
         self.bg = background()
         self.caps: dict[str, Image.Image] = {}
 
@@ -302,6 +336,11 @@ class Renderer:
         if name not in self.clips:
             self.clips[name] = Clip(name)
         return self.clips[name]
+
+    def recording(self, name: str) -> Recording:
+        if name not in self.recordings:
+            self.recordings[name] = Recording(name)
+        return self.recordings[name]
 
     # --- picture sources -----------------------------------------------------------------
     def game_frame(self, img: Image.Image, zoom=1.0, center=(640, 360), crop=None):
@@ -339,11 +378,17 @@ class Renderer:
             z0, z1 = v.get("zoom", [1.0, 1.0])
             z = z0 + (z1 - z0) * ease(t / max(st["dur"], 0.01))
             return self.game_frame(st["img"], z, tuple(v.get("center", [640, 360])), v.get("crop"))
+        if kind == "split":
+            return self.split(seg, st, t, line_i, line_t), None
+        if kind == "live":  # the game window of a recording, full size
+            rec = self.recording(v["recording"])
+            crop = st["lines"][line_i][3].get("crop", v.get("crop")) if line_i >= 0 else v.get("crop")
+            return self.game_frame(rec.pair(int(round(st["rec_time"](t) * FPS)))[1], crop=crop)
         if kind == "title":
             return self.title(seg, st, t), None
         if kind == "credits":
             return self.credits(v, st), None
-        builder = {"slide": self.slide, "space": self.space, "folder": self.folder, "console": self.console, "keys": self.keys}[kind]
+        builder = {"slide": self.slide, "space": self.space, "exe": self.exe, "place": self.place, "keys": self.keys}[kind]
         return builder(seg, st, t, line_i, line_t), None
 
     def title(self, seg, st, t):
@@ -407,12 +452,12 @@ class Renderer:
             emoji(im, it["icon"], 84, y + (ih - es) // 2 - 4, es)
             d = ImageDraw.Draw(im, "RGBA")
             tx = 84 + es + 30
-            big = font("Bold", 34 if ih >= 90 else 28)
-            small = font("Regular", 25 if ih >= 90 else 21)
+            big = font("Bold", 34 if ih >= 90 else 26)
+            small = font("Regular", 25 if ih >= 90 else 20)
             col = tuple(int(c * k) for c in TEXT)
             if it.get("note"):
-                d.text((tx, y + ih * 0.16), it["text"], font=big, fill=col)
-                d.text((tx, y + ih * 0.56), it["note"], font=small, fill=tuple(int(c * k) for c in DIM))
+                d.text((tx, y + ih * (0.16 if ih >= 90 else 0.11)), it["text"], font=big, fill=col)
+                d.text((tx, y + ih * (0.56 if ih >= 90 else 0.53)), it["note"], font=small, fill=tuple(int(c * k) for c in DIM))
             else:
                 d.text((tx, y + (ih - big.size) / 2 - 4), it["text"], font=big, fill=col)
         return im
@@ -449,75 +494,196 @@ class Renderer:
             y += 26
         return im
 
-    def folder(self, seg, st, t, line_i, line_t):
-        if "rows" not in st:
-            names = sorted(p.name for p in ROOT.iterdir() if not p.name.startswith(".") and p.is_dir())
-            files = sorted(p.name for p in ROOT.iterdir() if not p.name.startswith(".") and p.is_file() and p.suffix in (".cmd", ".md"))
-            st["rows"] = [(n, True) for n in names] + [(n, False) for n in files]
+    def split(self, seg, st, t, line_i, line_t):
+        """Camera picture (left) and game (right) at the same moment."""
+        v = seg["visual"]
         im = slide_canvas()
         d = ImageDraw.Draw(im, "RGBA")
-        heading(d, "Start the game")
-        wx, wy, ww = 150, 140, 820
-        rows = st["rows"]
-        rh = min(34, (CH - wy - 70) // (len(rows) + 1))
-        wh = 50 + rh * len(rows) + 16
-        d.rounded_rectangle((wx, wy, wx + ww, wy + wh), radius=10, fill=(236, 238, 242), outline=(90, 96, 110), width=2)
-        d.rounded_rectangle((wx, wy, wx + ww, wy + 42), radius=10, fill=(214, 218, 226))
-        d.rectangle((wx, wy + 30, wx + ww, wy + 42), fill=(214, 218, 226))
-        d.text((wx + 18, wy + 9), "\U0001F4C1", font=emoji_font(22), embedded_color=True)
-        d.text((wx + 52, wy + 10), "Nexora  (the project folder)", font=font("Medium", 21), fill=(30, 34, 42))
-        target = None
-        for h in seg["visual"].get("highlight", []):
-            if line_i >= h["line"]:
-                target = h["row"]
-        for n, (name, is_dir) in enumerate(rows):
-            y = wy + 50 + n * rh
-            if name == target:
-                k = ease(line_t / 0.4) if line_i == seg["visual"]["highlight"][-1]["line"] else 1.0
-                d.rectangle((wx + 6, y - 2, wx + ww - 6, y + rh - 4), fill=(0, 150, 200, int(90 * k)), outline=(0, 120, 180, int(255 * k)))
-            ic = "\U0001F4C1" if is_dir else ("\u2699\ufe0f" if name.endswith(".cmd") else "\U0001F4C4")
-            d.text((wx + 18, y), ic, font=emoji_font(max(14, rh - 14)), embedded_color=True)
-            d.text((wx + 52, y + 2), name[:-4] if name.endswith(".cmd") else name,
-                   font=font("Bold" if name == target else "Regular", max(14, rh - 14)), fill=(25, 28, 36))
-            if name == target:
-                # The mouse pointer and a double-click ripple.
-                mx, my = wx + 260, y + rh // 2
-                ph = (line_t % 1.6) / 1.6
-                for rr in (ph * 26, ((ph + 0.5) % 1) * 26):
-                    d.ellipse((mx - rr, my - rr, mx + rr, my + rr), outline=(0, 120, 200, int(220 * (1 - rr / 26))), width=3)
-                pts = [(mx, my), (mx, my + 26), (mx + 7, my + 20), (mx + 12, my + 31), (mx + 17, my + 29), (mx + 12, my + 18), (mx + 21, my + 18)]
-                d.polygon(pts, fill=(255, 255, 255), outline=(0, 0, 0))
-                d.text((wx + ww + 24, y - 6), "double-click", font=font("Bold", 28), fill=WARM)
+        i = int(round(st["rec_time"](t) * FPS))
+        cam, game = self.recording(v["recording"]).pair(i)
+        h, lw, rw, x0, gap = 398, 365, 707, 17, 14
+        y0 = 118
+        k = cam.width / 640.0
+        ImageDraw.Draw(cam).rectangle((0, 0, int(170 * k), int(34 * k)), fill=cam.getpixel((int(200 * k), int(18 * k))))  # the window's status text
+        cam = cam.crop((int(100 * k), 0, int(540 * k), cam.height)).resize((lw, h), Image.BILINEAR)
+        game = game.resize((rw, h), Image.BILINEAR)
+        im.paste(cam, (x0, y0))
+        im.paste(game, (x0 + lw + gap, y0))
+        d.rectangle((x0 - 1, y0 - 1, x0 + lw, y0 + h), outline=(*WARM, 255), width=2)
+        d.rectangle((x0 + lw + gap - 1, y0 - 1, x0 + lw + gap + rw, y0 + h), outline=(*ACCENT, 255), width=2)
+        label = v.get("label", "")
+        lt = t
+        if line_i >= 0 and st["lines"][line_i][3].get("label"):
+            label, lt = st["lines"][line_i][3]["label"], line_t
+        if label:
+            a2 = ease(lt / 0.3)
+            f = font("Bold", 46)
+            d.text(((CW - f.getlength(label)) / 2, 30), label, font=f, fill=tuple(int(c * a2 + 16 * (1 - a2)) for c in WARM))
+        f = font("Medium", 25)
+        for text, x, w, col in (("What the camera sees", x0, lw, WARM), ("What you see in the game", x0 + lw + gap, rw, ACCENT)):
+            d.text((x + (w - f.getlength(text)) / 2, y0 + h + 14), text, font=f, fill=col)
+        f = font("Regular", 18)
+        note = "Recorded live, both pictures at the same moment. The player on the left is computer-made."
+        d.text(((CW - f.getlength(note)) / 2, CH - 46), note, font=f, fill=DIM)
         return im
 
-    def console(self, seg, st, t, line_i, line_t):
-        if "text" not in st:
-            p = WORK / "launcher_output.txt"
-            st["text"] = p.read_text(encoding="utf-8").splitlines() if p.exists() else ["  N E X O R A"]
+    def pointer(self, d, mx, my, line_t):
+        ph = (line_t % 1.6) / 1.6
+        for rr in (ph * 26, ((ph + 0.5) % 1) * 26):
+            d.ellipse((mx - rr, my - rr, mx + rr, my + rr), outline=(0, 120, 200, int(220 * (1 - rr / 26))), width=3)
+        pts = [(mx, my), (mx, my + 26), (mx + 7, my + 20), (mx + 12, my + 31), (mx + 17, my + 29), (mx + 12, my + 18), (mx + 21, my + 18)]
+        d.polygon(pts, fill=(255, 255, 255), outline=(0, 0, 0))
+
+    def exe(self, seg, st, t, line_i, line_t):
+        """Starting Nexora.exe: the downloads folder, the Windows warning (drawn), the unpacking window."""
         im = slide_canvas()
         d = ImageDraw.Draw(im, "RGBA")
         heading(d, "Start the game")
-        wx, wy, ww, wh = 110, 140, 900, 400
-        d.rounded_rectangle((wx, wy, wx + ww, wy + wh), radius=8, fill=(12, 12, 12), outline=(70, 70, 80), width=2)
-        d.rectangle((wx + 2, wy + 2, wx + ww - 2, wy + 34), fill=(32, 32, 36))
-        d.text((wx + 14, wy + 7), "Play Nexora", font=font("Regular", 19), fill=(200, 200, 205))
-        mono = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 19)
-        shown = int(max(0.0, t - 0.5) * 9)  # lines appear one by one
-        y = wy + 48
-        for n, ln in enumerate(st["text"][:shown]):
-            col = (0, 230, 255) if "N E X O R A" in ln else ((120, 230, 140) if ln.startswith("Starting") else (205, 205, 205))
-            for part in wrap(ln, mono, ww - 40) or [""]:
-                d.text((wx + 18, y), part, font=mono, fill=col)
-                y += 25
-        if shown >= len(st["text"]) and line_i >= 1:
-            # The game window comes up over the console.
+        steps = seg["visual"]["steps"]  # line index -> what to show
+        step = steps[max(0, min(line_i, len(steps) - 1))]
+        if step in ("old", "file"):
+            wx, wy, ww, wh = 150, 150, 820, 330
+            d.rounded_rectangle((wx, wy, wx + ww, wy + wh), radius=10, fill=(236, 238, 242), outline=(90, 96, 110), width=2)
+            d.rounded_rectangle((wx, wy, wx + ww, wy + 48), radius=10, fill=(214, 218, 226))
+            d.rectangle((wx, wy + 34, wx + ww, wy + 48), fill=(214, 218, 226))
+            d.text((wx + 18, wy + 10), "\U0001F4C1", font=emoji_font(24), embedded_color=True)
+            d.text((wx + 56, wy + 11), "Downloads", font=font("Medium", 23), fill=(30, 34, 42))
+            if "icon" not in st:
+                st["icon"] = Image.open(ROOT / "Scripts/portable/Nexora.ico").convert("RGBA").resize((88, 88), Image.LANCZOS)
+            rows = [("Nexora.exe", "the new version, about 1 GB", False)]
+            if step == "old":
+                rows.append(("Nexora.exe", "an older version: close it, then delete it", True))
+            for n, (name, note, old) in enumerate(rows):
+                k = ease(line_t / 0.4) if old else 1.0
+                y = wy + 72 + n * 122
+                if step == "file":
+                    d.rectangle((wx + 10, y - 8, wx + ww - 10, y + 96), fill=(0, 150, 200, 80), outline=(0, 120, 180, 255))
+                icon = st["icon"] if not old else Image.blend(st["icon"], Image.new("RGBA", st["icon"].size, (236, 238, 242, 0)), 0.45)
+                im.paste(icon, (wx + 28, y), icon)
+                d = ImageDraw.Draw(im, "RGBA")
+                col = (25, 28, 36) if not old else (150, 60, 60)
+                d.text((wx + 140, y + 12), name, font=font("Bold", 32), fill=(*col, int(255 * k)))
+                d.text((wx + 140, y + 54), note, font=font("Regular", 23), fill=(*((90, 96, 110) if not old else (150, 60, 60)), int(255 * k)))
+                if old:
+                    d.line((wx + 138, y + 34, wx + 320, y + 34), fill=(190, 40, 40, int(255 * k)), width=4)
+            if step == "file":
+                self.pointer(d, wx + 250, wy + 150, line_t)
+                f = font("Bold", 32)
+                d.text(((CW - f.getlength("double-click")) / 2, wy + wh + 30), "double-click", font=f, fill=WARM)
+            return im
+        if step == "warning":
+            # A drawing of the Windows dialog, in its two stages.
+            wx, wy, ww, wh = 260, 130, 600, 420
+            second = line_t > 2.6
+            d.rectangle((wx, wy, wx + ww, wy + wh), fill=(0, 103, 184))
+            d.text((wx + 40, wy + 40), "Windows protected your PC", font=font("Bold", 34), fill=(255, 255, 255))
+            y = wy + 110
+            for part in wrap("Microsoft Defender SmartScreen prevented an unrecognized app from starting.", font("Regular", 23), ww - 80):
+                d.text((wx + 40, y), part, font=font("Regular", 23), fill=(255, 255, 255))
+                y += 32
+            if not second:
+                f = font("Medium", 25)
+                d.text((wx + 40, y + 8), "More info", font=f, fill=(255, 255, 255))
+                d.line((wx + 40, y + 40, wx + 40 + f.getlength("More info"), y + 40), fill=(255, 255, 255), width=2)
+                draw_box(d, (wx + 30, y, f.getlength("More info") + 20, 46), 1.0, 0.5 + 0.5 * math.sin(t * 5), lambda a, b: (a, b))
+                self.pointer(d, wx + 110, y + 30, line_t)
+            else:
+                d.text((wx + 40, y + 8), "App:  Nexora.exe", font=font("Regular", 23), fill=(255, 255, 255))
+                d.text((wx + 40, y + 42), "Publisher:  Unknown publisher", font=font("Regular", 23), fill=(255, 255, 255))
+                f = font("Medium", 24)
+                for label, bx in (("Run anyway", wx + ww - 400), ("Don't run", wx + ww - 205)):
+                    d.rectangle((bx, wy + wh - 80, bx + 170, wy + wh - 28), fill=(0, 103, 184), outline=(255, 255, 255), width=2)
+                    d.text((bx + (170 - f.getlength(label)) / 2, wy + wh - 70), label, font=f, fill=(255, 255, 255))
+                draw_box(d, (wx + ww - 400, wy + wh - 80, 170, 52), 1.0, 0.5 + 0.5 * math.sin(t * 5), lambda a, b: (a, b))
+                self.pointer(d, wx + ww - 330, wy + wh - 50, line_t)
+            f = font("Regular", 18)
+            d.text(((CW - f.getlength("A drawing: the real window may look a little different")) / 2, CH - 46),
+                   "A drawing: the real window may look a little different", font=f, fill=DIM)
+            return im
+        # "unpack": the real first-start window; then the game comes up.
+        if step == "unpack":
+            if "unpack" not in st:
+                w = Image.open(source_path("media:evidence/portable-first-start.png")).convert("RGB")
+                st["unpack"] = w.resize((w.width * 8 // 5, w.height * 8 // 5), Image.LANCZOS)
+            u = st["unpack"]
+            ux, uy = (CW - u.width) // 2, 230
+            k = ease(line_t / 0.4)
+            im.paste(Image.blend(Image.new("RGB", u.size, (14, 18, 26)), u, k), (ux, uy))
+            d.rectangle((ux - 2, uy - 2, ux + u.width + 1, uy + u.height + 1), outline=(*ACCENT, int(255 * k)), width=2)
+        else:
             k = ease(line_t / 0.6)
-            g = st.setdefault("game", Image.open(source_path("smoke:NexoraUi_Hub.png")).convert("RGB").resize((560, 315), Image.LANCZOS))
-            gx, gy = wx + ww - 470, int(wy + 150 + 30 * (1 - k))
-            mask = Image.new("L", g.size, int(255 * k))
-            im.paste(g, (gx, gy), mask)
+            g = st.setdefault("hub", Image.open(source_path("smoke:NexoraUi_Hub.png")).convert("RGB").resize((800, 450), Image.LANCZOS))
+            gx, gy = (CW - 800) // 2, int(135 + 30 * (1 - k))
+            im.paste(g, (gx, gy), Image.new("L", g.size, int(255 * k)))
             d = ImageDraw.Draw(im, "RGBA")
-            d.rectangle((gx - 1, gy - 1, gx + 560, gy + 315), outline=(*ACCENT, int(255 * k)), width=2)
+            d.rectangle((gx - 2, gy - 2, gx + 801, gy + 451), outline=(*WARM, int(255 * k)), width=2)
+        return im
+
+    def place(self, seg, st, t, line_i, line_t):
+        """Where to sit or stand: side view with the distance, and what must be in the picture."""
+        im = slide_canvas()
+        d = ImageDraw.Draw(im, "RGBA")
+        heading(d, "Your camera")
+
+        def shown(line):
+            return ease((t - st["line_starts"][line] + 0.1) / 0.45) if line < len(st["line_starts"]) else 0.0
+
+        # Side view: a screen with a webcam, the player, the distance.
+        fy = 520
+        d.line((60, fy, 560, fy), fill=(70, 82, 100), width=3)
+        d.rectangle((90, 400, 104, 486), fill=(60, 70, 88))
+        d.rectangle((70, 486, 170, 494), fill=(60, 70, 88))
+        for x in (78, 158):
+            d.line((x, 494, x, fy), fill=(60, 70, 88), width=5)
+        d.rectangle((96, 318, 108, 408), fill=(40, 46, 58), outline=(120, 130, 150), width=2)
+        d.ellipse((92, 300, 112, 320), fill=(0, 170, 210), outline=(230, 240, 250), width=2)
+        k = shown(1)
+        if k > 0:
+            px = 420
+            col = (*TEXT, int(255 * k))
+            d.ellipse((px - 22, 290, px + 22, 334), outline=col, width=5)
+            d.line((px, 334, px, 430), fill=col, width=6)
+            d.line((px, 430, px - 14, fy), fill=col, width=6)
+            d.line((px, 430, px + 14, fy), fill=col, width=6)
+            d.line((px, 356, px - 46, 392), fill=col, width=6)
+            d.line((px - 46, 392, px - 78, 350), fill=col, width=6)
+            d.polygon([(112, 310), (px + 10, 270), (px + 10, 470)], fill=(0, 216, 255, int(30 * k)))
+            d.line((112, 556, px, 556), fill=(*WARM, int(255 * k)), width=3)
+            for x, s2 in ((112, 1), (px, -1)):
+                d.line((x, 556, x + 12 * s2, 549), fill=(*WARM, int(255 * k)), width=3)
+                d.line((x, 556, x + 12 * s2, 563), fill=(*WARM, int(255 * k)), width=3)
+            f = font("Bold", 26)
+            d.text((112 + (px - 112 - f.getlength("0.7 - 2.5 m")) / 2, 566), "0.7 - 2.5 m", font=f, fill=(*WARM, int(255 * k)))
+        k = shown(3)
+        if k > 0:
+            emoji(im, "light", 56, 196, 60)
+            d = ImageDraw.Draw(im, "RGBA")
+            for ang in range(-10, 60, 14):
+                x, y = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+                d.line((126 + 10 * x, 232 + 10 * y, 126 + 80 * x, 232 + 80 * y), fill=(*WARM, int(170 * k)), width=3)
+        # What the camera must see.
+        k = shown(2)
+        if k > 0:
+            x0, y0, w, h = 640, 150, 400, 300
+            d.rectangle((x0, y0, x0 + w, y0 + h), fill=(26, 34, 48, int(255 * k)), outline=(*ACCENT, int(255 * k)), width=3)
+            cx = x0 + w // 2
+            col = (*TEXT, int(255 * k))
+            d.ellipse((cx - 30, y0 + 40, cx + 30, y0 + 106), outline=col, width=5)
+            d.line((cx - 74, y0 + 140, cx + 74, y0 + 140), fill=col, width=6)
+            d.line((cx - 74, y0 + 140, cx - 46, y0 + 298), fill=col, width=5)
+            d.line((cx + 74, y0 + 140, cx + 46, y0 + 298), fill=col, width=5)
+            for s2, c2 in ((-1, (90, 190, 255)), (1, (255, 160, 70))):
+                d.line((cx + s2 * 74, y0 + 140, cx + s2 * 122, y0 + 232), fill=(*c2, int(255 * k)), width=8)
+                d.line((cx + s2 * 122, y0 + 232, cx + s2 * 96, y0 + 150), fill=(*c2, int(255 * k)), width=8)
+                d.ellipse((cx + s2 * 96 - 16, y0 + 122, cx + s2 * 96 + 16, y0 + 154), fill=(*c2, int(255 * k)))
+            f = font("Medium", 25)
+            txt = "Head, shoulders and hands in the picture"
+            d.text((x0 + (w - f.getlength(txt)) / 2, y0 + h + 12), txt, font=f, fill=(*TEXT, int(255 * k)))
+        k = shown(4)
+        if k > 0:
+            emoji(im, "lock", 640, 520, 40)
+            d = ImageDraw.Draw(im, "RGBA")
+            d.text((700, 526), "Pictures stay on your PC", font=font("Medium", 27), fill=(*TEXT, int(255 * k)))
         return im
 
     def keys(self, seg, st, t, line_i, line_t):
@@ -598,6 +764,26 @@ class Renderer:
                     return base[1] + (tt - base[0])
 
                 st["clip_time"] = clip_time
+            if v["type"] in ("split", "live"):
+                rec = self.recording(v["recording"])
+                pieces = [(0.0, rec.start(v["film"]) if "film" in v else float(v.get("at", 0.0)))]
+                for (ls, _, _, line) in st["lines"]:
+                    if "film" in line:
+                        pieces.append((ls - 0.15, rec.start(line["film"]), line.get("hold")))
+                    elif "at" in line:
+                        pieces.append((ls - 0.15, float(line["at"])))
+
+                def rec_time(tt, pieces=pieces):
+                    base = pieces[0]
+                    for p in pieces:
+                        if tt >= p[0]:
+                            base = p
+                    dt = tt - base[0]
+                    if len(base) > 2 and base[2]:  # hold this position while it is explained
+                        dt = min(dt, float(base[2]))
+                    return base[1] + dt
+
+                st["rec_time"] = rec_time
             plan.append(st)
             t += dur
         return plan

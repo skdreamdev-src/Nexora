@@ -50,6 +50,12 @@ SAME = {"toby": "tobi", "q": "queue", "cue": "queue", "d": "dee", "pad": "pad", 
 
 
 def words(text: str) -> list[str]:
+    # Whisper does not know the game's name ("next aura", "next Sora", "next or a", ...) and writes numbers its own way.
+    text = re.sub(r"\bnext[ -]?(sora|aura|order|or a)\b", "nexora", text, flags=re.I)
+    text = re.sub(r"(\d) ?GB\b", r"\1 gigabytes", text)
+    for digit, word in (("1", "one"), ("2", "two"), ("3", "three"), ("8", "eight"), ("10", "ten"), ("11", "eleven"), ("70", "seventy")):
+        text = re.sub(rf"\b{digit}\b", word, text)
+    text = re.sub("github", "git hub", text, flags=re.I).replace("centimeters", "centimetres")
     return [SAME.get(w, w) for w in re.findall(r"[a-z0-9']+", text.lower().replace("-", " "))]
 
 
