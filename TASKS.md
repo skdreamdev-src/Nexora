@@ -125,6 +125,7 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] Portable single file `Nexora.exe` (`Scripts/build_portable.ps1`): the game, the voice service and the webcam tracker with their own Python and models; unpacks once into `%LOCALAPPDATA%\Nexora`; no install, no admin rights
 - [x] Build-time checks: private strings (0), this PC's build folder blanked in the game's binaries, path lengths, third-party licence notices (GPL/LGPL source links)
 - [x] Tested end to end through the exe (`Scripts/portable/test_portable.ps1`): unpacking from scratch, sparring, menus, the seven games, voice (bundled service and models), webcam tracking (bundled tracker); helpers stopped afterwards
+- [x] Published the version with live arms (`standalone-2026-12-02b`, 32/32 checks), which replaces the first one as the latest download
 - [x] Published as a GitHub release download (`standalone-2026-12-02`: the exe, README, licence notices, test results, SHA-256)
 - [ ] Code-sign the exe (needs a code-signing certificate; until then Windows SmartScreen warns on first start)
 - [ ] Try it on a second, clean PC (no Python, no Unreal, no developer tools)

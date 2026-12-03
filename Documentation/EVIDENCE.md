@@ -154,8 +154,8 @@ the standalone file in all eight games: `Scripts/portable/test_portable.ps1`).
 | False moves in 51 s of a real person signing | - | 0 |
 | Arms followed | never | 99-100 % of the time, in all eight games |
 | Drawn gloves against true hands (correlation up/down, sideways) | none | 0.96, 0.88 |
-| Picture taken to glove drawn | - | 80-90 ms |
-| Frame rate on integrated graphics (UHD 630, 720p) | 5-11 FPS | 55-57 FPS |
+| Picture taken to glove drawn | - | 70-100 ms |
+| Frame rate on integrated graphics (UHD 630, 720p) | 5-11 FPS | 53-57 FPS |
 
 The frame rate came from one setting: the engine's default anti-aliasing (TSR) took 80 % of the
 frame on an integrated GPU. The picture quality now adjusts itself to the PC.
@@ -176,51 +176,65 @@ the repository itself).
 ![First start: the one-time unpacking window](Media/evidence/portable-first-start.png)
 
 Then every test was run through that file, the way a player starts it
-(`Scripts/portable/test_portable.ps1`, 2026-12-02). The release build has no log, so the game
-writes each result line to `Saved\Smoke\SmokeResults.txt`; these are copied verbatim:
+(`Scripts/portable/test_portable.ps1`, 2026-12-02, version 20261202-2108-3ae9dc63, the file in the
+latest release). The release build has no log, so the game writes each result line to
+`Saved/Smoke/SmokeResults.txt`; these are copied verbatim:
 
 | Check (through `Nexora.exe`) | Result |
 |---|---|
-| First start: unpack 1.67 GB, 11,120 files | PASS, 67 s |
+| First start: unpack 1.68 GB, 11,125 files | PASS, 39 s |
 | Second start | PASS, 0.1 s (no unpacking) |
 | Sparring, menus, the seven games | PASS 9/9 |
 | Voice: the bundled service (simulated microphone) | PASS: 7/7 heard, Whisper and Kokoro loaded from the bundle |
-| Webcam tracking: the bundled tracker over UDP | PASS: 59/59 datagrams, 8/8 punches, disconnect and restart |
+| Recognised moves over UDP: the bundled tracker | PASS: 59/59 datagrams, 8/8 punches, disconnect and restart |
+| Camera path from film to glove, all eight games | PASS 8/8 runs, 8/8 comparisons with the true joints |
+| No camera connected | PASS: says so and looks again every 2 s |
 | Helpers stopped when the game closed | PASS: none left running |
-| Private strings in the 11,119 bundled files | 0 |
+| Private strings in the bundled files | 0 |
+
+The first public version of this file (`standalone-2026-12-02`) passed 15 checks, but its camera
+test fed ready-made body positions, so it missed that the camera did not work on real pictures.
 
 ```
-NEXORA_SMOKE_TEST result=PASS punches=12 landed=9 blocked=3 counters=2 hits_taken=2 strikes_blocked=1 dodged=1 score=161 events=28 captured=[WindUp,Strike,Talking,HitReaction,Guard] avg_fps=5.6 worst_frame_ms=868.9 memory_mb=566 mouth_max=0.98 audio_variants=46 cues=24 cues_missing=0 duck=2/2 music=1 ambience=1 mix=1
-NEXORA_UI_SMOKE result=PASS steps=12 screenshots=[Safety,Hub,Settings,Calibration,Controls,Pause,Results] avg_fps=0.0 worst_frame_ms=0.0 memory_mb=546
+NEXORA_SMOKE_TEST result=PASS punches=16 landed=15 blocked=1 counters=6 hits_taken=1 strikes_blocked=2 dodged=0 score=312 events=33 captured=[WindUp,Strike,HitReaction,Talking,Guard] avg_fps=57.1 worst_frame_ms=139.1 memory_mb=483 mouth_max=1.00 audio_variants=46 cues=29 cues_missing=0 duck=2/2 music=1 ambience=1 mix=1
+NEXORA_UI_SMOKE result=PASS steps=12 screenshots=[Safety,Hub,Settings,Calibration,Controls,Pause,Results] avg_fps=0.0 worst_frame_ms=0.0 memory_mb=474
 NEXORA_GAME_SMOKE activity=ReflexLights result=PASS cues=12 hits=11 wrong=1 late=0 score=2233 avg_ms=367 best_streak=9
-NEXORA_GAME_SMOKE activity=TargetRange result=PASS hits=23 perfect=18 gold=1 accuracy=0.83 decoy_hits=1 decoys_avoided=3 escaped=0 whiffs=0 score=4432
+NEXORA_GAME_SMOKE activity=TargetRange result=PASS hits=23 perfect=18 gold=1 accuracy=0.83 decoy_hits=1 decoys_avoided=3 escaped=0 whiffs=0 score=4431
 NEXORA_GAME_SMOKE activity=SlipLine result=PASS slipped=15 blocked=8 hits=1 lives=2 best_streak=14 survived_s=30 score=3970
 NEXORA_GAME_SMOKE activity=TrainingCircuit result=PASS speed=33 slips=20 counters=3 combos=5 medals=3,3,3,3 wrong=2 score=2010
 NEXORA_GAME_SMOKE activity=Goalkeeper result=PASS shots=10 saves=8 goals=2 avg_ms=300 best_streak=3 score=1136
 NEXORA_GAME_SMOKE activity=CornerQuiz result=PASS questions=4 pool=18 correct=3 wrong=1 timed_out=0 lines_spoken=14 recorded=51 missing=0 score=464
 NEXORA_GAME_SMOKE activity=BeatPads result=PASS notes=46 perfect=35 good=6 miss=5 strays=0 max_combo=8 accuracy=0.83 grade=B score=11400 track=yes
-NEXORA_VOICE_SMOKE result=PASS heard=7 last_heard="Bring it on." commands=2 applied=2 paused_resumed=1 generated=4 rejected=0 fallbacks=0 model_failures=0 timeouts=0 recorded=6 synthesized=4 subtitle_only=0 barks=3 mood=confident stt_ms=802 tts_ms=842 llm_ms=300 avg_fps=5.9 worst_frame_ms=722.9 memory_mb=556
-NEXORA_TRACKING_SMOKE result=PASS sessions=2 disconnects=1 received=59 accepted=59 rejected=0 heartbeats=42 heartbeat_fixes=0 punch_events=8 dodge_events=2 fight_punches=8/8 fight_slips=2/2 fight_guard=2/2 landed=7 score=132 expired=0 last_dispatch_ms=4.5 avg_fps=5.6 worst_frame_ms=852.2 memory_mb=550
+NEXORA_VOICE_SMOKE result=PASS heard=7 last_heard="Bring it on." commands=2 applied=2 paused_resumed=1 generated=4 rejected=0 fallbacks=0 model_failures=0 timeouts=0 recorded=5 synthesized=4 subtitle_only=0 barks=2 mood=confident stt_ms=790 tts_ms=726 llm_ms=300 avg_fps=55.9 worst_frame_ms=147.2 memory_mb=479
+NEXORA_TRACKING_SMOKE result=PASS sessions=2 disconnects=1 received=59 accepted=59 rejected=0 heartbeats=42 heartbeat_fixes=0 punch_events=8 dodge_events=2 fight_punches=8/8 fight_slips=2/2 fight_guard=2/2 landed=5 score=96 expired=0 last_dispatch_ms=1.5 avg_fps=57.2 worst_frame_ms=141.2 memory_mb=471
+NEXORA_FOLLOW_SMOKE activity=Boxing result=PASS poses=661 rejected=0 pose_hz=30.0 arms_live=1.00 age_ms=42 left_punches=4 right_punches=3 guards=1 slips_left=1 slips_right=1 avg_fps=56.5 worst_ms=153 graphics=Low
+NEXORA_FOLLOW_SMOKE activity=ReflexLights result=PASS poses=661 rejected=0 pose_hz=30.0 arms_live=1.00 age_ms=43 left_punches=4 right_punches=4 guards=1 slips_left=1 slips_right=1 avg_fps=57.1 worst_ms=142 graphics=Low
+NEXORA_FOLLOW_SMOKE activity=TargetRange result=PASS poses=660 rejected=0 pose_hz=30.0 arms_live=1.00 age_ms=42 left_punches=3 right_punches=4 guards=1 slips_left=1 slips_right=1 avg_fps=57.3 worst_ms=157 graphics=Low
+NEXORA_FOLLOW_SMOKE activity=SlipLine result=PASS poses=661 rejected=0 pose_hz=30.0 arms_live=1.00 age_ms=41 left_punches=4 right_punches=3 guards=2 slips_left=1 slips_right=1 avg_fps=57.0 worst_ms=156 graphics=Low
+NEXORA_FOLLOW_SMOKE activity=TrainingCircuit result=PASS poses=656 rejected=0 pose_hz=29.8 arms_live=1.00 age_ms=42 left_punches=3 right_punches=3 guards=2 slips_left=1 slips_right=1 avg_fps=56.6 worst_ms=152 graphics=Low
+NEXORA_FOLLOW_SMOKE activity=Goalkeeper result=PASS poses=661 rejected=0 pose_hz=30.0 arms_live=1.00 age_ms=42 left_punches=4 right_punches=5 guards=1 slips_left=1 slips_right=1 avg_fps=57.0 worst_ms=149 graphics=Low
+NEXORA_FOLLOW_SMOKE activity=CornerQuiz result=PASS poses=662 rejected=0 pose_hz=30.1 arms_live=1.00 age_ms=42 left_punches=3 right_punches=3 guards=2 slips_left=1 slips_right=1 avg_fps=55.4 worst_ms=158 graphics=Low
+NEXORA_FOLLOW_SMOKE activity=BeatPads result=PASS poses=661 rejected=0 pose_hz=30.0 arms_live=1.00 age_ms=41 left_punches=3 right_punches=3 guards=2 slips_left=1 slips_right=1 avg_fps=53.4 worst_ms=154 graphics=Low
 ```
 
 ![The release build talking with the bundled voice service](Media/evidence/portable-voice-bundled.jpg)
 
 The voice test inside the standalone file: the F4 overlay shows the bundled speech model
 (`models/whisper-base.en`) and voice (Kokoro, `bm_george`), connected over the local link. The
-release build is also leaner: 452 MB on disk instead of 1026 MB, and 566 MB of memory in the
+first release build was also leaner: 452 MB on disk instead of 1026 MB, and 566 MB of memory in the
 sparring test instead of 689 MB for the Development package.
 
 ## All checks
 
 | Check | Result |
 |---|---|
-| Tracker tests (pytest) | 469 passed |
-| Unreal automation `Nexora.*` | 46 run, 0 failed |
+| Tracker tests (pytest) | 486 passed |
+| Unreal automation `Nexora.*` | 51 run, 0 failed |
 | Voice service tests (pytest) | 51 passed |
 | Sparring, audio, voice, webcam tracking, UI smoke tests | all PASS (lines above) |
 | The seven other games, launched from the hub | 7/7 PASS in the editor and 7/7 in the packaged build |
 | Packaged build (Windows, Development, 1026 MB) | every smoke test PASS; no missing-material fallback |
-| Standalone `Nexora.exe` (Shipping + voice + tracker, about 1 GB) | 15/15 PASS through the file, from unpacking to webcam tracking |
+| Standalone `Nexora.exe` (Shipping + voice + tracker, about 1 GB) | 32/32 PASS through the file, from unpacking to the arms following in all eight games |
 | Guide video | narration transcribed back with Whisper at 1.4 % word error; no clipping |
 | Private-string check of every published file | 0 matches |
 

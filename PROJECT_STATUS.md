@@ -407,6 +407,8 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
 - **Verified:** tracker 486 tests, Unreal 51, voice 51; fight, UI, voice, tracking and games smoke
   tests; follow test in all eight games in the editor and
   through the standalone file (version 20261202-2108-3ae9dc63, 32/32; 53-57 FPS, worst frame 158 ms).
+- **Published:** release `standalone-2026-12-02b` (SHA-256 41f5a1da...; GitHub's digest matches the
+  tested file). The first release `standalone-2026-12-02` has no live arms and is superseded.
 - **Open:** physical webcams, different light and players; depth is an estimate.
 
 ## In progress
