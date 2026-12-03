@@ -17,6 +17,7 @@
 #include "Settings/NexoraUserSettings.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
+#include "Tracking/PlayerTrackingSubsystem.h"
 #include "UI/NexoraFrontEnd.h"
 #include "UnrealClient.h"
 #include "Voice/NexoraVoiceSubsystem.h"
@@ -124,14 +125,22 @@ FTransform ANexoraDrillGameModeBase::StageTransform() const
 	return FTransform(Fwd.Rotation(), Floor);
 }
 
-float ANexoraDrillGameModeBase::DifficultyFactor()
+bool ANexoraDrillGameModeBase::IsPlayedWithCamera() const
+{
+	const UPlayerTrackingSubsystem* T = GetGameInstance() ? GetGameInstance()->GetSubsystem<UPlayerTrackingSubsystem>() : nullptr;
+	const FNexoraPlayerPose* P = T ? T->GetFreshPose(3.0) : nullptr;
+	return P && P->HasPerson();
+}
+
+float ANexoraDrillGameModeBase::DifficultyFactor() const
 {
 	const UNexoraUserSettings* S = UNexoraUserSettings::Get();
 	if (!S || FParse::Param(FCommandLine::Get(), TEXT("NexoraDrillSmoke")))
 	{
 		return 1.f; // smoke tests always play Normal
 	}
-	return S->Difficulty == ENexoraDifficulty::Easy ? 0.8f : S->Difficulty == ENexoraDifficulty::Hard ? 1.2f : 1.f;
+	const float Camera = IsPlayedWithCamera() ? 0.72f : 1.f;
+	return Camera * (S->Difficulty == ENexoraDifficulty::Easy ? 0.8f : S->Difficulty == ENexoraDifficulty::Hard ? 1.2f : 1.f);
 }
 
 AActor* ANexoraDrillGameModeBase::FindCharacter() const
@@ -187,7 +196,7 @@ void ANexoraDrillGameModeBase::PlayCue(USoundBase* Sound, float Volume, float Pi
 
 // ---------------------------------------------------------------- input
 
-void ANexoraDrillGameModeBase::Move(ENexoraMove M)
+void ANexoraDrillGameModeBase::Move(ENexoraMove M, float Delay)
 {
 	const UNexoraFrontEndSubsystem* F = GetGameInstance()->GetSubsystem<UNexoraFrontEndSubsystem>();
 	if (F && (F->IsOpen() || F->IsChatOpen()))
@@ -210,7 +219,9 @@ void ANexoraDrillGameModeBase::Move(ENexoraMove M)
 	{
 		OnGuard(true);
 	}
+	MoveDelay = Delay;
 	OnMove(M);
+	MoveDelay = 0.f;
 }
 
 void ANexoraDrillGameModeBase::GuardReleased()

@@ -42,7 +42,7 @@ class EventsConfig:
 
 @dataclass(frozen=True, slots=True)
 class CameraConfig:
-    index: int = 0
+    index: int = -1
     width: int = 640
     height: int = 480
     fps: int = 30
@@ -50,7 +50,9 @@ class CameraConfig:
     mirrored_input: bool = False
     reconnect_interval_ms: int = 2000
     frame_timeout_ms: int = 500
-    model_path: str = "models/pose_landmarker_lite.task"
+    model_path: str = "models/pose_landmarker_full.task"
+    fallback_model_path: str = "models/pose_landmarker_lite.task"
+    slow_pose_ms: float = 85.0
     min_pose_detection_confidence: float = 0.5
     min_pose_presence_confidence: float = 0.5
     min_tracking_confidence: float = 0.5
@@ -137,6 +139,42 @@ class DodgeConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class LiveConfig:
+    upper_arm_sw: float = 0.55
+    forearm_sw: float = 0.5
+    world_depth_weight: float = 0.15
+    smooth_cutoff_hz: float = 2.5
+    smooth_beta: float = 2.0
+    person_visibility: float = 0.5
+    arm_visibility: float = 0.35
+    arm_hold_ms: int = 500
+    found_after_ms: int = 250
+    lost_after_ms: int = 600
+    dark_level: float = 28.0
+    too_close: float = 0.6
+    too_far: float = 0.07
+    punch_window_ms: int = 320
+    punch_reach: float = 0.66
+    punch_rise: float = 0.18
+    punch_bent: float = 0.74
+    punch_lead: float = 0.04
+    punch_rearm: float = 0.14
+    punch_cooldown_ms: int = 260
+    max_arm_speed: float = 14.0
+    cross_lock_ms: int = 220
+    hook_travel: float = 0.4
+    hook_speed: float = 2.4
+    guard_x: float = 0.8
+    guard_up: float = 0.75
+    guard_down: float = 0.6
+    guard_hold_ms: int = 120
+    guard_release_ms: int = 450
+    slip_shift: float = 0.38
+    slip_rearm: float = 0.2
+    slip_cooldown_ms: int = 600
+
+
+@dataclass(frozen=True, slots=True)
 class Config:
     transport: TransportConfig = field(default_factory=TransportConfig)
     events: EventsConfig = field(default_factory=EventsConfig)
@@ -147,6 +185,7 @@ class Config:
     punch: PunchConfig = field(default_factory=PunchConfig)
     guard: GuardConfig = field(default_factory=GuardConfig)
     dodge: DodgeConfig = field(default_factory=DodgeConfig)
+    live: LiveConfig = field(default_factory=LiveConfig)
 
     def validate(self) -> Config:
         _check(0 < self.transport.port < 65536, "transport.port must be 1..65535")
@@ -179,6 +218,12 @@ class Config:
         _check(d.rearm_threshold < d.threshold, "dodge.rearm_threshold must be < threshold")
         _check(d.full_shift > 0, "dodge.full_shift must be > 0")
         _check(d.cooldown_ms >= 0, "dodge.cooldown_ms must be >= 0")
+        v = self.live
+        _check(0 < v.upper_arm_sw < 1.1 and 0 < v.forearm_sw < 1.1, "live arm proportions must be in (0, 1.1)")
+        _check(0 <= v.world_depth_weight <= 1, "live.world_depth_weight must be in [0,1]")
+        _check(v.slip_rearm < v.slip_shift, "live.slip_rearm must be < slip_shift")
+        _check(v.too_far < v.too_close, "live.too_far must be < too_close")
+        _check(self.camera.index >= -1, "camera.index must be -1 (automatic) or a camera number")
         return self
 
     def with_transport(self, host: str | None = None, port: int | None = None) -> Config:

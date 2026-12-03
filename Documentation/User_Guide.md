@@ -8,7 +8,7 @@ through a webcam, hears what you say and talks back. Keyboard and gamepad always
 
 | | Needed for | Notes |
 |---|---|---|
-| Windows 10/11 PC with a discrete GPU | everything | Integrated graphics run it, slowly (3-11 FPS on an Intel UHD 630) |
+| Windows 10/11 PC | everything | The picture quality adjusts itself to the PC (an Intel UHD 630 runs it at about 55 FPS) |
 | Webcam (USB, 720p is plenty) | moving to play | Optional: keyboard and gamepad always work |
 | Microphone | talking to him | Optional: you can type to him (T) |
 | Python 3.12 | the tracker and the voice service | Both are separate local programs; the game runs without them. Not needed with the single-file `Nexora.exe` (it brings its own) |
@@ -40,16 +40,18 @@ third-party licence notices).
 **From the project folder:**
 
 1. Double-click **`Play Nexora.cmd`** in the project folder. A small window starts the voice
-   service (he speaks and, once you allow the microphone, hears you) and, when Windows reports a
-   webcam, the webcam tracker with a preview window; then the game starts. Closing the game stops
-   both. With `ANTHROPIC_API_KEY` set it uses Claude for free replies; otherwise he answers from
+   service (he speaks and, once you allow the microphone, hears you) and the webcam tracker, which
+   finds your camera by itself; then the game starts. Closing the game stops both. With `ANTHROPIC_API_KEY` set it uses Claude for free replies; otherwise he answers from
    his line library. By hand instead: the packaged `Packaged\Windows\Nexora.exe`, the tracker
    `MotionTracking\.venv\Scripts\python -m nexora_tracking run --preview`, and the voice service
    `VoiceService\.venv\Scripts\python -m nexora_voice serve`.
 2. The first start shows a safety screen and asks about the microphone.
-3. In the hub, open **Calibration**: stand 1.5-2.5 m from the camera with your face and both
-   hands in view, hold your guard still while it calibrates, then try each move until all five
-   checks are ticked. Say "hello Tobi" to test the microphone.
+3. Sit or stand 0.7 - 2.5 m from the camera with your head, shoulders and hands in the picture
+   and light in front of you. **Your virtual arms and head now move as you do; there is nothing to
+   calibrate.** The small figure in the lower right shows what the camera sees. In the hub,
+   **Calibration** shows it larger with a check-list of moves: raise your right hand, and the orange
+   arm must go up (if the blue one does, choose "Swap left and right"). Say "hello Tobi" to test
+   the microphone.
 4. Choose a game: **Sparring**, or one of the seven others (see "The other games" below).
 
 ## Playing the sparring session
@@ -98,7 +100,9 @@ guard (hold Space), slip left / right (A / D). P or Esc pauses; the results scre
 - **Voice and microphone**: microphone on/off, push-to-talk, device, opponent voice (off =
   subtitles only), AI replies (off = scripted lines only).
 - **Gameplay**: difficulty (Easy: longer warnings and softer hits; Hard: faster, busier
-  opponent), rounds, round length, webcam tracking on/off.
+  opponent), rounds, round length, webcam tracking on/off, arms and head follow you, swap left
+  and right (mirrored cameras), show my figure.
+- **Graphics**: picture quality (Automatic adjusts to the PC while you play; Low if it stutters).
 - **Accessibility and comfort**: subtitles and their size, reduce flashes (no red flash when
   hit), high-contrast warnings (brighter glow and an on-screen arrow for the attacking hand),
   guard toggles instead of hold, camera motion (less sway and shake).
@@ -111,25 +115,31 @@ guard (hold Space), slip left / right (A / D). P or Esc pauses; the results scre
   said and a short fight summary are sent to that service for each reply. With Ollama or no
   model, nothing leaves your computer.
 - The webcam is used only by the tracker on your computer; images are not stored or sent. The
-  tracker sends the game only move events (punch, guard, slip) over the local loopback.
+  tracker sends the game only where your arms and head are, and your moves, over the local
+  loopback. The camera is on while Nexora runs (its light shows it); start with
+  `--nexora-no-tracking` to leave it off.
 - The game keeps dialogue context for the current session only.
 
 ## Troubleshooting
 
 | Symptom | What to do |
 |---|---|
-| "Webcam tracking: waiting for the tracker" | Start the tracker; both use port 47777 by default. F3 shows the link. |
-| "TRACKING LOST" | Step back into the camera view, face and both hands visible, light in front of you. |
+| The arms do not follow me | Read the message in the lower right. Head, both shoulders and hands must be in the picture, with light in front of you. `Nexora.exe --nexora-camera-check` shows what the camera sees. The reason is also in `%LOCALAPPDATA%\Nexora\Logs\tracker.log`. |
+| "No camera found" | Plug it in (no restart needed), close other programs that use it (video calls), and allow desktop apps in Windows Settings > Privacy & security > Camera. |
+| "The camera picture is black" | Open the camera's cover; check the same privacy setting; `--nexora-tracker-args="--camera 1"` chooses another camera. |
+| My left arm moves the right glove | Settings > Gameplay > Swap left and right. |
+| "Camera: waiting for the camera program" | Start the game with `Nexora.exe` or `Play Nexora.cmd`, not the game's own exe. |
 | "Voice service: not running" | Start the game with `Play Nexora.cmd` (or start `nexora_voice serve`); F4 shows the link and each provider's state. |
 | "microphone UNAVAILABLE" | Check the device in Windows sound settings and in Settings > Voice > Microphone device. |
 | He replies with stock lines only | AI replies are off, no model is configured, or the model took longer than 2.6 s (his line library takes over). F4 shows why. |
 | No sound when the window is in the background | Windows games mute when unfocused; click the game window. |
-| Low frame rate | Lower Windows display resolution or use a PC with a discrete GPU; quality is set automatically on first start. |
+| Low frame rate | The automatic quality needs a few seconds of play to settle. Otherwise Settings > Graphics > Picture quality: Low. |
 
 ## Known issues
 
-- Not yet tested with a physical webcam or microphone, or by players: thresholds for punches
-  and speech may need tuning on real hardware.
+- The camera was tested with recorded films of a moving player and of real people, not with a
+  physical webcam on the development PC; depth (how far a hand is towards the camera) is an
+  estimate, as with any single webcam. The microphone was tested with recorded speech.
 - His voice has no emotion control; mood shows in tempo and word choice, not tone.
 - His mouth opens and closes with his voice, but there is no full lip sync (no visemes) and no
   facial expressions yet.

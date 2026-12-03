@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 #include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "Tracking/PlayerPose.h"
 #include "Tracking/TrackingReceiver.h"
 #include "Tracking/TrackingTypes.h"
 #include "Tracking/TrackingUdpListener.h" // complete type: the generated code destroys the TUniquePtr
@@ -63,6 +64,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Nexora|Tracking")
 	bool IsGuardActive() const { return bEffectiveGuard; }
 
+	/** The latest pose (Pose Stream, event port + 1) if it arrived within MaxAgeSeconds, else null. */
+	const FNexoraPlayerPose* GetFreshPose(double MaxAgeSeconds = 0.6) const;
+	/** The camera sees at least one arm right now. */
+	bool AreArmsLive() const;
+	int32 GetPosesReceived() const { return PosesReceived; }
+	int32 GetPosesRejected() const { return PosesRejected; }
+
 	/** Every accepted event except HEARTBEAT, in arrival order (expired actions excluded). */
 	FOnTrackingMessage OnTrackingEvent;
 	/** IsGuardActive() changed (GUARD_ON/OFF, heartbeat correction, tracking lost, disconnect). */
@@ -89,7 +97,15 @@ private:
 	void NoteProblem(const FString& Problem, double Now, bool bLog);
 	FString EndpointString() const;
 
+	void PumpPoses();
+
 	TUniquePtr<FTrackingUdpListener> Listener;
+	TUniquePtr<FTrackingUdpListener> PoseListener;
+	FNexoraPlayerPose Pose;
+	bool bHavePose = false;
+	int32 PosesReceived = 0;
+	int32 PosesRejected = 0;
+	ENexoraPoseState LoggedPoseState = ENexoraPoseState::Starting;
 	FTrackingReceiver Receiver;
 	FTSTicker::FDelegateHandle TickHandle;
 

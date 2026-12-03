@@ -6,19 +6,23 @@ for the Unreal Engine game, using the **Tracking Event Protocol v1**
 UDP datagram to `127.0.0.1:47777`.
 
 ```
-camera -> MediaPipe PoseLandmarker -> calibration + normalisation -> One Euro smoothing
-       -> classifier (punch / guard / dodge / tracking) -> cooldown + min_confidence
-       -> UDP JSON datagrams (+ HEARTBEAT every 500 ms)
+camera -> MediaPipe PoseLandmarker -> live body following (no calibration)
+       |-> arms + head, every picture        -> Pose Stream, UDP port 47778
+       '-> punches / guard / slips           -> Tracking Event Protocol, UDP port 47777
 ```
 
-> **Verification status.** Everything except the live camera loop is covered
-> by automated tests on *synthetic* landmark data. The live webcam path
-> (`run`) has **not** been tested with a physical camera: it was developed on a
-> machine without one. On that machine we checked that the pose model loads in
-> mediapipe 1.2.3, that a missing camera is reported and retried, and that
-> heartbeats and `TRACKING_LOST` still go out. **Nothing is known about
-> recognition accuracy on real footage.** All thresholds need tuning with real
-> video before anyone relies on them.
+> **Verification status.** The live path (`run`) is tested end to end on pictures: a filmed
+> character with known joint positions (`tools/render_test_player.py`, 20 s of arm movements, a
+> guard, six punches, two leans) and Wikimedia videos of real people. On the film every punch is
+> recognised with the right hand, plus both leans and the guard, at 30, 15, 10 and 8 pictures per
+> second, with no false moves; on 51 s of a real person signing there are no false moves either.
+> `Scripts/run_follow_test.ps1` runs it through the real game and compares the drawn gloves with
+> the true hands. **Not tested yet:** a physical webcam on the development PC (it has none), poor
+> light, loose clothes, several people in view.
+>
+> Until 2026-12-02 `run` needed a two-second calibration that real movement never passed, sent
+> no arm positions, and only tried camera 0. That detector is still there as `run --calibrated`
+> and drives the recorded `synthetic` scenarios.
 
 ## Setup (Windows, Python 3.12)
 
@@ -73,18 +77,24 @@ passes only if both sessions reached the fight with nothing rejected.
 .venv\Scripts\python -m nexora_tracking run --preview
 ```
 
-1. Stand facing the camera with your upper body in view (head to hips). Use
-   good front lighting.
-2. **Calibrate:** hold a relaxed boxing ready stance (fists up at chest/chin
-   height, elbows bent) for about 2 s. On failure the reason is logged and
-   shown in the preview, and calibration retries automatically. Press `c` in
-   the preview to recalibrate at any time. Press `q`/`Esc` to quit.
-3. The preview is mirrored for comfort only. Processing always uses the
-   unmirrored frame.
+Sit or stand 0.7 - 2.5 m from the camera with head, shoulders and hands in the picture and light
+in front of you. There is nothing to calibrate. `--preview` shows the mirrored picture with the
+detected arms; processing always uses the unmirrored one. Other options: `--camera N` (default:
+the first camera that shows a real picture), `--video FILE_OR_FOLDER` (a recording instead of the
+camera), `--duration S`.
 
-The preview shows the debug items listed in doc 09: landmarks, last event,
-confidence, event timestamp, capture-to-send latency, camera status,
-calibration status, tracking status and live punch/guard/dodge cue values.
+* **Arms** (`live.py`): where the joints are in the picture is accurate to a few pixels; how far
+  they are towards the camera comes from foreshortening (bones do not change length; the longest
+  each bone has looked is learnt while playing) and the estimator's own 3D guess decides towards
+  or away. Directions are sent as unit vectors, so every player gets the full reach of the game's
+  arms.
+* **Moves** are read from the same signals over a fixed time, so 10 and 30 pictures per second
+  behave the same.
+* **Camera** (`live_capture.py`): tries every camera and both Windows camera systems, skips black
+  ones (virtual cameras, closed shutters), re-opens after unplugging, and with several cameras
+  moves on when nobody is in view. Pose model "full"; "lite" when a picture takes over 85 ms.
+* **Status**: the game is told five times a second what is wrong (no camera, black picture, too
+  dark, nobody in view, hands not visible, too close), even when nothing works.
 
 If the camera is missing or unplugged, the service logs it, retries every
 2 s, keeps sending heartbeats and sends `TRACKING_LOST`. It resumes once the

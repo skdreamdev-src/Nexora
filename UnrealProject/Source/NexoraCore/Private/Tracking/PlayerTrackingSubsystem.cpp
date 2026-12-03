@@ -74,6 +74,7 @@ void UPlayerTrackingSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		UE_LOG(LogNexoraTracking, Display, TEXT("Webcam tracking receiver disabled; keyboard/gamepad only."));
 	}
 	Listener = MakeUnique<FTrackingUdpListener>();
+	PoseListener = MakeUnique<FTrackingUdpListener>();
 	TickHandle = FTSTicker::GetCoreTicker().AddTicker(
 		FTickerDelegate::CreateUObject(this, &UPlayerTrackingSubsystem::TickTracking), 0.f);
 	if (bEnabled)
@@ -103,6 +104,11 @@ void UPlayerTrackingSubsystem::SetEnabled(bool bOn)
 		{
 			Listener->Shutdown();
 		}
+		if (PoseListener)
+		{
+			PoseListener->Shutdown();
+		}
+		bHavePose = false;
 		if (bEffectiveGuard)
 		{
 			bEffectiveGuard = false;
@@ -132,6 +138,11 @@ void UPlayerTrackingSubsystem::Deinitialize()
 		Listener->Shutdown();
 		Listener.Reset();
 	}
+	if (PoseListener)
+	{
+		PoseListener->Shutdown();
+		PoseListener.Reset();
+	}
 	OnTrackingEvent.Clear();
 	OnGuardChanged.Clear();
 	OnConnectionChanged.Clear();
@@ -148,6 +159,19 @@ void UPlayerTrackingSubsystem::TryListen(double Now)
 {
 	NextListenAttempt = Now + ListenRetrySeconds;
 	FString Error;
+	// The pose stream has its own port, so its 30 datagrams a second never touch the event rules.
+	if (PoseListener && !PoseListener->IsListening() && Port > 0 && Port < 65535)
+	{
+		FString PoseError;
+		if (!PoseListener->Start(Host, Port + 1, PoseError))
+		{
+			UE_LOG(LogNexoraTracking, Warning, TEXT("Webcam arms unavailable: %s"), *PoseError);
+		}
+	}
+	if (Listener->IsListening())
+	{
+		return;
+	}
 	if (Listener->Start(Host, Port, Error))
 	{
 		ListenError.Reset();
@@ -169,11 +193,12 @@ bool UPlayerTrackingSubsystem::TickTracking(float /*DeltaSeconds*/)
 		return true;
 	}
 	const double Now = FPlatformTime::Seconds();
-	if (!Listener->IsListening() && Now >= NextListenAttempt)
+	if ((!Listener->IsListening() || (PoseListener && !PoseListener->IsListening())) && Now >= NextListenAttempt)
 	{
 		TryListen(Now);
 	}
 	Pump();
+	PumpPoses();
 	return true;
 }
 
@@ -197,6 +222,57 @@ void UPlayerTrackingSubsystem::Pump()
 	UpdateDerivedState(Now);
 	PruneOlderThanOneSecond(RecentEventTimes, Now);
 	PruneOlderThanOneSecond(RecentDatagramTimes, Now);
+}
+
+void UPlayerTrackingSubsystem::PumpPoses()
+{
+	if (!PoseListener)
+	{
+		return;
+	}
+	TArray<FTrackingUdpListener::FDatagram> Datagrams;
+	PoseListener->Drain(Datagrams);
+	const UNexoraUserSettings* Settings = UNexoraUserSettings::Get();
+	for (const FTrackingUdpListener::FDatagram& D : Datagrams)
+	{
+		++PosesReceived;
+		FNexoraPlayerPose P;
+		FString Error;
+		if (!NexoraPose::Parse(D.Bytes, P, Error))
+		{
+			++PosesRejected;
+			NoteProblem(FString::Printf(TEXT("Pose datagram rejected: %s"), *Error), FPlatformTime::Seconds(), PosesRejected <= 5);
+			continue;
+		}
+		// Out of order within a session: the newer one wins.
+		if (bHavePose && P.SessionId == Pose.SessionId && P.Seq <= Pose.Seq)
+		{
+			continue;
+		}
+		P.ReceivedAt = D.ArrivalSeconds;
+		if (Settings && Settings->bSwapCameraSides)
+		{
+			P.SwapSides();
+		}
+		Pose = MoveTemp(P);
+		bHavePose = true;
+	}
+	if (bHavePose && Pose.State != LoggedPoseState)
+	{
+		LoggedPoseState = Pose.State;
+		UE_LOG(LogNexoraTracking, Display, TEXT("Camera: state %d %s (camera %d, %.0f fps)"), static_cast<int32>(Pose.State), *Pose.Hint, Pose.Camera, Pose.Fps);
+	}
+}
+
+const FNexoraPlayerPose* UPlayerTrackingSubsystem::GetFreshPose(double MaxAgeSeconds) const
+{
+	return bEnabled && bHavePose && FPlatformTime::Seconds() - Pose.ReceivedAt <= MaxAgeSeconds ? &Pose : nullptr;
+}
+
+bool UPlayerTrackingSubsystem::AreArmsLive() const
+{
+	const FNexoraPlayerPose* P = GetFreshPose();
+	return P && (P->Arms[0].bValid || P->Arms[1].bValid);
 }
 
 void UPlayerTrackingSubsystem::NoteProblem(const FString& Problem, double Now, bool bLog)
@@ -227,7 +303,18 @@ void UPlayerTrackingSubsystem::ProcessOutcome(const FTrackingReceiveOutcome& Out
 		return;
 	}
 
-	const FTrackingMessage& M = Outcome.Message;
+	FTrackingMessage M = Outcome.Message;
+	if (const UNexoraUserSettings* Settings = UNexoraUserSettings::Get(); Settings && Settings->bSwapCameraSides)
+	{
+		switch (M.Event)
+		{
+		case ETrackingEventType::LeftPunch: M.Event = ETrackingEventType::RightPunch; break;
+		case ETrackingEventType::RightPunch: M.Event = ETrackingEventType::LeftPunch; break;
+		case ETrackingEventType::DodgeLeft: M.Event = ETrackingEventType::DodgeRight; break;
+		case ETrackingEventType::DodgeRight: M.Event = ETrackingEventType::DodgeLeft; break;
+		default: break;
+		}
+	}
 	if (Outcome.bNewSession)
 	{
 		UE_LOG(LogNexoraTracking, Display, TEXT("Tracker session %s started (source %s)."), *M.SessionId, NexoraTracking::SourceName(M.Source));

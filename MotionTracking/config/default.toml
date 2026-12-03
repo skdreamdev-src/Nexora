@@ -28,7 +28,7 @@ min_confidence = 0.6          # Sender rule 3: action events (punches, dodges, G
                               # Status events (GUARD_OFF, CALIBRATED, TRACKING_*, HEARTBEAT) are always sent with 1.0.
 
 [camera]
-index = 0                     # OpenCV camera index (override with: run --camera N).
+index = -1                    # -1 = automatic: the first camera that shows a real picture (override with: run --camera N).
 width = 640                   # Requested capture size; the camera may choose another.
 height = 480
 fps = 30
@@ -39,7 +39,9 @@ mirrored_input = false        # Set true ONLY if the camera driver/app already d
                               # The preview is always mirrored for display regardless of this setting.
 reconnect_interval_ms = 2000  # Retry period while the camera is unavailable / disconnected.
 frame_timeout_ms = 500        # No frame for this long -> treated as "player not visible" (leads to TRACKING_LOST).
-model_path = "models/pose_landmarker_lite.task"  # Relative to MotionTracking/. Get it with scripts/download_model.py.
+model_path = "models/pose_landmarker_full.task"  # Relative to MotionTracking/. Get them with scripts/download_model.py [--variant full].
+fallback_model_path = "models/pose_landmarker_lite.task"  # Used when the full model is missing or too slow on this PC...
+slow_pose_ms = 85.0           # ...i.e. when one picture takes longer than this (median over 2 s).
 min_pose_detection_confidence = 0.5  # MediaPipe PoseLandmarker options.
 min_pose_presence_confidence = 0.5
 min_tracking_confidence = 0.5
@@ -122,3 +124,39 @@ rearm_threshold = 0.2         # sw; must come back within this before the next d
 cooldown_ms = 600             # Sender rule 2: shared by both directions.
 baseline_tau_ms = 1500        # Neutral position slowly follows the player while near neutral (0 = off).
 min_visibility = 0.5          # Both shoulders.
+
+[live]
+# Live body following (src/nexora_tracking/live.py): no calibration. Lengths in shoulder widths (sw)
+# or arm lengths; everything is measured over time, so 10 and 30 fps cameras behave the same.
+upper_arm_sw = 0.55           # Starting guess for the longest each bone looks; learnt while playing.
+forearm_sw = 0.5
+world_depth_weight = 0.15     # Share of the estimator's own depth (the rest: foreshortening).
+smooth_cutoff_hz = 2.5        # One Euro filter on the arm directions.
+smooth_beta = 2.0
+person_visibility = 0.5       # Nose and shoulders.
+arm_visibility = 0.35         # Elbow and wrist of an arm.
+arm_hold_ms = 500             # Keep the last arm position this long when it is hidden.
+found_after_ms = 250
+lost_after_ms = 600
+dark_level = 28.0             # Mean picture brightness (0-255) below which the game asks for light.
+too_close = 0.6               # Shoulder span / picture width.
+too_far = 0.07
+punch_window_ms = 320         # A punch is judged over this long.
+punch_reach = 0.66            # Forward reach, arm lengths.
+punch_rise = 0.18             # How much of it was gained inside the window.
+punch_bent = 0.74             # The arm must have been bent at least this much (shoulder-fist distance).
+punch_lead = 0.04             # Ahead of the other fist by this much.
+punch_rearm = 0.14            # The fist must come back this far before its next punch.
+punch_cooldown_ms = 260
+max_arm_speed = 14.0          # Arm lengths per second; faster is an estimator glitch.
+cross_lock_ms = 220           # After one hand punched, the other needs a clear lead for this long.
+hook_travel = 0.4             # Sideways sweep of a bent arm, arm lengths...
+hook_speed = 2.4              # ...and arm lengths per second.
+guard_x = 0.8                 # Fists within this of the nose (sw): sideways...
+guard_up = 0.75               # ...above...
+guard_down = 0.6              # ...below.
+guard_hold_ms = 120
+guard_release_ms = 450        # A punch from the guard and back must not count as a new guard.
+slip_shift = 0.38             # Sideways lean of head and shoulders, sw.
+slip_rearm = 0.2
+slip_cooldown_ms = 600

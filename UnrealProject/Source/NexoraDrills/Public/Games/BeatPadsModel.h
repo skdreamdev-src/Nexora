@@ -43,6 +43,8 @@ struct NEXORADRILLS_API FBeatConfig
 	int32 Bars = 32;
 	float PerfectWindow = 0.07f;
 	float GoodWindow = 0.14f;
+	/** Moves may be reported this late (webcam): a note is only missed after that. */
+	float InputDelay = 0.f;
 	int32 PerfectPoints = 300;
 	int32 GoodPoints = 150;
 	/** Notes appear this long before they are due. */
@@ -81,7 +83,8 @@ public:
 	void Reset(const FBeatConfig& InConfig, int32 Seed);
 	void Start();
 	void Tick(float DeltaSeconds);
-	void Hit(EBeatLane Lane);
+	/** Delay: how long ago the player really moved. */
+	void Hit(EBeatLane Lane, float Delay = 0.f);
 	/** Re-aligns the song clock with the audio actually playing (only while running). */
 	void SyncSongTime(float AudioSeconds);
 	void SetPaused(bool bPaused) { Session.bPaused = bPaused && Session.Phase != EDrillPhase::Finished; }

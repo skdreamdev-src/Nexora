@@ -37,6 +37,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--camera", type=int, default=None, help="camera index (default from config: 0)")
     run.add_argument("--preview", action="store_true", help="show mirrored debug preview window")
     run.add_argument("--model", type=Path, default=None, help="PoseLandmarker .task model path")
+    run.add_argument("--calibrated", action="store_true", help="the older calibrated detector (events only; arms are not followed)")
+    run.add_argument("--video", type=Path, default=None, help="a video file or a folder of pictures instead of the camera (tests)")
+    run.add_argument("--video-fps", type=float, default=0.0, help="with --video: pictures per second (default: the file's own, or 30)")
+    run.add_argument("--video-once", action="store_true", help="with --video: stop at the end instead of looping")
     run.add_argument("--save-calibration", type=Path, default=None, help="write the calibration JSON here")
     run.add_argument("--duration", type=float, default=None, help="exit cleanly after N seconds (smoke tests)")
 
@@ -120,13 +124,27 @@ def cmd_synthetic(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    cfg = _load(args)
+    if not args.calibrated:
+        from .live_capture import run_live_follow
+
+        models = [args.model] if args.model is not None else [resolve_project_path(m) for m in (cfg.camera.model_path, cfg.camera.fallback_model_path)]
+        return run_live_follow(
+            cfg,
+            camera_index=args.camera,
+            models=models,
+            video=args.video,
+            video_fps=args.video_fps,
+            video_once=args.video_once,
+            preview=args.preview,
+            duration_s=args.duration,
+        )
     from .capture import run_live
 
-    cfg = _load(args)
     model = args.model if args.model is not None else resolve_project_path(cfg.camera.model_path)
     return run_live(
         cfg,
-        camera_index=args.camera,
+        camera_index=args.camera if args.camera is not None else max(0, cfg.camera.index),
         preview=args.preview,
         model_path=model,
         save_calibration=args.save_calibration,

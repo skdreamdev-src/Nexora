@@ -16,6 +16,7 @@
 //   --nexora-no-tracking           do not start the webcam tracker
 //   --nexora-voice-args=<args>     extra arguments for the voice service (tests)
 //   --nexora-tracker-args=<args>   extra arguments for the webcam tracker, e.g. "--camera 1"
+//   --nexora-camera-check          only show the camera picture with the detected arms (no game)
 //   --nexora-tracker-external      keep webcam tracking on but start no tracker (a test runs its own)
 //
 // Logs of the helpers: %LOCALAPPDATA%\Nexora\Logs. The game's settings and saves:
@@ -26,7 +27,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
-using System.Management;
+using System.Runtime.InteropServices;
 using System.Net.NetworkInformation;
 using System.Text;
 using System.Threading;
@@ -67,7 +68,7 @@ static class NexoraLauncher
         LogDir = Path.Combine(baseDir, "Logs");
         Directory.CreateDirectory(LogDir);
 
-        bool extractOnly = false, noVoice = false, noTracking = false, externalTracker = false;
+        bool extractOnly = false, noVoice = false, noTracking = false, externalTracker = false, cameraCheck = false;
         string voiceArgs = "", trackerArgs = "";
         StringBuilder gameArgs = new StringBuilder();
         foreach (string a in args)
@@ -76,6 +77,7 @@ static class NexoraLauncher
             else if (a == "--nexora-no-voice") noVoice = true;
             else if (a == "--nexora-no-tracking") noTracking = true;
             else if (a == "--nexora-tracker-external") externalTracker = true;
+            else if (a == "--nexora-camera-check") cameraCheck = true;
             else if (a.StartsWith("--nexora-voice-args=")) voiceArgs = a.Substring("--nexora-voice-args=".Length);
             else if (a.StartsWith("--nexora-tracker-args=")) trackerArgs = a.Substring("--nexora-tracker-args=".Length);
             else gameArgs.Append(' ').Append(Quote(a));
@@ -103,18 +105,30 @@ static class NexoraLauncher
             int voicePort = VoicePort;
             System.Text.RegularExpressions.Match pm = System.Text.RegularExpressions.Regex.Match(voiceArgs, @"--port[ =](\d+)");
             if (pm.Success) voicePort = int.Parse(pm.Groups[1].Value);
-            if (!noVoice && !IsListening(voicePort))
+            if (!noVoice && !cameraCheck && !IsListening(voicePort))
             {
                 string llm = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")) ? "" : " --llm anthropic";
                 Process v = StartHelper(python, Path.Combine(appDir, "Voice"), "run_voice.py", "serve --config config\\portable.toml" + llm + " " + voiceArgs, "voice");
                 if (v != null) helpers.Add(v);
             }
-            // 2. Webcam tracker: only when Windows reports a working camera.
+            // 2. Webcam tracker: always. It looks for a camera itself (also one that is plugged in later,
+            //    or a virtual one Windows does not list as a device) and tells the game what it finds.
             bool tracking = externalTracker;
-            if (!externalTracker && !noTracking && HasCamera())
+            if (!externalTracker && !noTracking)
             {
-                Process t = StartHelper(python, Path.Combine(appDir, "Tracking"), "run_tracker.py", "run --preview " + trackerArgs, "tracker");
-                if (t != null) { helpers.Add(t); tracking = true; }
+                Process t = StartHelper(python, Path.Combine(appDir, "Tracking"), "run_tracker.py", "run " + (cameraCheck ? "--preview " : "") + trackerArgs, "tracker");
+                if (t != null)
+                {
+                    helpers.Add(t);
+                    tracking = true;
+                    // The game may use every processor core; the camera must not fall behind it.
+                    try { t.PriorityClass = ProcessPriorityClass.AboveNormal; } catch { }
+                }
+            }
+            if (cameraCheck)
+            {
+                foreach (Process h in helpers) h.WaitForExit();
+                return 0;
             }
             // 3. The game. Without a tracker, webcam tracking is off for this run.
             ProcessStartInfo g = new ProcessStartInfo(Path.Combine(appDir, @"Game\Nexora.exe"));
@@ -327,21 +341,6 @@ static class NexoraLauncher
         return false;
     }
 
-    static bool HasCamera()
-    {
-        try
-        {
-            using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT Name FROM Win32_PnPEntity WHERE (PNPClass = 'Camera' OR PNPClass = 'Image') AND Status = 'OK'"))
-            {
-                return s.Get().Count > 0;
-            }
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     static Process StartHelper(string python, string dir, string script, string args, string name)
     {
         if (!File.Exists(python) || !File.Exists(Path.Combine(dir, script)))
@@ -357,6 +356,7 @@ static class NexoraLauncher
         p.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
         p.EnvironmentVariables["HF_HUB_OFFLINE"] = "1";
         Process proc = Process.Start(p);
+        Job.Add(proc);
         StreamWriter log = new StreamWriter(Path.Combine(LogDir, name + ".log"), false, new UTF8Encoding(false));
         log.AutoFlush = true;
         object gate = new object();
@@ -382,6 +382,52 @@ static class NexoraLauncher
             Process.Start(k).WaitForExit(5000);
         }
         catch { }
+    }
+
+    /// <summary>Helpers belong to a job that ends with this process, so none is left behind even
+    /// when the launcher itself is closed or crashes.</summary>
+    static class Job
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        struct Basic
+        {
+            public long PerProcessUserTimeLimit, PerJobUserTimeLimit;
+            public uint LimitFlags;
+            public UIntPtr MinimumWorkingSetSize, MaximumWorkingSetSize;
+            public uint ActiveProcessLimit;
+            public UIntPtr Affinity;
+            public uint PriorityClass, SchedulingClass;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct Extended
+        {
+            public Basic BasicLimit;
+            public ulong ReadOps, WriteOps, OtherOps, ReadBytes, WriteBytes, OtherBytes;
+            public UIntPtr ProcessMemoryLimit, JobMemoryLimit, PeakProcessMemoryUsed, PeakJobMemoryUsed;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr security, string name);
+        [DllImport("kernel32.dll")] static extern bool SetInformationJobObject(IntPtr job, int kind, ref Extended info, int size);
+        [DllImport("kernel32.dll")] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+
+        static IntPtr handle = IntPtr.Zero;
+
+        public static void Add(Process p)
+        {
+            try
+            {
+                if (handle == IntPtr.Zero)
+                {
+                    handle = CreateJobObject(IntPtr.Zero, null);
+                    Extended e = new Extended();
+                    e.BasicLimit.LimitFlags = 0x2000; // kill on close
+                    SetInformationJobObject(handle, 9, ref e, Marshal.SizeOf(typeof(Extended)));
+                }
+                AssignProcessToJobObject(handle, p.Handle);
+            }
+            catch { }
+        }
     }
 
     static string Quote(string a)

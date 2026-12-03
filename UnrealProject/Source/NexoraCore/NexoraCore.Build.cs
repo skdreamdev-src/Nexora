@@ -9,6 +9,6 @@ public class NexoraCore : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "Json" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "Sockets", "Networking", "JsonUtilities", "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "Sockets", "Networking", "JsonUtilities", "RHI", "RenderCore", "Slate", "SlateCore" });
 	}
 }

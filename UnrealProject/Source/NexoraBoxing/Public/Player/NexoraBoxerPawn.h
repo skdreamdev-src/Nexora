@@ -3,11 +3,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "Characters/NexoraPlayerArms.h"
 #include "Combat/BoxingCombatTypes.h"
 #include "NexoraBoxerPawn.generated.h"
 
 class UCameraComponent;
-class UStaticMeshComponent;
 class UBoxingCombatSubsystem;
 
 /**
@@ -42,23 +42,19 @@ private:
 	void HandleCombatEvent(const FBoxingCombatEvent& Event);
 
 	void SnapToFloor();
-	void UpdateGloves(float DeltaSeconds, const FBoxingCombatSnapshot& Snapshot);
 
 	UPROPERTY(VisibleAnywhere, Category = "Boxer") TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere, Category = "Boxer") TObjectPtr<USceneComponent> CameraRig;
 	UPROPERTY(VisibleAnywhere, Category = "Boxer") TObjectPtr<UCameraComponent> Camera;
-	UPROPERTY(VisibleAnywhere, Category = "Boxer") TArray<TObjectPtr<UStaticMeshComponent>> Gloves;
-	UPROPERTY(VisibleAnywhere, Category = "Boxer") TArray<TObjectPtr<UStaticMeshComponent>> Cuffs;
-	UPROPERTY(VisibleAnywhere, Category = "Boxer") TArray<TObjectPtr<UStaticMeshComponent>> Forearms;
+	UPROPERTY() FNexoraPlayerArms Arms;
 
 	TWeakObjectPtr<UBoxingCombatSubsystem> Combat;
 
 	float Clock = 0.f;
 	float RigBaseZ = 0.f;
-	float PunchAge[2] = { 10.f, 10.f }; // seconds since each hand last punched
-	float RejectAge[2] = { 10.f, 10.f };
-	float GuardBlend = 0.f;
+	FVector HeadOffset = FVector::ZeroVector; // the player's own head, from the camera
+	float HeadLive = 0.f;
+	float Ride = 0.f;
 	float HitShake = 0.f;
 	float BlockShake = 0.f;
-	FVector GloveCurrent[2];
 };

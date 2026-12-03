@@ -3,6 +3,7 @@
 
 #include "Activities/NexoraActivity.h"
 #include "Brushes/SlateColorBrush.h"
+#include "Rendering/DrawElements.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -11,9 +12,11 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "NexoraLog.h"
+#include "Settings/NexoraGraphicsSubsystem.h"
 #include "Settings/NexoraUserSettings.h"
 #include "Styling/CoreStyle.h"
 #include "Tracking/PlayerTrackingSubsystem.h"
+#include "UI/NexoraPoseHud.h"
 #include "Voice/NexoraVoiceSubsystem.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SEditableTextBox.h"
@@ -23,6 +26,7 @@
 #include "Widgets/Layout/SSpacer.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -63,6 +67,56 @@ namespace NexoraUi
 	bool IsLeft(const FKey& K) { return K == EKeys::Left || K == EKeys::Gamepad_DPad_Left || K == EKeys::Gamepad_LeftStick_Left || K == EKeys::A; }
 	bool IsRight(const FKey& K) { return K == EKeys::Right || K == EKeys::Gamepad_DPad_Right || K == EKeys::Gamepad_LeftStick_Right || K == EKeys::D; }
 }
+
+/** The player's live stick figure (Pose Stream), for the calibration screen. */
+class SNexoraFigure : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SNexoraFigure) {}
+		SLATE_ARGUMENT(UPlayerTrackingSubsystem*, Tracking)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& A)
+	{
+		Tracking = A._Tracking;
+		SetCanTick(false);
+		RegisterActiveTimer(0.f, FWidgetActiveTimerDelegate::CreateLambda([this](double, float)
+		{
+			Invalidate(EInvalidateWidgetReason::Paint);
+			return EActiveTimerReturnType::Continue;
+		}));
+	}
+
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(300.f, 170.f); }
+
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& G, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer,
+		const FWidgetStyle& Style, bool bParentEnabled) const override
+	{
+		const FVector2D Size(G.GetLocalSize());
+		FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(), NexoraUi::Row(), ESlateDrawEffect::None, NexoraUi::Row()->GetTint(Style));
+		const UPlayerTrackingSubsystem* T = Tracking.Get();
+		const FNexoraPlayerPose* P = T ? T->GetFreshPose(1.0) : nullptr;
+		if (P && P->HasPerson() && P->Figure.Num() == NexoraPose::FigurePoints)
+		{
+			// The picture is 4:3; keep its shape.
+			const double W = FMath::Min(Size.X, Size.Y * 4.0 / 3.0);
+			const double X0 = (Size.X - W) * 0.5;
+			auto At = [&](int32 I) { return FVector2f(FVector2D(X0 + FMath::Clamp(P->Figure[I].X, 0.0, 1.0) * W, FMath::Clamp(P->Figure[I].Y, 0.0, 1.0) * Size.Y)); };
+			auto Bone = [&](int32 A, int32 B, const FLinearColor& C, float Thick)
+			{
+				if (FMath::Min(P->Figure[A].Z, P->Figure[B].Z) < 0.3) return;
+				FSlateDrawElement::MakeLines(Out, Layer + 1, G.ToPaintGeometry(), TArray<FVector2f>{ At(A), At(B) }, ESlateDrawEffect::None, C, true, Thick);
+			};
+			const FLinearColor Body(0.8f, 0.85f, 0.9f), LeftC(0.2f, 0.75f, 1.f), RightC(1.f, 0.5f, 0.2f);
+			Bone(0, 1, Body, 1.5f); Bone(0, 2, Body, 1.5f); Bone(1, 2, Body, 3.f); Bone(1, 7, Body, 2.f); Bone(2, 8, Body, 2.f); Bone(7, 8, Body, 2.f);
+			Bone(1, 3, LeftC, 5.f); Bone(3, 5, LeftC, 5.f); Bone(2, 4, RightC, 5.f); Bone(4, 6, RightC, 5.f);
+		}
+		return Layer + 2;
+	}
+
+private:
+	TWeakObjectPtr<UPlayerTrackingSubsystem> Tracking;
+};
 
 /** A focusable menu entry: a button, or an option row (Left/Right change the value). */
 class SNexoraItem : public SCompoundWidget
@@ -657,8 +711,17 @@ TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildSettings()
 	Gameplay.Add(FRow{ LOCTEXT("Len", "Round length"), LOCTEXT("LenH", "Seconds per round."),
 		[S]() { UNexoraUserSettings* X = S(); return X ? FText::FromString(FString::Printf(TEXT("%d:%02d"), X->RoundSeconds / 60, X->RoundSeconds % 60)) : FText(); },
 		[S, Apply](int32 Dir) { if (UNexoraUserSettings* X = S()) { X->RoundSeconds = FMath::Clamp(X->RoundSeconds + 30 * Dir, 30, 300); Apply(); } } });
-	Gameplay.Add(Toggle(LOCTEXT("Cam", "Webcam tracking"), &UNexoraUserSettings::bWebcamTracking, LOCTEXT("CamH", "Receive moves from the webcam tracker. Keyboard and gamepad always work.")));
+	Gameplay.Add(Toggle(LOCTEXT("Cam", "Webcam tracking"), &UNexoraUserSettings::bWebcamTracking, LOCTEXT("CamH", "Play with your body in front of a webcam. Keyboard and gamepad always work.")));
+	Gameplay.Add(Toggle(LOCTEXT("Follow", "Arms and head follow you"), &UNexoraUserSettings::bFollowArms, LOCTEXT("FollowH", "The virtual arms move exactly as yours do. Off: only finished moves (punch, guard, slip) count.")));
+	Gameplay.Add(Toggle(LOCTEXT("SwapSides", "Swap left and right"), &UNexoraUserSettings::bSwapCameraSides, LOCTEXT("SwapSidesH", "Turn on if your left arm moves the right glove (some cameras deliver a mirrored picture).")));
+	Gameplay.Add(Toggle(LOCTEXT("Figure", "Show my figure"), &UNexoraUserSettings::bShowCameraFigure, LOCTEXT("FigureH", "A small stick figure of you, so you can see what the camera sees.")));
 	Sections.Add(FSection(LOCTEXT("SecGame", "GAMEPLAY"), Gameplay));
+
+	TArray<FRow> Graphics;
+	Graphics.Add(FRow{ LOCTEXT("Quality", "Picture quality"), LOCTEXT("QualityH", "Automatic adjusts to this PC until the game runs smoothly. Choose Low if it still stutters."),
+		[S]() { UNexoraUserSettings* X = S(); return X ? UNexoraGraphicsSubsystem::DescribeSetting(*X) : FText(); },
+		[S, Apply](int32 Dir) { if (UNexoraUserSettings* X = S()) { X->GraphicsQuality = (X->GraphicsQuality + 1 + Dir + 5) % 5 - 1; Apply(); } } });
+	Sections.Add(FSection(LOCTEXT("SecGfx", "GRAPHICS"), Graphics));
 
 	TArray<FRow> Access;
 	Access.Add(Toggle(LOCTEXT("Subs", "Subtitles"), &UNexoraUserSettings::bSubtitles, LOCTEXT("SubsH", "Captions for the opponent and for what the game heard you say.")));
@@ -748,26 +811,25 @@ TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildCalibration()
 		return FText::Format(LOCTEXT("CheckFmt", "{0}  {1}"), b ? FText::FromString(TEXT("[OK]")) : FText::FromString(TEXT("[  ]")), What);
 	};
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
-	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal1", "1. Connect a webcam and start Nexora with \"Play Nexora\" in the project folder (it starts the webcam tracker)."), NexoraUi::Text)];
-	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal2", "2. Stand 1.5 - 2.5 m from the camera, face and both hands in view, light in front of you."), NexoraUi::Text)];
-	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal3", "3. Hold your guard still for two seconds while it calibrates, then try each move below."), NexoraUi::Text)];
+	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal1", "1. Sit or stand 0.7 - 2.5 m from the webcam with your head, shoulders and hands in the picture, light in front of you."), NexoraUi::Text)];
+	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal2", "2. Nothing to calibrate: the figure below moves with you at once. Move your arms and watch it."), NexoraUi::Text)];
+	Box->AddSlot().AutoHeight()[Line(LOCTEXT("Cal3", "3. Raise your RIGHT hand: the orange arm must go up. If the blue one does, use \"Swap left and right\"."), NexoraUi::Text)];
 	Box->AddSlot().AutoHeight().Padding(0.f, 12.f, 0.f, 4.f)
 	[
 		Line(TAttribute<FText>::CreateLambda([Tracking]()
 		{
-			const UPlayerTrackingSubsystem* T = Tracking();
-			if (!T) return LOCTEXT("NoTrack", "Webcam tracking: not available");
-			const FTrackingStatus S = T->GetStatus();
-			if (!S.bEnabled) return LOCTEXT("TrackOff", "Webcam tracking: off (turn it on in Settings > Gameplay)");
-			if (!S.bConnected) return FText::Format(LOCTEXT("TrackWait", "Webcam tracking: waiting for the tracker on {0}"), FText::FromString(S.Endpoint));
-			return FText::Format(LOCTEXT("TrackOk", "Webcam tracking: CONNECTED   calibrated {0}   tracking {1}"),
-				FText::FromString(UPlayerTrackingSubsystem::DescribeTriState(S.Calibrated, TEXT("yes"), TEXT("not yet"))),
-				FText::FromString(UPlayerTrackingSubsystem::DescribeTriState(S.TrackingOk, TEXT("ok"), TEXT("LOST - step into view"))));
+			FLinearColor C;
+			return FText::FromString(NexoraPoseHud::StatusLine(Tracking(), C));
 		}), TAttribute<FSlateColor>::CreateLambda([Tracking]()
 		{
-			const UPlayerTrackingSubsystem* T = Tracking();
-			return FSlateColor(T && T->IsConnected() ? NexoraUi::Good : NexoraUi::Warm);
+			FLinearColor C;
+			NexoraPoseHud::StatusLine(Tracking(), C);
+			return FSlateColor(C);
 		}), 16)
+	];
+	Box->AddSlot().AutoHeight().Padding(0.f, 4.f)
+	[
+		SNew(SBox).WidthOverride(300.f).HeightOverride(170.f).HAlign(HAlign_Left)[SNew(SNexoraFigure).Tracking(Tracking())]
 	];
 	Box->AddSlot().AutoHeight()[Line(TAttribute<FText>::CreateLambda([this, Check]() { return Check(bSawLeft, LOCTEXT("ChkL", "Left punch")); }), NexoraUi::Text)];
 	Box->AddSlot().AutoHeight()[Line(TAttribute<FText>::CreateLambda([this, Check]() { return Check(bSawRight, LOCTEXT("ChkR", "Right punch")); }), NexoraUi::Text)];
@@ -781,7 +843,7 @@ TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildCalibration()
 			const UNexoraVoiceSubsystem* V = Voice();
 			if (!V) return LOCTEXT("NoVoice", "Microphone: not available");
 			const FNexoraVoiceStatus S = V->GetStatus();
-			if (!S.bConnected) return LOCTEXT("VoiceWait", "Microphone: the voice service is not running (start Nexora with \"Play Nexora\" in the project folder).");
+			if (!S.bConnected) return LOCTEXT("VoiceWait", "Microphone: the voice service is not running (it starts with Nexora).");
 			if (!V->IsMicrophoneEnabled()) return LOCTEXT("MicOff", "Microphone: off (turn it on in Settings > Voice)");
 			const int32 Bars = FMath::RoundToInt(S.MicLevel * 20.f);
 			return FText::Format(LOCTEXT("MicLvl", "Microphone: {0}   {1}"), FText::FromString(S.MicState),
@@ -800,6 +862,7 @@ TSharedRef<SWidget> UNexoraFrontEndSubsystem::BuildCalibration()
 		}), NexoraUi::Dim)
 	];
 	TArray<FNexoraMenuItem> Items = {
+		{ LOCTEXT("SwapNow", "Swap left and right"), LOCTEXT("SwapNowH", "If your right hand moves the blue (left) arm."), FText(), []() { if (UNexoraUserSettings* X = UNexoraUserSettings::Get()) { X->bSwapCameraSides = !X->bSwapCameraSides; X->SaveAndApply(); } } },
 		{ LOCTEXT("Reset", "Reset the checks"), LOCTEXT("ResetChecksH", "Clear the check-list and try the moves again."), FText(), [this]() { bSawLeft = bSawRight = bSawGuard = bSawSlipLeft = bSawSlipRight = false; } },
 		{ LOCTEXT("Done", "Done"), FText(), FText(), [this]() { Back(); } },
 	};

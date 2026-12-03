@@ -4,6 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Characters/NexoraPlayerArms.h"
 #include "Drills/NexoraDrillTypes.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/HUD.h"
@@ -44,7 +45,8 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	// Input (the player controller, and each game's scripted smoke-test player).
-	void Move(ENexoraMove Move);
+	/** Delay: how long ago the player really made the move (webcam: camera and detection time). */
+	void Move(ENexoraMove Move, float Delay = 0.f);
 	void GuardReleased();
 	/** Number keys 1-3. */
 	void Option(int32 Index);
@@ -100,8 +102,11 @@ protected:
 	void PlaceCharacterAt(AActor* Character, float X, float Y) const;
 	/** World transform of a point in player space. */
 	FTransform StageTransform() const;
-	/** Settings > Difficulty as a speed factor: Easy 0.8, Normal 1, Hard 1.2. */
-	static float DifficultyFactor();
+	/** Settings > Difficulty as a speed factor: Easy 0.8, Normal 1, Hard 1.2. Whole-body moves take
+	    longer than a key press and the camera adds its delay, so with a webcam it is slower. */
+	float DifficultyFactor() const;
+	/** The player is in front of a working webcam. */
+	bool IsPlayedWithCamera() const;
 	template <class T>
 	T* SpawnProp()
 	{
@@ -109,6 +114,9 @@ protected:
 		P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		return GetWorld()->SpawnActor<T>(T::StaticClass(), StageTransform(), P);
 	}
+
+	/** Delay of the move being handled (OnMove). */
+	float MoveDelay = 0.f;
 
 	FName ActivityId;
 	FText Title;
@@ -172,16 +180,15 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> Root;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> CameraRig;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> Camera;
-	UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> Gloves;
-	UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<UStaticMeshComponent>> Cuffs;
+	UPROPERTY() FNexoraPlayerArms Arms;
 
 	float RigBaseZ = 75.f;
 	float Clock = 0.f;
-	float PunchAge[2] = { 10.f, 10.f };
+	FVector HeadOffset = FVector::ZeroVector;
+	float HeadLive = 0.f;
 	float SlipAge = 10.f;
 	float SlipDir = 1.f;
 	bool bGuard = false;
-	float GuardBlend = 0.f;
 	float ShakeLeft = 0.f;
 	float ShakeStrength = 0.f;
 };

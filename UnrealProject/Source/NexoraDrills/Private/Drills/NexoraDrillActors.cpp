@@ -2,7 +2,6 @@
 #include "Drills/NexoraDrillFramework.h"
 
 #include "Camera/CameraComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -15,11 +14,9 @@
 #include "Settings/NexoraUserSettings.h"
 #include "Tracking/PlayerTrackingSubsystem.h"
 #include "UI/NexoraFrontEnd.h"
-#include "Visual/NexoraShapeKit.h"
+#include "UI/NexoraPoseHud.h"
 
 #define LOCTEXT_NAMESPACE "NexoraDrills"
-
-using namespace NexoraShapes;
 
 // ---------------------------------------------------------------- pawn
 
@@ -33,14 +30,7 @@ ANexoraDrillPawn::ANexoraDrillPawn()
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(CameraRig);
 	Camera->SetFieldOfView(85.f);
-	for (int32 i = 0; i < 2; ++i)
-	{
-		const TCHAR* S = i == 0 ? TEXT("L") : TEXT("R");
-		Gloves.Add(CreatePart(this, Camera, *FString::Printf(TEXT("Glove%s"), S), EShape::Sphere, false));
-		Cuffs.Add(CreatePart(this, Gloves[i], *FString::Printf(TEXT("Cuff%s"), S), EShape::Cylinder, false));
-		Gloves[i]->SetRelativeScale3D(FVector(0.22f, 0.15f, 0.165f)); // same 14 oz look as in the boxing game
-		Cuffs[i]->SetRelativeTransform(FTransform(FRotator(90.f, 0, 0), FVector(-45.f, 0, 0), FVector(0.62f, 0.85f, 0.2f)));
-	}
+	Arms.Create(this, Camera);
 }
 
 void ANexoraDrillPawn::BeginPlay()
@@ -52,16 +42,12 @@ void ANexoraDrillPawn::BeginPlay()
 	const float Floor = GetWorld()->LineTraceSingleByChannel(Hit, Start, GetActorLocation() - FVector(0, 0, 400.f), ECC_Visibility, Params)
 		? static_cast<float>(Hit.ImpactPoint.Z - GetActorLocation().Z) : -90.f;
 	RigBaseZ = Floor + 165.f;
-	for (int32 i = 0; i < 2; ++i)
-	{
-		ApplySurface(Gloves[i], FLinearColor(0.55f, 0.04f, 0.03f), 0.28f);
-		ApplySurface(Cuffs[i], FLinearColor(0.85f, 0.85f, 0.85f), 0.6f);
-	}
+	Arms.Dress(FLinearColor(0.55f, 0.04f, 0.03f));
 }
 
 void ANexoraDrillPawn::Punch(int32 Hand)
 {
-	PunchAge[FMath::Clamp(Hand, 0, 1)] = 0.f;
+	Arms.Punch(Hand);
 }
 
 void ANexoraDrillPawn::Slip(float Direction)
@@ -84,13 +70,19 @@ void ANexoraDrillPawn::Tick(float DeltaSeconds)
 	ShakeLeft = FMath::Max(0.f, ShakeLeft - DeltaSeconds);
 	const UNexoraUserSettings* Settings = UNexoraUserSettings::Get();
 	const float Motion = Settings ? FMath::Lerp(0.35f, 1.f, Settings->CameraMotionScale) : 1.f;
-	FVector Offset(0.f, 0.f, FMath::Sin(Clock * 1.6f) * 0.8f);
-	FRotator Rot = FRotator::ZeroRotator;
+	const UPlayerTrackingSubsystem* Tracking = GetGameInstance() ? GetGameInstance()->GetSubsystem<UPlayerTrackingSubsystem>() : nullptr;
+	const FNexoraPlayerPose* Pose = Tracking && (!Settings || Settings->bFollowArms) ? Tracking->GetFreshPose() : nullptr;
+	const bool bHead = Pose && Pose->HasPerson();
+	HeadLive = FMath::FInterpConstantTo(HeadLive, bHead ? 1.f : 0.f, DeltaSeconds, 2.f);
+	HeadOffset = FMath::VInterpTo(HeadOffset, bHead ? NexoraHead::ToCamera(Pose->Head) : FVector::ZeroVector, DeltaSeconds, 12.f);
+	FVector Offset = HeadOffset + FVector(0.f, 0.f, FMath::Sin(Clock * 1.6f) * 0.8f);
+	FRotator Rot(0.f, 0.f, FMath::Clamp(static_cast<float>(HeadOffset.Y) * 0.16f, -6.f, 6.f) * Motion);
 	if (SlipAge < 0.45f)
 	{
-		const float Curve = FMath::Sin(SlipAge / 0.45f * PI);
+		// A player who really leaned already moved the camera.
+		const float Curve = FMath::Sin(SlipAge / 0.45f * PI) * FMath::Lerp(1.f, 0.45f, HeadLive);
 		Offset += FVector(-4.f * Curve, SlipDir * 34.f * Curve, -8.f * Curve);
-		Rot.Roll = SlipDir * 6.f * Curve * Motion;
+		Rot.Roll += SlipDir * 6.f * Curve * Motion;
 	}
 	if (ShakeLeft > 0.f)
 	{
@@ -99,20 +91,7 @@ void ANexoraDrillPawn::Tick(float DeltaSeconds)
 		Rot.Pitch += FMath::Sin(Clock * 53.f) * 2.5f * K;
 	}
 	CameraRig->SetRelativeLocationAndRotation(FVector(0, 0, RigBaseZ) + Offset * Motion, Rot);
-	GuardBlend = FMath::FInterpTo(GuardBlend, bGuard ? 1.f : 0.f, DeltaSeconds, 14.f);
-	for (int32 i = 0; i < 2; ++i)
-	{
-		const float Side = i == 0 ? -1.f : 1.f;
-		PunchAge[i] += DeltaSeconds;
-		const FVector Rest(46.f, Side * 21.f, -27.f + FMath::Sin(Clock * 2.2f + i) * 0.8f);
-		const FVector Guard(36.f, Side * 11.5f, -16.f);
-		const FVector Out(82.f, Side * 5.f, -9.f);
-		FVector Target = FMath::Lerp(Rest, Guard, GuardBlend);
-		const float Ext = PunchAge[i] < 0.11f ? FMath::Sin(PunchAge[i] / 0.11f * PI * 0.5f)
-			: PunchAge[i] < 0.27f ? 1.f - FMath::SmoothStep(0.f, 1.f, (PunchAge[i] - 0.11f) / 0.16f) : 0.f;
-		Target = FMath::Lerp(Target, Out, Ext);
-		Gloves[i]->SetRelativeLocation(FMath::VInterpTo(Gloves[i]->GetRelativeLocation(), Target, DeltaSeconds, Ext > 0.f ? 60.f : 18.f));
-	}
+	Arms.Tick(DeltaSeconds, bGuard, 0.f, Pose);
 }
 
 // ---------------------------------------------------------------- input
@@ -263,13 +242,21 @@ void ANexoraDrillPlayerController::HandleTypedLine(const FString& Line)
 
 void ANexoraDrillPlayerController::HandleTracking(const FTrackingMessage& M)
 {
+	// When the player really moved: detection, plus what a typical webcam itself takes.
+	constexpr float WebcamSeconds = 0.07f;
+	const float Delay = FMath::Clamp(FMath::Max(0, M.CaptureLatencyMs) / 1000.f + WebcamSeconds, 0.f, 0.3f);
+	ENexoraMove Out;
 	switch (M.Event)
 	{
-	case ETrackingEventType::LeftPunch: SendMove(ENexoraMove::PunchLeft); break;
-	case ETrackingEventType::RightPunch: SendMove(ENexoraMove::PunchRight); break;
-	case ETrackingEventType::DodgeLeft: SendMove(ENexoraMove::SlipLeft); break;
-	case ETrackingEventType::DodgeRight: SendMove(ENexoraMove::SlipRight); break;
-	default: break;
+	case ETrackingEventType::LeftPunch: Out = ENexoraMove::PunchLeft; break;
+	case ETrackingEventType::RightPunch: Out = ENexoraMove::PunchRight; break;
+	case ETrackingEventType::DodgeLeft: Out = ENexoraMove::SlipLeft; break;
+	case ETrackingEventType::DodgeRight: Out = ENexoraMove::SlipRight; break;
+	default: return;
+	}
+	if (ANexoraDrillGameModeBase* GM = Game())
+	{
+		GM->Move(Out, Delay);
 	}
 }
 
@@ -277,7 +264,10 @@ void ANexoraDrillPlayerController::HandleTrackingGuard(bool bUp)
 {
 	if (bUp)
 	{
-		SendMove(ENexoraMove::Guard);
+		if (ANexoraDrillGameModeBase* GM = Game())
+		{
+			GM->Move(ENexoraMove::Guard, 0.24f); // held for a moment before it counts as a guard
+		}
 	}
 	else
 	{
@@ -414,6 +404,7 @@ void ANexoraDrillHUD::DrawHUD()
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.6f), W * 0.5f - TW * 0.5f - 14.f, Y - 6.f, TW + 28.f, TH + 12.f);
 		Text(Line, W * 0.5f, Y, Scale, FLinearColor::White, 0.5f);
 	}
+	NexoraPoseHud::Draw(Canvas, GetGameInstance()->GetSubsystem<UPlayerTrackingSubsystem>(), UIScale, true);
 	if (!S.Footer.IsEmpty())
 	{
 		Text(S.Footer, 30.f * UIScale, H - 70.f * UIScale, UIScale, Dim);

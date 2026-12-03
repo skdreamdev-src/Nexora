@@ -42,7 +42,7 @@ public:
 	void CopyNexoraSettingsFrom(const UNexoraUserSettings& Other);
 
 	/** Bumped when defaults change incompatibly; an older file is reset to the defaults. */
-	static constexpr int32 CurrentNexoraVersion = 2;
+	static constexpr int32 CurrentNexoraVersion = 3;
 	UPROPERTY(Config) int32 NexoraSettingsVersion = 0;
 
 	// ----- Audio (0..1 linear)
@@ -81,6 +81,20 @@ public:
 	UPROPERTY(Config) int32 RoundCount = 3;
 	UPROPERTY(Config) int32 RoundSeconds = 90;
 	UPROPERTY(Config) bool bWebcamTracking = true;
+
+	// ----- Camera
+	/** The virtual arms and head follow the player (off: moves only). */
+	UPROPERTY(Config) bool bFollowArms = true;
+	/** The camera delivers a mirrored picture: swap left and right. */
+	UPROPERTY(Config) bool bSwapCameraSides = false;
+	/** The small stick figure of the player on the HUD. */
+	UPROPERTY(Config) bool bShowCameraFigure = true;
+
+	// ----- Graphics
+	/** -1: automatic (UNexoraGraphicsSubsystem), else 0 low .. 3 ultra. */
+	UPROPERTY(Config) int32 GraphicsQuality = -1;
+	/** The level the automatic mode settled on (-1: not measured yet). */
+	UPROPERTY(Config) int32 AutoGraphicsLevel = -1;
 
 	// ----- Safety
 	UPROPERTY(Config) bool bSafetyAcknowledged = false;

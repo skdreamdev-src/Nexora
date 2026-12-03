@@ -188,6 +188,7 @@ void ANexoraBeatPadsGameMode::BeginSession()
 		const float K = DifficultyFactor();
 		C.PerfectWindow /= K;
 		C.GoodWindow /= K;
+		C.InputDelay = IsPlayedWithCamera() ? 0.3f : 0.f;
 		Model.Reset(C, static_cast<int32>(FPlatformTime::Cycles() & 0x7fffffff));
 	}
 	Model.Start();
@@ -248,7 +249,7 @@ void ANexoraBeatPadsGameMode::OnMove(ENexoraMove Move)
 	EBeatLane Lane;
 	if (FBeatPadsModel::LaneFor(Move, Lane))
 	{
-		Model.Hit(Lane);
+		Model.Hit(Lane, MoveDelay);
 	}
 }
 

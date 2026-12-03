@@ -29,6 +29,8 @@ void UNexoraUserSettings::ClampValues()
 	RoundCount = FMath::Clamp(RoundCount, 1, 12);
 	RoundSeconds = FMath::Clamp(RoundSeconds, 30, 300);
 	InputDevice = InputDevice.Left(128);
+	GraphicsQuality = FMath::Clamp(GraphicsQuality, -1, 3);
+	AutoGraphicsLevel = FMath::Clamp(AutoGraphicsLevel, -1, 3);
 	if (static_cast<uint8>(Difficulty) > static_cast<uint8>(ENexoraDifficulty::Hard))
 	{
 		Difficulty = ENexoraDifficulty::Normal;
@@ -49,6 +51,7 @@ void UNexoraUserSettings::ResetNexoraDefaults()
 	bPushToTalk = false; InputDevice.Reset(); bOpponentVoice = true; bAiDialogue = true;
 	bSubtitles = true; SubtitleScale = 1.f; bReduceFlashes = false; bHighContrastTelegraph = false; bToggleGuard = false; CameraMotionScale = 1.f;
 	Difficulty = ENexoraDifficulty::Normal; RoundCount = 3; RoundSeconds = 90; bWebcamTracking = true;
+	bFollowArms = true; bSwapCameraSides = false; bShowCameraFigure = true; GraphicsQuality = -1; AutoGraphicsLevel = -1;
 	// The safety and microphone answers are kept.
 }
 
@@ -59,7 +62,8 @@ void UNexoraUserSettings::CopyNexoraSettingsFrom(const UNexoraUserSettings& O)
 	bPushToTalk = O.bPushToTalk; InputDevice = O.InputDevice; bOpponentVoice = O.bOpponentVoice; bAiDialogue = O.bAiDialogue;
 	bSubtitles = O.bSubtitles; SubtitleScale = O.SubtitleScale; bReduceFlashes = O.bReduceFlashes; bHighContrastTelegraph = O.bHighContrastTelegraph;
 	bToggleGuard = O.bToggleGuard; CameraMotionScale = O.CameraMotionScale; Difficulty = O.Difficulty; RoundCount = O.RoundCount;
-	RoundSeconds = O.RoundSeconds; bWebcamTracking = O.bWebcamTracking; bSafetyAcknowledged = O.bSafetyAcknowledged;
+	RoundSeconds = O.RoundSeconds; bWebcamTracking = O.bWebcamTracking; bFollowArms = O.bFollowArms; bSwapCameraSides = O.bSwapCameraSides;
+	bShowCameraFigure = O.bShowCameraFigure; GraphicsQuality = O.GraphicsQuality; AutoGraphicsLevel = O.AutoGraphicsLevel; bSafetyAcknowledged = O.bSafetyAcknowledged;
 }
 
 void UNexoraUserSettings::LoadSettings(bool bForceReload)

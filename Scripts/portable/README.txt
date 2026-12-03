@@ -15,8 +15,10 @@ WHAT STARTS WITH IT
     Slip Line, Training Circuit, Goalkeeper, Corner Quiz, Beat Pads).
   - Tobi's voice service: his voice and speech recognition, on this PC only. The microphone
     stays off until you allow it in the game.
-  - The webcam tracker, when Windows reports a camera. A small preview window shows what it
-    sees. Without a camera, play with the keyboard, mouse or a gamepad.
+  - The webcam tracker. It finds your camera by itself, also one you plug in later. Your
+    virtual arms and head then move as you do, at once, with nothing to calibrate; a small
+    figure in the lower right shows what the camera sees. Pictures are processed on this PC
+    and never stored or sent. Without a camera, play with the keyboard, mouse or a gamepad.
   Everything closes when the game closes.
 
 CONTROLS
@@ -24,6 +26,17 @@ CONTROLS
   Guard: hold Space (LT)        Slip left / right: A / D or the arrows (D-pad)
   Pause: P or Esc (Start)       Type to Tobi: T, Enter to send
   The game shows all controls under "Controls and safety".
+
+IF THE ARMS DO NOT FOLLOW YOU
+  - Look at the small figure and the message in the lower right of the game.
+  - Head, both shoulders and hands must be in the picture, with light in front of you.
+    0.7 - 2.5 m from the camera is good; sitting is fine.
+  - Close other programs that use the camera (video calls), and allow desktop apps to use it:
+    Windows Settings > Privacy & security > Camera.
+  - Your left arm moves the right glove? Settings > Gameplay > "Swap left and right".
+  - See what the camera sees:  Nexora.exe --nexora-camera-check
+  - The reason is also written in %LOCALAPPDATA%\Nexora\Logs\tracker.log
+  The game stutters? Settings > Graphics > Picture quality: Low.
 
 SAFETY
   Clear about 2 x 2 metres with nothing within arm's reach. You never touch anything: punches
@@ -34,7 +47,7 @@ OPTIONAL: FREE AI REPLIES
   words using Claude; without it he answers from his recorded line library.
 
 NEEDS
-  Windows 10 or 11 (64-bit), a DirectX 12 graphics card (integrated graphics work, slowly),
+  Windows 10 or 11 (64-bit), a DirectX 12 graphics card (the picture quality adjusts itself to slower ones),
   about 2.5 GB of free disk space. Webcam and microphone are optional.
 
 WHERE THINGS ARE
@@ -46,6 +59,7 @@ WHERE THINGS ARE
 ADVANCED (command line options of Nexora.exe)
   --nexora-no-voice             do not start the voice service
   --nexora-no-tracking          do not start the webcam tracker
+  --nexora-camera-check         only show the camera picture with the detected arms
   --nexora-tracker-args="..."   extra tracker options, e.g. "--camera 1" for the second camera
   --nexora-extract-only         only unpack
   Any other option is passed to the game (for example -windowed -ResX=1280 -ResY=720).

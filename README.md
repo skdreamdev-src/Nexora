@@ -21,7 +21,7 @@ game are original designs.*
    double-click it; the first start unpacks it once. Windows may warn that the file is not
    code-signed: "More info", then "Run anyway". `Scripts\build_portable.ps1` builds it from source.
    Or, in the project folder, double-click **`Play Nexora.cmd`**: it starts the voice service
-   (and the webcam tracker when a webcam is connected) in the background, then the packaged game
+   and the webcam tracker in the background, then the packaged game
    (`Scripts\package_game.ps1` builds it); closing the game stops them.
 3. **Read:** [Documentation/User_Guide.md](Documentation/User_Guide.md) has everything in writing.
 4. **See the evidence:** [Documentation/EVIDENCE.md](Documentation/EVIDENCE.md): screenshots of
@@ -51,7 +51,7 @@ What you can play:
 
 - **Sparring with Tobi "The Metronome" Adeyemi**, an original boxer built by scripts from CC0
   MakeHuman assets ([character record](Documentation/Characters/Opponent01_Tobi_Adeyemi.md)).
-  Punch, guard and slip with the webcam tracker, keyboard or gamepad. He telegraphs each strike
+  With a webcam your virtual arms and head follow you; or use keyboard or gamepad. He telegraphs each strike
   (the glove glows), reacts to every hit, and talks: 119 recorded lines, live replies through an
   optional dialogue model (Claude, a local Ollama model, or none), voiced by a local neural voice.
 - **He hears you.** Speak (or type with T): the local voice service recognises speech with Whisper;
@@ -96,7 +96,7 @@ providers, latencies and his mood.*
 
 *The opponent's animation states, captured by the launch smoke test from the clips playing.*
 
-Limits to know: the development machine has an integrated GPU (3-11 FPS), no webcam and no
+Limits to know: the development machine has an integrated GPU (about 55 FPS at low quality), no webcam and no
 microphone, so motion and voice were verified with synthetic input through the real pipelines,
 and visual quality must be judged on a discrete-GPU PC.
 
@@ -106,7 +106,7 @@ and visual quality must be judged on a discrete-GPU PC.
 |---|---|
 | `UnrealProject/` | UE 5.8 C++ project (`Nexora.uproject`): `NexoraCore` (shared services: tracking, voice link, dialogue rules, personality, settings, front end, hub), `NexoraBoxing` (the boxing game), `NexoraDrills` (Reflex Lights) |
 | `UnrealProject/Data/Personas/` | Persona files: who the opponent is, his line library and recorded-take envelopes |
-| `MotionTracking/` | Python webcam tracking service (pose -> punch/guard/dodge events over local UDP) |
+| `MotionTracking/` | Python webcam tracking service (pose -> live arms and head, punch/guard/slip moves, over local UDP) |
 | `VoiceService/` | Python voice service: microphone, Whisper speech recognition, Kokoro voice, dialogue model providers ([README](VoiceService/README.md)) |
 | `AudioAssets/` | Licensed audio sources, the scripted audio build, the recorded voice lines |
 | `BlenderAssets/` | Scripted character pipeline (Blender + MPFB): characters, animation clips, exports ([README](BlenderAssets/README.md)) |
@@ -197,16 +197,15 @@ stamina.
 
 ### Playing with the webcam
 
-The game listens for the tracker on `udp://127.0.0.1:47777` (loopback only). The bottom-right
-status line shows whether it is connected.
+Start Nexora; the tracker finds the camera by itself and **the virtual arms and head move as you
+do, at once, with nothing to calibrate**. A small figure in the lower right shows what the camera
+sees, and a message says what is wrong if it does not see you (no camera, too dark, hands not in
+view, too close). Punch, raise your fists, lean: the same movements are the moves of every game.
 
-1. Set up the tracker once (see [MotionTracking/README.md](MotionTracking/README.md)).
-2. Start the game, then start the tracker:
-   `MotionTracking\.venv\Scripts\python -m nexora_tracking run --preview`
-3. Calibrate in the tracker's preview window: hold your guard stance still for about 2 s. The
-   game shows "CALIBRATING" until calibration is done, and "TRACKING LOST" if you leave the view.
-4. Punch, raise your guard and slip. Press F3 to see each event, its confidence and latency, and
-   what the fight did with it.
+If your left arm moves the right glove (some cameras deliver a mirrored picture), use
+Settings > Gameplay > "Swap left and right". By hand: `MotionTracking\.venv\Scripts\python -m
+nexora_tracking run --preview`. The game listens on `udp://127.0.0.1:47777` (moves) and `47778`
+(arms), loopback only; F3 shows the link.
 
 Without a camera, `python -m nexora_tracking synthetic --scenario demo --loop` drives the game
 with generated movements. To change the port, use `-NexoraTrackingPort=N` on the game and

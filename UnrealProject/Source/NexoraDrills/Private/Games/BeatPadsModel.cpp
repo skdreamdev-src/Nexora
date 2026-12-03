@@ -157,7 +157,7 @@ void FBeatPadsModel::Tick(float DeltaSeconds)
 	SongTime += Dt;
 	for (FBeatNote& N : Chart)
 	{
-		if (!N.bJudged && SongTime > N.Time + Config.GoodWindow)
+		if (!N.bJudged && SongTime > N.Time + Config.GoodWindow + Config.InputDelay)
 		{
 			Judge(N, EBeatJudge::Miss, SongTime - N.Time);
 		}
@@ -177,12 +177,13 @@ void FBeatPadsModel::SyncSongTime(float AudioSeconds)
 	}
 }
 
-void FBeatPadsModel::Hit(EBeatLane Lane)
+void FBeatPadsModel::Hit(EBeatLane Lane, float Delay)
 {
 	if (!Session.IsRunning())
 	{
 		return;
 	}
+	const float When = SongTime - FMath::Max(0.f, Delay);
 	FBeatNote* Best = nullptr;
 	float BestOffset = 0.f;
 	for (FBeatNote& N : Chart)
@@ -191,13 +192,13 @@ void FBeatPadsModel::Hit(EBeatLane Lane)
 		{
 			continue;
 		}
-		const float Offset = SongTime - N.Time;
+		const float Offset = When - N.Time;
 		if (FMath::Abs(Offset) <= Config.GoodWindow && (!Best || N.Time < Best->Time))
 		{
 			Best = &N;
 			BestOffset = Offset;
 		}
-		if (N.Time > SongTime + Config.GoodWindow)
+		if (N.Time > When + Config.GoodWindow)
 		{
 			break;
 		}

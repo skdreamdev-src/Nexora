@@ -9,6 +9,8 @@
      a simulated microphone; the game's voice smoke test talks to it over the voice link.
   4. Webcam tracking: the game's tracking smoke test, fed by the bundled tracker running on the
      bundled Python (two sessions with a disconnect in between, like the Development test).
+  5. Camera, in every game: the bundled tracker watches a filmed player through the real pose
+     model, and the drawn gloves are compared with where the hands truly were.
   After every run, no helper of the portable build may still be running.
 
   Shipping builds have no log: each result line is read from Saved\Smoke\SmokeResults.txt. All
@@ -23,7 +25,7 @@ param(
     [int]$TrackingPort = 7787,
     [double]$DisconnectGapSeconds = 3.5,
     [switch]$KeepApp,
-    [string]$Only = ""   # comma-separated subset: unpack,fight,ui,games,voice,tracking
+    [string]$Only = ""   # comma-separated subset: unpack,fight,ui,games,voice,tracking,follow
 )
 
 $ErrorActionPreference = "Stop"
@@ -118,7 +120,11 @@ if (-not $app) { throw "Nexora is not unpacked in $appRoot" }
 
 # 2. Game smoke tests through the launcher (no helpers: these tests do not use them).
 if (Want "fight") {
-    Invoke-Smoke "Sparring" "--nexora-no-voice --nexora-no-tracking -NexoraSmokeTest $common -nosound" "NEXORA_SMOKE_TEST result="
+    # With the tracker started as for a player: on a PC without a camera it must say so, quietly.
+    Invoke-Smoke "Sparring" "--nexora-no-voice -NexoraSmokeTest $common -nosound" "NEXORA_SMOKE_TEST result="
+    $tl = Join-Path (Join-Path $base "Logs") "tracker.log"
+    $cam = if (Test-Path $tl) { @(Select-String -Path $tl -Pattern "Camera: NO_CAMERA|Camera \d+ open|Traceback" | ForEach-Object { $_.Line }) } else { @() }
+    Add-Row "Camera search" (@($cam).Count -gt 0 -and -not ($cam -match "Traceback")) ("tracker says: " + $(if (@($cam).Count) { ("$($cam | Select-Object -First 1)" -replace "^.*live_capture: ", "") } else { "nothing" }))
 }
 if (Want "ui") {
     Invoke-Smoke "Menus (UI test)" "--nexora-no-voice --nexora-no-tracking -NexoraUiSmoke $common -nosound" "NEXORA_UI_SMOKE result="
@@ -181,6 +187,28 @@ if (Want "tracking") {
     $shots = @(Get-ChildItem $smokeDir -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $t0 }).Count
     Add-Row "Webcam tracking (bundled)" (($code -eq 0) -and $line -and ($line -match "result=PASS")) ("exit {0}, {1} screenshot(s), {2:N0} s" -f $code, $shots, ((Get-Date) - $t0).TotalSeconds)
     Test-Leftovers
+}
+
+# 5. Camera: the launcher starts the bundled tracker, which watches a filmed player (a virtual webcam
+#    film with known joint positions) through the real pose model; nothing is scripted in the game.
+if (Want "follow") {
+    $film = Join-Path $env:TEMP "nexora_test_player\frames"
+    $truth = Join-Path $env:TEMP "nexora_test_player\truth.json"
+    $compare = Join-Path $repo "MotionTracking\tools\follow_compare.py"
+    $py = Join-Path $repo "MotionTracking\.venv\Scripts\python.exe"
+    if (-not (Test-Path $truth)) { Add-Row "Camera follows the player" $false "no film: run MotionTracking\tools\render_test_player.ps1" }
+    else {
+        foreach ($id in @("Boxing", "ReflexLights", "TargetRange", "SlipLine", "TrainingCircuit", "Goalkeeper", "CornerQuiz", "BeatPads")) {
+            $pl = Join-Path $smokeDir "PoseLog.csv"
+            if (Test-Path $pl) { Remove-Item $pl -Force }
+            $argLine = '--nexora-no-voice "--nexora-tracker-args=--port {0} --video \"{1}\"" -NexoraFollowSmoke=22 -NexoraPoseLog -NexoraHubLaunch={2} -NexoraTrackingPort={0} {3} -nosound' -f ($TrackingPort + 40), $film, $id, $common
+            Invoke-Smoke "Camera: $id" $argLine "NEXORA_FOLLOW_SMOKE activity=$id" 8
+            $out = & $py -I $compare --truth $truth --pose-log $pl --tracker-log (Join-Path $base "Logs\tracker.log") --name $id
+            $ok = $LASTEXITCODE -eq 0
+            if ($out) { [void]$lines.Add("$out") }
+            Add-Row "Arms follow: $id" $ok ("$out" -replace "^FOLLOW_REPORT \S+ (PASS|FAIL) ", "")
+        }
+    }
 }
 
 Add-Row "Helpers stopped" ($leftovers -eq 0) "$leftovers left running after the game closed"

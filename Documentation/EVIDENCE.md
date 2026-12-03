@@ -133,6 +133,36 @@ dive) are part of each test: they prove that mistakes are counted, not only succ
 First-run safety and microphone question, settings, webcam calibration, controls and safety,
 pause, and sparring results.
 
+## The virtual arms follow the player (2026-12-02)
+
+A player reported that the camera did nothing and the virtual arms did not move with theirs. Both
+were true: the first version recognised only finished moves, needed a calibration that real
+movement never passed (zero events on 20 s of clear footage), and never sent arm positions to the
+game. Now the arms and head follow continuously, with nothing to calibrate. Left: the filmed player
+as the camera sees them, mirrored. Right: the game at the same moment.
+
+![Filmed player and game side by side: arms down, out, forward, guard, punch, lean, raised](Media/evidence/camera-arms-follow.jpg)
+
+How it was checked: the real tracker watched a film of a player whose true joint positions are known
+(the camera path from picture to pose detection to game, nothing scripted), the real game drew the
+arms, and every drawn glove was compared with the true hand (`Scripts/run_follow_test.ps1`; through
+the standalone file in all eight games: `Scripts/portable/test_portable.ps1`).
+
+| Check | Before | Now |
+|---|---|---|
+| Moves recognised on the film (6 punches, 2 leans, guard) | 0 | all, with the right hand, at 30, 15, 10 and 8 pictures/s |
+| False moves in 51 s of a real person signing | - | 0 |
+| Arms followed | never | 99-100 % of the time, in all eight games |
+| Drawn gloves against true hands (correlation up/down, sideways) | none | 0.96, 0.88 |
+| Picture taken to glove drawn | - | 80-90 ms |
+| Frame rate on integrated graphics (UHD 630, 720p) | 5-11 FPS | 55-57 FPS |
+
+The frame rate came from one setting: the engine's default anti-aliasing (TSR) took 80 % of the
+frame on an integrated GPU. The picture quality now adjusts itself to the PC.
+
+Not tested: a physical webcam on the development PC (it has none). Depth (how far a hand is towards
+the camera) is an estimate, as with any single webcam.
+
 ## The standalone file: one `Nexora.exe`
 
 The whole game in a single file of about 1 GB: the Shipping build, Tobi's voice service (with

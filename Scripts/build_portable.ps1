@@ -47,7 +47,7 @@ if (-not (Test-Path $csc)) { throw "C# compiler of .NET Framework 4 not found: $
 $launcher = Join-Path $outDir "NexoraLauncher.exe"
 & $csc /nologo /target:winexe /optimize+ "/out:$launcher" "/win32icon:$(Join-Path $portableDir 'Nexora.ico')" `
     "/win32manifest:$(Join-Path $portableDir 'NexoraLauncher.manifest')" `
-    /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Management.dll `
+    /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll `
     /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $portableDir "NexoraLauncher.cs")
 if ($LASTEXITCODE -ne 0) { Write-Host "Launcher did not compile"; exit 1 }
 

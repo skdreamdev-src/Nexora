@@ -137,6 +137,9 @@ void AGoalRig::Tick(float DeltaSeconds)
 		P = S.Record.Last() ? Target + FVector(170.f * T, Side * 70.f * T, 120.f * T - 160.f * T * T) : Target + FVector(-220.f * T, Side * 20.f * T, -30.f * T);
 		bShow = true;
 	}
+	// A goal goes past the player's head, not through the eyes (a mesh around the camera also cost
+	// up to two seconds on integrated graphics).
+	bShow = bShow && (P.X > 52.f || FVector2D(P.Y, P.Z - 165.f).Size() > 75.f);
 	Ball->SetVisibility(bShow);
 	if (bShow)
 	{

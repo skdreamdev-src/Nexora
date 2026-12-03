@@ -494,4 +494,27 @@ bool FNexoraBeatPadsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNexoraBeatDelayTest, "Nexora.Games.BeatPads.CameraDelay", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FNexoraBeatDelayTest::RunTest(const FString& Parameters)
+{
+	auto Play = [](float ReportedLate, float Delay, float InputDelay)
+	{
+		FBeatConfig C;
+		C.CountdownSeconds = 0.01f;
+		C.InputDelay = InputDelay;
+		FBeatPadsModel M(C, 7);
+		M.Start();
+		const FBeatNote First = M.GetChart()[0];
+		for (int32 I = 0; I < 4000 && M.MakeSnapshot().SongTime < First.Time + ReportedLate; ++I) M.Tick(0.01f);
+		M.Hit(First.Lane, Delay);
+		return M.MakeSnapshot();
+	};
+	TestEqual(TEXT("a key press on the beat"), Play(0.f, 0.f, 0.f).Perfect, 1);
+	TestEqual(TEXT("the same move, reported 0.2 s late without allowance, is missed"), Play(0.2f, 0.f, 0.f).Miss, 1);
+	const FBeatSnapshot S = Play(0.2f, 0.2f, 0.3f);
+	TestEqual(TEXT("with the camera's delay it counts as on the beat"), S.Perfect, 1);
+	TestEqual(TEXT("and nothing was missed meanwhile"), S.Miss, 0);
+	return true;
+}
+
 #endif

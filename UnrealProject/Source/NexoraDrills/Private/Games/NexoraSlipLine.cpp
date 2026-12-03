@@ -230,6 +230,7 @@ void ANexoraSlipLineGameMode::BeginSession()
 		C.EndApproach /= K;
 		C.StartGap /= K;
 		C.EndGap /= K;
+		C.SlipWindow /= FMath::Min(1.f, K * 0.85f); // leaning out and back takes a body longer than a key press
 		Model.Reset(C, static_cast<int32>(FPlatformTime::Cycles() & 0x7fffffff));
 	}
 	Model.Start();

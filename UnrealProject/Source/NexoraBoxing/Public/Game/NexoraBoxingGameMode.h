@@ -53,7 +53,6 @@ public:
 	void ShowResults();
 
 private:
-	void AutoDetectQualityOnFirstRun();
 	void OpenFrontEnd();
 	UFUNCTION()
 	void HandleCombatEvent(const FBoxingCombatEvent& Event);

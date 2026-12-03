@@ -390,6 +390,23 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
 | Private strings in the bundle | 0 (11,119 files; 10,362 verified as published third-party files) |
 | Unit tests after the change (tracker, Unreal, voice) | 469 passed; 46 run, 0 failed; 51 passed |
 
+## Camera and speed, after the first player's report (2026-12-02)
+- **Reported:** the game does not run normally, the camera does nothing, the virtual arms do not move
+  with the player's. **Found:** (1) arm positions were never sent to the game; (2) moves waited for a
+  calibration that real movement never passed (0 events on 20 s of clear film at any frame rate), and
+  the reason was only shown in a window behind the game; (3) only camera 0 was tried; (4) TSR took
+  80 % of the frame on integrated graphics (5-11 FPS); (5) the earlier camera test fed ready-made
+  body positions, so it never covered pictures.
+- **Fixed:** live body following without calibration (`live.py`, `live_capture.py`,
+  `pose_stream.py`; [Pose Stream](Documentation/Technical/Pose_Stream.md)); shared arms that follow
+  the player in all eight games (`FNexoraPlayerArms`), head and lean move the view; own figure and
+  plain messages on the HUD; "Swap left and right"; automatic camera choice and hot-plug; automatic
+  picture quality; more time to react and delay compensation when played with a camera; helpers end
+  with the launcher (job object); the opponent's fist no longer passes through the view.
+- **Verified:** tracker 486 tests, Unreal 51, voice 51; fight, UI, voice, tracking and games smoke
+  tests; follow test in all eight games in the editor and through the standalone file.
+- **Open:** physical webcams, different light and players; depth is an estimate.
+
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or
   people (see TASKS.md and the limitations below).

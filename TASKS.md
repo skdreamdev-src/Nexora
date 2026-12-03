@@ -106,6 +106,15 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] Tests: Nexora.Games.* (session clock and each game's rules, quiz answer parsing and every real question); games smoke test (each game launched from the hub, scripted player, fixed 30 fps game clock) in the editor and in the package
 - [ ] Playtest the seven games with people and tune their timing and difficulty
 
+## Camera (after the first player's report, 2026-12-02)
+- [x] Virtual arms and head follow the player continuously in all eight games (Pose Stream; `live.py`, `NexoraPlayerArms`)
+- [x] No calibration: moves are read at once, seated or standing, from 8 to 30 pictures a second
+- [x] The camera is found automatically (any number, black ones skipped, hot-plug); the game says what is wrong
+- [x] The player's own figure on the HUD and in Calibration; "Swap left and right" for mirrored cameras
+- [x] Automatic picture quality (11 -> 55 FPS on integrated graphics: TSR replaced below the top level)
+- [x] End-to-end test: filmed player with known joints -> real tracker -> real game -> drawn gloves compared (all eight games, editor and standalone)
+- [ ] Try it with physical webcams, different rooms and light, and several players
+
 ## Player onboarding
 - [x] One-click launcher `Play Nexora.cmd` (voice service, webcam tracker when a webcam is present, the game; helpers stopped when the game closes)
 - [x] Narrated guide video with captions (`Documentation/Video/Nexora_Guide.mp4`), rebuilt by scripts from real game footage

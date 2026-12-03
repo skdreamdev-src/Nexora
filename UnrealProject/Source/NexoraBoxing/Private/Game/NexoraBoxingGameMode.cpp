@@ -84,7 +84,6 @@ ANexoraBoxingGameMode::ANexoraBoxingGameMode()
 void ANexoraBoxingGameMode::StartPlay()
 {
 	Super::StartPlay();
-	AutoDetectQualityOnFirstRun();
 	EnsureOpponent();
 
 	UBoxingCombatSubsystem* Combat = GetWorld()->GetSubsystem<UBoxingCombatSubsystem>();
@@ -199,7 +198,14 @@ void ANexoraBoxingGameMode::StartFight()
 		FrontEnd->CloseAll();
 	}
 	const UNexoraUserSettings* S = UNexoraUserSettings::Get();
-	const FBoxingCombatConfig Config = S ? MakeBoxingConfig(S->Difficulty, S->RoundCount, S->RoundSeconds) : FBoxingCombatConfig();
+	FBoxingCombatConfig Config = S ? MakeBoxingConfig(S->Difficulty, S->RoundCount, S->RoundSeconds) : FBoxingCombatConfig();
+	const UPlayerTrackingSubsystem* Tracking = GetGameInstance()->GetSubsystem<UPlayerTrackingSubsystem>();
+	if (const FNexoraPlayerPose* Pose = Tracking ? Tracking->GetFreshPose(3.0) : nullptr; Pose && Pose->HasPerson())
+	{
+		// Real guards and leans take longer than key presses, and the camera adds its delay.
+		Config.OpponentWindUpSeconds *= 1.3f;
+		Config.MaxAttackGapSeconds *= 1.15f;
+	}
 	Combat->Configure(Config, static_cast<int32>(FPlatformTime::Cycles() & 0x7fffffff));
 	Combat->StartSession();
 	UE_LOG(LogNexora, Log, TEXT("Fight: %d x %.0f s, difficulty %s"), Config.RoundCount, Config.RoundDurationSeconds,
@@ -294,21 +300,6 @@ void ANexoraBoxingGameMode::ShowResults()
 	M.Items.Add({ NSLOCTEXT("NexoraBoxing", "Hub", "Back to the hub"), FText(), FText(), [FrontEnd]() { FrontEnd->ShowHub(); } });
 	M.OnBack = [FrontEnd]() { FrontEnd->ShowHub(); };
 	FrontEnd->ReplaceWith(M);
-}
-
-void ANexoraBoxingGameMode::AutoDetectQualityOnFirstRun()
-{
-	// Standalone game only (PIE uses the editor's settings). The benchmark runs once;
-	// its result is saved in GameUserSettings.ini and the player can change it later.
-	UGameUserSettings* Settings = GEngine ? GEngine->GetGameUserSettings() : nullptr;
-	if (!Settings || GetWorld()->WorldType != EWorldType::Game || Settings->GetLastGPUBenchmarkResult() >= 0.f)
-	{
-		return;
-	}
-	Settings->RunHardwareBenchmark();
-	Settings->ApplyHardwareBenchmarkResults();
-	UE_LOG(LogNexora, Display, TEXT("First run: hardware benchmark CPU %.0f, GPU %.0f -> overall scalability level %d"),
-		Settings->GetLastCPUBenchmarkResult(), Settings->GetLastGPUBenchmarkResult(), Settings->GetOverallScalabilityLevel());
 }
 
 void ANexoraBoxingGameMode::EnsureOpponent()

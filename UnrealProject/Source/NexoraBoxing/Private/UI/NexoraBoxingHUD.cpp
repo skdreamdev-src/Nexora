@@ -15,6 +15,7 @@
 #include "Player/NexoraBoxingPlayerController.h"
 #include "Tracking/PlayerTrackingSubsystem.h"
 #include "Tracking/TrackingProtocol.h"
+#include "UI/NexoraPoseHud.h"
 #include "Voice/NexoraVoiceSubsystem.h"
 #include "Characters/NexoraOpponentBoxer.h"
 #include "EngineUtils.h"
@@ -490,34 +491,17 @@ void ANexoraBoxingHUD::DrawTrackingStatus(const FBoxingCombatSnapshot& S, float 
 	const UPlayerTrackingSubsystem* Tracking = GameInstance ? GameInstance->GetSubsystem<UPlayerTrackingSubsystem>() : nullptr;
 	const FTrackingStatus T = Tracking ? Tracking->GetStatus() : FTrackingStatus();
 
-	FString Line;
-	FLinearColor Color(0.5f, 0.55f, 0.6f);
-	if (!Tracking || !T.bEnabled)
-	{
-		Line = TEXT("Webcam tracking: off   |   keyboard / gamepad");
-	}
-	else if (!T.bListening)
-	{
-		Line = FString::Printf(TEXT("Webcam tracking: cannot listen on %s (retrying)   |   keyboard / gamepad"), *T.Endpoint);
-		Color = Warm;
-	}
-	else if (!T.bConnected)
-	{
-		Line = FString::Printf(TEXT("Webcam tracking: waiting for the tracker on %s   |   keyboard / gamepad active"), *T.Endpoint);
-	}
-	else
-	{
-		Line = FString::Printf(TEXT("Webcam tracking: CONNECTED (%s)   |   keyboard / gamepad also active"), NexoraTracking::SourceName(T.Source));
-		Color = Good;
-	}
+	FLinearColor Color;
+	const FString Line = NexoraPoseHud::StatusLine(Tracking, Color);
 	DrawTextAt(Line, W - 30.f * UIScale, H - 72.f * UIScale, Small, UIScale * 1.0f, Color, 1.f);
 
-	// Tell a webcam player why their moves do nothing (only while a session runs).
+	// The player's own figure and, while a session runs, what is wrong with the camera.
 	const bool bSessionLive = S.Phase == EBoxingSessionPhase::Countdown || S.Phase == EBoxingSessionPhase::Fighting
 		|| S.Phase == EBoxingSessionPhase::RoundBreak;
-	if (!T.bConnected || !bSessionLive || S.bPaused)
+	NexoraPoseHud::Draw(Canvas, Tracking, UIScale, bSessionLive && !S.bPaused);
+	if (!T.bConnected || !bSessionLive || S.bPaused || Tracking->GetFreshPose(2.0))
 	{
-		return;
+		return; // without the pose stream (recorded scenarios) the event link's own state is shown
 	}
 	if (T.TrackingOk == ETrackingTriState::No)
 	{

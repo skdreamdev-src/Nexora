@@ -58,24 +58,24 @@ try {
         Say "Voice service:  started ($ai)."
     }
 
-    # 2. Webcam tracker: only when Windows reports a working camera.
+    # 2. Webcam tracker: always. It finds the camera itself (also one plugged in later) and tells
+    #    the game what it sees or what is wrong.
     $trackPy = Join-Path $root "MotionTracking\.venv\Scripts\python.exe"
-    $model = Join-Path $root "MotionTracking\models\pose_landmarker_lite.task"
-    $cameras = @(Get-PnpDevice -Class Camera, Image -Status OK -ErrorAction SilentlyContinue)
+    $models = @("full", "lite") | ForEach-Object { Join-Path $root "MotionTracking\models\pose_landmarker_$_.task" } | Where-Object { Test-Path $_ }
     $tracking = $false
     if ($NoTracking) {
         Say "Webcam:         skipped. Play with the keyboard or a gamepad."
-    } elseif ($cameras.Count -eq 0) {
-        Say "Webcam:         none found. Play with the keyboard or a gamepad."
-    } elseif (-not (Test-Path $trackPy) -or -not (Test-Path $model)) {
+    } elseif (-not (Test-Path $trackPy) -or @($models).Count -eq 0) {
         Say "Webcam:         tracker not installed (see MotionTracking\README.md). Play with the keyboard or a gamepad."
     } else {
         $log = Join-Path $logDir "play-tracker-$stamp.log"
-        $helpers += Start-Process -FilePath $trackPy -ArgumentList @("-m", "nexora_tracking", "run", "--preview") `
-            -WorkingDirectory (Join-Path $root "MotionTracking") -WindowStyle Minimized -PassThru `
+        $t = Start-Process -FilePath $trackPy -ArgumentList @("-m", "nexora_tracking", "run") `
+            -WorkingDirectory (Join-Path $root "MotionTracking") -WindowStyle Hidden -PassThru `
             -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+        try { $t.PriorityClass = "AboveNormal" } catch { }
+        $helpers += $t
         $tracking = $true
-        Say "Webcam:         tracker started ($($cameras[0].FriendlyName)). A small preview window shows what it sees."
+        Say "Webcam:         looking for your camera. The game shows your figure when it sees you."
     }
 
     # 3. The game. Without a tracker, webcam tracking is switched off for this run.

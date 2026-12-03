@@ -221,7 +221,7 @@ def notices(out: Path, py_version: str) -> str:
         "Kokoro-82M v1.0 text-to-speech (hexgrad)      Apache-2.0  https://huggingface.co/hexgrad/Kokoro-82M",
         "  ONNX export and voices (kokoro-onnx)        MIT         https://github.com/thewh1teagle/kokoro-onnx",
         "Whisper base.en (OpenAI), CTranslate2 export  MIT         https://huggingface.co/Systran/faster-whisper-base.en",
-        "MediaPipe Pose Landmarker (lite) model        Apache-2.0  https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker",
+        "MediaPipe Pose Landmarker (full, lite)        Apache-2.0  https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker",
         "",
         "GPL and LGPL components and their source code",
         "---------------------------------------------",
