@@ -20,6 +20,8 @@ game are original designs.*
    1 GB: game, Tobi's voice and the webcam tracker in one file, nothing to install) and
    double-click it; the first start unpacks it once. Windows may warn that the file is not
    code-signed: "More info", then "Run anyway". `Scripts\build_portable.ps1` builds it from source.
+   (The download of 2026-12-02 is the first version, without live arm following; until a newer
+   release is published, build the current one with that script.)
    Or, in the project folder, double-click **`Play Nexora.cmd`**: it starts the voice service
    and the webcam tracker in the background, then the packaged game
    (`Scripts\package_game.ps1` builds it); closing the game stops them.

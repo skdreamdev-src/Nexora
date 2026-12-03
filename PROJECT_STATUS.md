@@ -402,9 +402,11 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
   the player in all eight games (`FNexoraPlayerArms`), head and lean move the view; own figure and
   plain messages on the HUD; "Swap left and right"; automatic camera choice and hot-plug; automatic
   picture quality; more time to react and delay compensation when played with a camera; helpers end
-  with the launcher (job object); the opponent's fist no longer passes through the view.
+  with the launcher (job object); the opponent's fist no longer passes through the view; Goalkeeper
+  froze up to 3 s at every shot (the ball's shadow).
 - **Verified:** tracker 486 tests, Unreal 51, voice 51; fight, UI, voice, tracking and games smoke
-  tests; follow test in all eight games in the editor and through the standalone file.
+  tests; follow test in all eight games in the editor and
+  through the standalone file (version 20261202-2108-3ae9dc63, 32/32; 53-57 FPS, worst frame 158 ms).
 - **Open:** physical webcams, different light and players; depth is an estimate.
 
 ## In progress

@@ -58,7 +58,7 @@ AGoalRig::AGoalRig()
 		L->SetRelativeTransform(FTransform(FRotator(90.f, 0.f, 0.f), FVector(KeeperMachineX - 15.5f, -31.f + 31.f * i, 140.f), FVector(0.2f, 0.2f, 0.02f)));
 		AimLamps.Add(L);
 	}
-	Ball = CreatePart(this, Root, TEXT("Ball"), EShape::Sphere);
+	Ball = CreatePart(this, Root, TEXT("Ball"), EShape::Sphere, false);
 	Ball->SetRelativeScale3D(FVector(0.22f));
 	Ball->SetVisibility(false);
 	// Field lines: the box in front of the goal and the penalty spot.
