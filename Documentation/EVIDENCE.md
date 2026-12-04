@@ -166,6 +166,30 @@ frame on an integrated GPU. The picture quality now adjusts itself to the PC.
 Not tested: a physical webcam on the development PC (it has none). Depth (how far a hand is towards
 the camera) is an estimate, as with any single webcam.
 
+## Real arms and gloves (2026-12-04)
+
+The arms the player sees were tubes and balls. They are now a model of real forearms and
+gloves (`SK_PlayerArms`): cut from the same kind of computer-made human as the opponent (MakeHuman,
+CC0), with one skin from the shoulder over the elbow and wrist to the glove, built by
+`BlenderAssets/Characters/build_player_arms.py`. The game bends it to the arm it draws (the same
+positions as before, so the camera and keyboard play exactly as they did): fixed bone lengths, the
+elbow bending towards where the player's elbow is, and the fist turning over as the arm
+straightens. Gameplay is unchanged; only the drawing is new. Below: two runs of the same test
+film, the old shapes (the game still has them, `-NexoraShapeArms`) and the model. The runs are not
+in step frame by frame, so similar moments are shown side by side.
+
+![The same test film with the old shape arms and with the arm model: guard, an arm raised, both arms forward](Media/evidence/player-arms-before-after.jpg)
+
+| Check (2026-12-04, editor build) | Result |
+|---|---|
+| Arm model tests (`Nexora.Pose.ArmModel`, `ArmModelAsset`): bone lengths kept, glove where the game puts it, fist turned over in a punch, no flips over a sweep of 200 positions, the asset's rest pose and bones | PASS |
+| All Unreal tests / tracker tests | 53/53 / PASS |
+| Fight, menus, the seven games (smoke tests) | PASS, PASS, 7/7 |
+| Camera path from film to glove, all eight games | 8/8: arms followed 100 % of the time, correlation up/down 0.95-0.96, sideways 0.86-0.88 (as before) |
+| Frame rate on integrated graphics (UHD 630, 720p) | 53-56 FPS (as before) |
+
+Older pictures on this page and the guide video show the earlier arms.
+
 ## The standalone file: one `Nexora.exe`
 
 The whole game in a single file of about 1 GB: the Shipping build, Tobi's voice service (with

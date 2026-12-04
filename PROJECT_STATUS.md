@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
+_Last updated: 2026-12-04 (Phases A-L complete; real first-person arms below)_
 
 ## Environment (Phase A — inspected 2026-11-30)
 
@@ -415,6 +415,22 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
   captions; the final mix transcribed back at 0.8 % word error; peak -3.6 dB.
 - **Open:** physical webcams, different light and players; depth is an estimate.
 
+## Real first-person arms (2026-12-04)
+
+- **Done:** the player's arms and gloves are a model (`SK_PlayerArms`) instead of engine shapes:
+  arms cut from an MPFB human (CC0), one skin from shoulder to glove, gloves from the opponent's
+  recipe with a narrower cuff, a dark opening and a stripe
+  (`BlenderAssets/Characters/build_player_arms.py`). Its rest pose is both arms straight ahead,
+  thumbs up; `FNexoraPlayerArms::SolveChain` turns each bone from there (two-bone IK with fixed
+  lengths towards the old elbow position, the elbow's hinge, the fist turning over as the arm
+  straightens) and a `UPoseableMeshComponent` draws it. The glove positions the games use are
+  unchanged. Shapes remain the fallback (model missing, or `-NexoraShapeArms`).
+- **Verified (editor build):** 53/53 Unreal tests (2 new: `Nexora.Pose.ArmModel`,
+  `Nexora.Pose.ArmModelAsset`), tracker tests, fight, menus, 7/7 games; follow test 8/8 games with
+  the same accuracy as before (up/down 0.95-0.96, sideways 0.86-0.88) and 53-56 FPS.
+- **Import:** `Scripts/import_characters.ps1 -Only PlayerArms` imports just the arms and keeps the
+  master materials.
+
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or
   people (see TASKS.md and the limitations below).
@@ -439,8 +455,7 @@ _Last updated: 2026-12-01 (Phases A-L complete; final verification below)_
   reviewed it yet.
 - The face has one shape, `MouthOpen` (jaw), driven while he speaks; no visemes, brows, eyes
   or expressions.
-- The player's first-person arms and gloves are still basic shapes, which looks crude next to
-  the opponent.
+- The player's arms have one look (skin tone, build) for every player; there is no setting yet.
 - Root-bone scale 100: Blender exports in metres with an FBX unit scale, so in Unreal the root
   bone has scale 100 and the other bones are in metres (world positions are correct). Fix before
   attaching props or sockets: export in centimetres.
