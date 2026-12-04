@@ -4,14 +4,17 @@
   /Game/Nexora/Characters by running Scripts\ue\import_characters.py in an editor commandlet.
   Needs the editor target (Scripts\build_editor.ps1), the level material (generate_level.ps1)
   and the built characters (BlenderAssets\build_characters.ps1).
+  -Only PlayerArms imports only the named character folders.
 #>
 [CmdletBinding()]
-param([string]$EngineDir = "")
+param([string]$EngineDir = "", [string]$Only = "")
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "nexora_ue_common.ps1")
 
 $engine = Resolve-NexoraEngine -EngineDir $EngineDir
+# -Only PlayerArms: import just these character folders (comma-separated).
+$env:NEXORA_IMPORT_ONLY = $Only
 $editorCmd = Join-Path $engine "Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
 # Forward slashes: UE's command-line parser treats a backslash before "u" as an escape.
 $script = (Join-Path $PSScriptRoot "ue\import_characters.py").Replace('\', '/')

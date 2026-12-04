@@ -48,7 +48,7 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] Shape mannequin kept as fallback; smoke test fails if the character does not load
 - [x] 5 automation tests `Nexora.Animation.*`; smoke test captures wind-up, strike, hit reaction and guard in game
 - [x] Character record + asset manifest (CC0 sources, licences)
-- [ ] Player's first-person arms and gloves as real models (still basic shapes)
+- [x] Player's first-person arms and gloves as real models: `SK_PlayerArms`, cut from an MPFB human, one skin from shoulder to glove, posed by the game's arm model (basic shapes remain the fallback)
 - [x] Mouth movement while talking (MouthOpen morph target)
 - [ ] Facial expressions (brows, eyes) tied to mood
 - [ ] Export in centimetres so the root bone has no scale (see PROJECT_STATUS)

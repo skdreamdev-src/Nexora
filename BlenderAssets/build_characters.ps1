@@ -3,7 +3,8 @@
   Builds the Nexora boxers in Blender: source .blend, FBX for Unreal, textures, animations
   and preview renders. Run BlenderAssets\setup_blender_tools.ps1 once first.
 
-  -Character Opponent01   build one character (default: every folder with a character.json)
+  -Character Opponent01   build one character (default: every folder with a character.json;
+                          PlayerArms is the player's first-person arms)
   -SkipAnimations         character only
   -NoPreviews             skip preview renders (faster)
 #>
@@ -28,8 +29,14 @@ $targets = if ($Character) { @(Join-Path $charRoot $Character) } else {
 $failed = 0
 foreach ($dir in $targets) {
     $name = Split-Path $dir -Leaf
-    $steps = @(@{ Script = "build_character.py"; Marker = "NEXORA_CHARACTER_BUILD" })
-    if (-not $SkipAnimations -and (Test-Path (Join-Path $charRoot "build_animations.py"))) {
+    $kind = (Get-Content -Raw (Join-Path $dir "character.json") | ConvertFrom-Json).kind
+    if ($kind -eq "player_arms") {
+        # The player's first-person arms: no clips (the game poses them).
+        $steps = @(@{ Script = "build_player_arms.py"; Marker = "NEXORA_CHARACTER_BUILD" })
+    } else {
+        $steps = @(@{ Script = "build_character.py"; Marker = "NEXORA_CHARACTER_BUILD" })
+    }
+    if ($kind -ne "player_arms" -and -not $SkipAnimations -and (Test-Path (Join-Path $charRoot "build_animations.py"))) {
         $steps += @{ Script = "build_animations.py"; Marker = "NEXORA_ANIMATION_BUILD" }
     }
     foreach ($step in $steps) {

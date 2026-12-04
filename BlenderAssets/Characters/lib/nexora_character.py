@@ -241,8 +241,24 @@ def remove_hands(body, rig):
     return delete_verts(body, lambda i: sum(w for n, w in weights[i].items() if n in hand_bones) > 0.5)
 
 
-def make_glove(rig, side, materials):
-    """A boxing glove built from fused ellipsoids in the hand's frame, skinned to the hand."""
+def _bisect(obj, x=None, y=None):
+    """Cut the mesh along the plane x = const or y = const (clean, straight material borders)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    co, no = (Vector((x, 0.0, 0.0)), Vector((1.0, 0.0, 0.0))) if x is not None else (Vector((0.0, y, 0.0)), Vector((0.0, 1.0, 0.0)))
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+
+
+def make_glove(rig, side, materials, first_person=False):
+    """A boxing glove built from fused ellipsoids in the hand's frame, skinned to the hand.
+
+    first_person: the player's own gloves, seen from close up and mostly from behind: the cuff
+    narrows towards the forearm, its opening is dark (materials["inner"]) and a stripe runs along
+    the back of the hand (materials["accent"])."""
     lm = Landmarks(rig)
     wrist = lm.p(f"hand_{side}")
     mid = lm.p(f"middle_01_{side}")
@@ -270,8 +286,11 @@ def make_glove(rig, side, materials):
         o.location = center
         parts.append(o)
 
-    def cylinder(x0, x1, radius):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=radius, depth=x1 - x0)
+    def cylinder(x0, x1, radius, far_radius=None):
+        if far_radius is None:
+            bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=radius, depth=x1 - x0)
+        else:  # a cone: far_radius at x0 (towards the elbow), radius at x1
+            bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=far_radius, radius2=radius, depth=x1 - x0)
         o = bpy.context.active_object
         o.rotation_euler = (0.0, math.pi / 2, 0.0)
         o.location = ((x0 + x1) / 2, 0.0, 0.0)
@@ -282,7 +301,7 @@ def make_glove(rig, side, materials):
     ellipsoid((0.115, 0.0, 0.0), (0.108, 0.068, 0.074))           # fist body
     ellipsoid((0.168, 0.0, 0.014), (0.07, 0.066, 0.066))          # knuckle padding
     ellipsoid((0.10, thumb_side * 0.055, -0.03), (0.06, 0.03, 0.034))  # thumb
-    cylinder(-0.115, 0.035, 0.054)                                 # cuff
+    cylinder(-0.115, 0.035, 0.054, 0.047 if first_person else None)  # cuff
     for o in parts:
         o.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
@@ -305,12 +324,25 @@ def make_glove(rig, side, materials):
     bpy.ops.object.shade_smooth()
 
     # Material: leather glove, contrasting cuff band.
+    if first_person:
+        for x in (-0.004, -0.108, 0.03, 0.2):
+            _bisect(glove, x=x)
+        for y in (-0.018, 0.018):
+            _bisect(glove, y=y)
     me = glove.data
     me.materials.clear()
     me.materials.append(materials[f"glove_{side}"])  # one slot per glove: the wind-up telegraph glows one
     me.materials.append(materials["cuff"])
+    if first_person:
+        me.materials.append(materials["accent"])
+        me.materials.append(materials["inner"])
     for p in me.polygons:
-        p.material_index = 1 if p.center.x < -0.004 else 0
+        c = p.center
+        p.material_index = 1 if c.x < -0.004 else 0
+        if first_person and 0.03 < c.x < 0.2 and abs(c.y) < 0.018 and c.z > 0.03:
+            p.material_index = 2
+        if first_person and c.x < -0.108 and p.normal.x < -0.5:  # the cuff's opening
+            p.material_index = 3
 
     # Skin: rigid to the hand, the cuff blends into the forearm.
     hand_vg = glove.vertex_groups.new(name=f"hand_{side}")

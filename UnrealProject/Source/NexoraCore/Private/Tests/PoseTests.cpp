@@ -3,7 +3,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AnimationRuntime.h"
 #include "Characters/NexoraPlayerArms.h"
+#include "Engine/SkeletalMesh.h"
 #include "Settings/NexoraGraphicsSubsystem.h"
 #include "Tracking/PlayerPose.h"
 
@@ -122,6 +124,110 @@ bool FNexoraArmMapTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("continuous"), I == 0 || FVector::Dist(G, Last) < 4.5);
 		Last = G;
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNexoraArmChainTest, "Nexora.Pose.ArmModel", NexoraPoseTest::Flags)
+bool FNexoraArmChainTest::RunTest(const FString& Parameters)
+{
+	const float Lu = 28.7f, Lf = 29.3f, Go = 12.2f;
+	const auto Along = [](const FQuat& Q, const FVector& From, const FVector& To) { return FVector::DotProduct(Q.GetAxisX(), (To - From).GetSafeNormal()); };
+	for (int32 Hand = 0; Hand < 2; ++Hand)
+	{
+		const double Side = Hand == 0 ? -1.0 : 1.0;
+		const FVector S = FNexoraPlayerArms::Shoulder(Hand);
+		struct FCase { const TCHAR* Name; FVector Glove, Pole, Ahead; };
+		const FCase Cases[] = {
+			{ TEXT("rest"), FVector(46, 22 * Side, -30), FVector(6, 32 * Side, -50), FVector::ZeroVector },
+			{ TEXT("guard"), FVector(50, 14 * Side, -19), FVector(10, 32 * Side, -50), FVector::ZeroVector },
+			{ TEXT("punch"), FVector(82, 5 * Side, -9), FVector(42, 32 * Side, -50), FVector::ForwardVector },
+			{ TEXT("arm up"), FVector(48, 24 * Side, 22), FVector(30, 34 * Side, -20), FVector::ZeroVector },
+		};
+		for (const FCase& K : Cases)
+		{
+			const FVector Ahead = K.Ahead.IsZero() ? K.Glove - K.Pole : K.Ahead;
+			const FNexoraArmChain C = FNexoraPlayerArms::SolveChain(S, K.Glove, K.Pole, Ahead, Lu, Lf, Go, Hand);
+			const FString N(K.Name);
+			TestTrue(N + TEXT(": upper arm keeps its length"), FMath::IsNearlyEqual(FVector::Dist(C.Shoulder, C.Elbow), Lu, 0.05));
+			TestTrue(N + TEXT(": forearm keeps its length"), FMath::IsNearlyEqual(FVector::Dist(C.Elbow, C.Wrist), Lf, 0.05));
+			TestTrue(N + TEXT(": glove where the game puts it"), FVector::Dist(C.Glove, K.Glove) < 0.1);
+			TestTrue(N + TEXT(": bones along the arm"), Along(C.Upper, C.Shoulder, C.Elbow) > 0.999 && Along(C.Fore, C.Elbow, C.Wrist) > 0.999
+				&& FVector::DotProduct(C.Hand.GetAxisX(), Ahead.GetSafeNormal()) > 0.999);
+			TestTrue(N + TEXT(": the elbow bends down and out"), C.Elbow.Z < C.Wrist.Z && C.Elbow.Y * Side > 0.0);
+			TestTrue(N + TEXT(": frames are rotations"), C.Upper.IsNormalized() && C.Fore.IsNormalized() && C.Hand.IsNormalized());
+			const FVector Thumb = C.Hand.GetAxisZ();
+			if (FCString::Strcmp(K.Name, TEXT("punch")) == 0)
+			{
+				TestTrue(N + TEXT(": the fist has turned over (thumb in)"), Thumb.Y * Side < -0.5 && Thumb.Z > -0.6);
+			}
+			else
+			{
+				TestTrue(N + TEXT(": thumb not turned outwards"), Thumb.Y * Side < 0.5);
+			}
+		}
+		// Out of reach: the arm is straight and the glove stops short in the same direction.
+		const FVector Far = S + FVector(200, 0, 0);
+		const FNexoraArmChain C = FNexoraPlayerArms::SolveChain(S, Far, S + FVector(0, 30 * Side, -30), FVector::ForwardVector, Lu, Lf, Go, Hand);
+		TestTrue(TEXT("out of reach: straight arm"), FVector::Dist(C.Shoulder, C.Wrist) > Lu + Lf - 1.0);
+		TestTrue(TEXT("out of reach: glove ahead"), C.Glove.X > S.X + Lu + Lf);
+	}
+	// Smooth: small glove moves are small turns of every bone (no flips).
+	FNexoraArmChain Last;
+	for (int32 I = 0; I <= 200; ++I)
+	{
+		const float A = I / 200.f * 2.f * PI;
+		const FVector G(50.0 + 25.0 * FMath::Sin(A), 14.0 + 16.0 * FMath::Cos(A * 2.f), -19.0 + 30.0 * FMath::Sin(A * 0.5f));
+		const FVector Pole(10, 32, -50);
+		const FNexoraArmChain C = FNexoraPlayerArms::SolveChain(FNexoraPlayerArms::Shoulder(1), G, Pole, G - Pole, Lu, Lf, Go, 1);
+		if (I > 0)
+		{
+			TestTrue(TEXT("continuous"), C.Upper.AngularDistance(Last.Upper) < 0.25 && C.Fore.AngularDistance(Last.Fore) < 0.25
+				&& C.Hand.AngularDistance(Last.Hand) < 0.25);
+		}
+		Last = C;
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNexoraArmAssetTest, "Nexora.Pose.ArmModelAsset", NexoraPoseTest::Flags)
+bool FNexoraArmAssetTest::RunTest(const FString& Parameters)
+{
+	// The model the game draws: built by BlenderAssets/Characters/build_player_arms.py.
+	const USkeletalMesh* Mesh = LoadObject<USkeletalMesh>(nullptr, FNexoraPlayerArms::ModelPath);
+	if (!TestNotNull(TEXT("SK_PlayerArms"), Mesh))
+	{
+		return false;
+	}
+	const FReferenceSkeleton& Ref = Mesh->GetRefSkeleton();
+	FString Names;
+	for (int32 I = 0; I < Ref.GetNum(); ++I)
+	{
+		Names += Ref.GetBoneName(I).ToString() + TEXT(" ");
+	}
+	AddInfo(FString::Printf(TEXT("SK_PlayerArms bones: %s"), *Names));
+	for (const TCHAR* Side : { TEXT("l"), TEXT("r") })
+	{
+		FVector P[4];
+		int32 B = 0;
+		for (const TCHAR* Bone : { TEXT("upperarm"), TEXT("lowerarm"), TEXT("hand"), TEXT("fist") })
+		{
+			const int32 Index = Ref.FindBoneIndex(FName(*FString::Printf(TEXT("%s_%s"), Bone, Side)));
+			if (!TestTrue(FString::Printf(TEXT("bone %s_%s"), Bone, Side), Index != INDEX_NONE))
+			{
+				return false;
+			}
+			P[B++] = FAnimationRuntime::GetComponentSpaceTransformRefPose(Ref, Index).GetLocation();
+		}
+		const FVector Ahead = (P[3] - P[0]).GetSafeNormal();
+		TestTrue(TEXT("rest pose: arm straight"), FVector::DotProduct((P[1] - P[0]).GetSafeNormal(), Ahead) > 0.995
+			&& FVector::DotProduct((P[2] - P[1]).GetSafeNormal(), Ahead) > 0.995);
+		TestTrue(TEXT("rest pose: level"), FMath::Abs(Ahead.Z) < 0.05);
+		const double Reach = FVector::Dist(P[0], P[2]);
+		TestTrue(FString::Printf(TEXT("shoulder to wrist %.1f cm is the game's reach"), Reach), FMath::IsNearlyEqual(Reach, 58.0, 1.0));
+		TestTrue(TEXT("glove centre ahead of the wrist"), FMath::IsWithinInclusive(FVector::Dist(P[2], P[3]), 8.0, 16.0));
+	}
+	TestTrue(TEXT("glove slots"), Mesh->GetMaterials().ContainsByPredicate([](const FSkeletalMaterial& M) { return M.MaterialSlotName == TEXT("M_GloveLeft"); })
+		&& Mesh->GetMaterials().ContainsByPredicate([](const FSkeletalMaterial& M) { return M.MaterialSlotName == TEXT("M_GloveRight"); }));
 	return true;
 }
 

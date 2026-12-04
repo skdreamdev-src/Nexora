@@ -10,7 +10,7 @@ powershell -ExecutionPolicy Bypass -File BlenderAssets\setup_blender_tools.ps1
 # Build every character (or -Character Opponent01; -SkipAnimations; -NoPreviews).
 powershell -ExecutionPolicy Bypass -File BlenderAssets\build_characters.ps1
 
-# Bring them into Unreal (needs the editor target and the level material).
+# Bring them into Unreal (needs the editor target and the level material; -Only PlayerArms for one).
 powershell -ExecutionPolicy Bypass -File Scripts\import_characters.ps1
 ```
 
@@ -28,6 +28,7 @@ limit inside this repository. Blender is found automatically; override it with `
 | `build_characters.ps1` | Builds characters and animations; retries once if Blender crashes in a preview render |
 | `Characters/build_character.py` | Human (MPFB) → baked body → gloves, shorts, boots → materials → `.blend`, FBX, textures, previews |
 | `Characters/build_animations.py` | Clip library → one FBX per clip, `anim_manifest.json`, contact sheet |
+| `Characters/build_player_arms.py` | The player's first-person arms (`PlayerArms`, `"kind": "player_arms"`), see below |
 | `Characters/lib/nexora_character.py` | Character building blocks |
 | `Characters/lib/nexora_anim.py` | IK control rig, fighter-space poses |
 | `Characters/lib/boxing_clips.py` | The clips (stance, guard, strikes, reactions, loops) |
@@ -53,6 +54,28 @@ limit inside this repository. Blender is found automatically; override it with `
 - Body, teeth and tongue carry a `MouthOpen` shape key (`add_mouth_shape`), imported as a morph
   target; the game drives it from each spoken line's loudness. Faces that open between the lips
   use `M_MouthInterior`. The build renders `Previews/mouth_open.png` for review.
+
+## The player's arms (`Characters/PlayerArms`)
+
+The arms and gloves the player sees in all eight games. They are cut from an MPFB human like the
+opponent, so they are real forearms and gloves rather than engine shapes:
+
+1. MPFB human from `character.json` (an athletic adult; skin `young_caucasian_male`, tinted), hands
+   removed, gloves from `make_glove(..., first_person=True)`: the cuff narrows towards the forearm,
+   its opening is dark, a stripe runs along the back of the hand.
+2. Both arms are posed straight ahead with the thumbs up, and that becomes the rest pose. The game
+   relies on it: every arm bone of the rest pose points the same way, "up" is the thumb side and
+   the inside of the elbow. It turns each bone from there to the arm it draws.
+3. Only the arms are kept (cut `shoulder_cut_cm` ahead of the shoulder joint, out of view in the
+   game); weights are reduced to `upperarm`, `lowerarm`, `hand` per side.
+4. The skeleton is `Root`, those three bones per side and a marker `fist_<side>` at the centre of
+   each glove. The arms are scaled so shoulder to wrist is `reach_cm` (58 cm, the game's arm
+   model) and the gloves keep their own size (`glove_scale`). Height 0.68 makes that scale about 1.
+
+`Previews/fp_*.png` are first-person views posed with the game's own arm model (rest, guard,
+punch, arms up); `model_*.png` show the model in its rest pose. In Unreal the mesh is
+`/Game/Nexora/Characters/PlayerArms/SK_PlayerArms`; the game's `FNexoraPlayerArms` loads it and
+falls back to basic shapes if it is missing (or with `-NexoraShapeArms`).
 
 ## Licences
 

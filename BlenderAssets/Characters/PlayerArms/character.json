@@ -1,0 +1,49 @@
+{
+  "id": "PlayerArms",
+  "kind": "player_arms",
+  "display_name": "The player's arms",
+  "concept": "The player's own arms and gloves in first person, shared by all eight games. An athletic adult of no particular build, so most players can read them as their own. Red gloves with a white cuff; the glove colour is set by the game.",
+  "reach_cm": 58.0,
+  "glove_scale": 1.0,
+  "shoulder_cut_cm": 7.0,
+  "mpfb": {
+    "phenotype": {
+      "gender": 0.7,
+      "age": 0.5,
+      "muscle": 0.7,
+      "weight": 0.5,
+      "proportions": 0.8,
+      "height": 0.68,
+      "cupsize": 0.5,
+      "firmness": 0.5,
+      "race": {
+        "african": 0.34,
+        "caucasian": 0.33,
+        "asian": 0.33
+      }
+    },
+    "targets": [
+      { "target": "l-lowerarm-muscle-incr", "value": 0.35 },
+      { "target": "r-lowerarm-muscle-incr", "value": 0.35 },
+      { "target": "l-upperarm-muscle-incr", "value": 0.3 },
+      { "target": "r-upperarm-muscle-incr", "value": 0.3 }
+    ],
+    "rig": "game_engine",
+    "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat"
+  },
+  "look": {
+    "skin": {
+      "tint": [0.78, 0.62, 0.5],
+      "roughness": 0.55,
+      "subsurface_color": [0.3, 0.07, 0.035],
+      "subsurface_opacity": 0.8
+    },
+    "gloves": {
+      "color": [0.55, 0.04, 0.03],
+      "cuff_color": [0.85, 0.85, 0.85],
+      "accent_color": [0.85, 0.85, 0.85],
+      "inner_color": [0.025, 0.025, 0.03],
+      "roughness": 0.3
+    }
+  }
+}

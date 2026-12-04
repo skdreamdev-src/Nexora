@@ -8,6 +8,9 @@ For every BlenderAssets/Characters/<id>/ with an Export/SK_<id>.fbx:
   * one material instance per mesh slot, parameters from character.json
   * animation clips     -> /Game/Nexora/Characters/<id>/Anims, with the sync markers from
                            Export/anim_manifest.json (StrikeStart / StrikeEnd)
+A folder whose character.json has "kind": "player_arms" (PlayerArms) is the player's
+first-person arms: mesh, skeleton and material instances only (the game poses the bones).
+NEXORA_IMPORT_ONLY=<id>[,<id>...] limits the import to those folders.
 Master materials are (re)built in /Game/Nexora/Materials. Re-running replaces everything,
 so Unreal content is reproducible from the repository.
 """
@@ -356,13 +359,84 @@ def import_character(char_dir):
     return {"id": cid, "mesh": mesh.get_path_name(), "anims": imported, "height_cm": round(bounds.box_extent.z * 2.0, 1)}
 
 
+def import_player_arms(char_dir, spec):
+    """The player's first-person arms (BlenderAssets/Characters/build_player_arms.py)."""
+    cid = spec["id"]
+    dest = f"{DEST_ROOT}/{cid}"
+    textures = import_textures(char_dir, dest)
+    objs = interchange_import(os.path.join(char_dir, "Export", f"SK_{cid}.fbx"), dest)
+    meshes = [o for o in objs if isinstance(o, unreal.SkeletalMesh)]
+    if not meshes:
+        raise RuntimeError(f"no skeletal mesh imported for {cid}: {[o.get_name() for o in objs]}")
+    mesh = meshes[0]
+    skeleton = mesh.get_editor_property("skeleton")
+    if skeleton is None:
+        raise RuntimeError(f"{cid}: imported mesh has no skeleton")
+    eal.save_loaded_asset(skeleton)
+    look = spec["look"]
+    skin = unreal.load_asset(f"{MAT_DIR}/M_NexoraSkin")
+    surface = unreal.load_asset(f"{MAT_DIR}/M_NexoraSurface")
+    mdir = f"{dest}/Materials"
+    sk, g = look["skin"], look["gloves"]
+    inst = {
+        "M_Skin": material_instance(f"MI_{cid}_Skin", mdir, skin,
+                                    {"Roughness": sk["roughness"], "SubsurfaceOpacity": sk.get("subsurface_opacity", 0.8)},
+                                    {"Tint": sk["tint"], "SubsurfaceColor": sk.get("subsurface_color", [0.3, 0.07, 0.035])},
+                                    {"BaseColorMap": textures["Skin_D"]}),
+    }
+    for slot, (color, rough) in {"M_GloveLeft": (g["color"], g["roughness"]), "M_GloveRight": (g["color"], g["roughness"]),
+                                 "M_GloveCuffs": (g["cuff_color"], g["roughness"]), "M_GloveAccents": (g["accent_color"], g["roughness"]),
+                                 "M_GloveInner": (g["inner_color"], 0.85)}.items():
+        inst[slot] = material_instance(f"MI_{cid}_{slot[2:]}", mdir, surface, {"Roughness": rough, "Metallic": 0.0}, {"BaseColor": color})
+    materials = list(mesh.get_editor_property("materials"))
+    missing = []
+    for i, sm in enumerate(materials):
+        slot = str(sm.get_editor_property("material_slot_name"))
+        if slot in inst:
+            sm.set_editor_property("material_interface", inst[slot])
+            materials[i] = sm
+        else:
+            missing.append(slot)
+    if missing:
+        raise RuntimeError(f"{cid}: unmatched material slots {missing}")
+    mesh.set_editor_property("materials", materials)
+    eal.save_loaded_asset(mesh)
+    stored = {str(sm.get_editor_property("material_slot_name")): sm.get_editor_property("material_interface")
+              for sm in mesh.get_editor_property("materials")}
+    wrong = [slot for slot, mat in stored.items() if mat is None or mat != inst.get(slot)]
+    if wrong:
+        raise RuntimeError(f"{cid}: material slots not stored: {wrong}")
+    eal.save_directory(dest, only_if_is_dirty=False, recursive=True)
+    content_dir = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
+    for asset in (skeleton, mesh):
+        package = asset.get_outermost().get_name()
+        if not os.path.isfile(os.path.join(content_dir, package[len("/Game/"):] + ".uasset")):
+            raise RuntimeError(f"{cid}: package not saved to disk: {package}")
+    bounds = mesh.get_bounds()
+    log(f"[nexora] {cid}: mesh {mesh.get_path_name()} slots {sorted(stored)} bounds origin {bounds.origin} extent {bounds.box_extent}")
+    return {"id": cid, "mesh": mesh.get_path_name(), "slots": len(stored)}
+
+
 def main():
-    build_masters()
     results = []
+    only = {x.strip() for x in os.environ.get("NEXORA_IMPORT_ONLY", "").split(",") if x.strip()}
+    masters = [f"{MAT_DIR}/{n}" for n in ("M_NexoraSkin", "M_NexoraCard", "M_NexoraTextured")]
+    if only and all(eal.does_asset_exist(m) for m in masters):
+        log("[nexora] partial import: keeping the existing master materials")
+    else:
+        build_masters()
     for name in sorted(os.listdir(CHAR_ROOT)):
         char_dir = os.path.join(CHAR_ROOT, name)
+        if only and name not in only:
+            continue
         if os.path.isfile(os.path.join(char_dir, "Export", f"SK_{name}.fbx")):
-            results.append(import_character(char_dir))
+            with open(os.path.join(char_dir, "character.json"), encoding="utf-8") as f:
+                kind = json.load(f).get("kind", "boxer")
+            if kind == "player_arms":
+                with open(os.path.join(char_dir, "character.json"), encoding="utf-8") as f:
+                    results.append(import_player_arms(char_dir, json.load(f)))
+            else:
+                results.append(import_character(char_dir))
     if not results:
         raise RuntimeError("no characters to import (build them with BlenderAssets\\build_characters.ps1)")
     log(f"NEXORA_CHARACTER_IMPORT result=PASS {json.dumps(results)}")

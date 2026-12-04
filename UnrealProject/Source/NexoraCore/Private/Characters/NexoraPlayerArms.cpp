@@ -1,7 +1,11 @@
 // Copyright Nexora project.
 #include "Characters/NexoraPlayerArms.h"
 
+#include "AnimationRuntime.h"
+#include "Components/PoseableMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/CommandLine.h"
@@ -9,6 +13,7 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Tracking/PlayerPose.h"
+#include "NexoraLog.h"
 #include "Visual/NexoraShapeKit.h"
 
 using namespace NexoraShapes;
@@ -67,8 +72,49 @@ FVector FNexoraPlayerArms::MapArm(const FNexoraArmPose& Arm, int32 Hand, FVector
 	return KeepInView(Target, Hand);
 }
 
+FNexoraArmChain FNexoraPlayerArms::SolveChain(const FVector& ShoulderAt, const FVector& GloveAt, const FVector& Pole,
+	const FVector& Ahead, float Lu, float Lf, float GloveOff, int32 Hand)
+{
+	const auto Perp = [](const FVector& V, const FVector& Axis) { return V - Axis * FVector::DotProduct(V, Axis); };
+	FNexoraArmChain C;
+	const FVector H = Ahead.GetSafeNormal(UE_KINDA_SMALL_NUMBER, FVector::ForwardVector);
+	FVector W = GloveAt - H * GloveOff;
+	const FVector E = SolveTwoBoneJoint(ShoulderAt, W, Lu, Lf, Pole - ShoulderAt); // W may be pulled in
+	const FVector U = (E - ShoulderAt).GetSafeNormal(UE_KINDA_SMALL_NUMBER, FVector::ForwardVector);
+	const FVector F = (W - E).GetSafeNormal(UE_KINDA_SMALL_NUMBER, H);
+	// The inside of the elbow faces where the forearm goes; for a straight arm, away from the pole.
+	FVector Bend = Perp(W - E, U) - Perp(Pole - ShoulderAt, U) * 0.25f;
+	if (Bend.SizeSquared() < 1e-4)
+	{
+		Bend = Perp(FVector::UpVector, U);
+	}
+	C.Upper = FRotationMatrix::MakeFromXZ(U, Bend).ToQuat();
+	// The forearm turns from the upper arm about the elbow's hinge, the hand from the forearm.
+	const FQuat Fore = FQuat::FindBetweenNormals(U, F) * C.Upper;
+	const FQuat HandFrame = FQuat::FindBetweenNormals(F, H) * Fore;
+	// The fist turns over (thumb in, palm down) as the arm straightens, as in a straight punch.
+	const float Straight = FMath::SmoothStep(0.72f, 0.97f, static_cast<float>(FVector::Dist(W, ShoulderAt)) / (Lu + Lf));
+	const float Turn = (Hand == 0 ? -1.f : 1.f) * FMath::DegreesToRadians(75.f) * Straight;
+	C.Fore = FQuat(F, Turn * 0.5f) * Fore;
+	C.Hand = FQuat(H, Turn) * HandFrame;
+	C.Shoulder = ShoulderAt;
+	C.Elbow = E;
+	C.Wrist = W;
+	C.Glove = W + H * GloveOff;
+	return C;
+}
+
 void FNexoraPlayerArms::Create(AActor* Owner, USceneComponent* Camera)
 {
+	Model = Owner->CreateDefaultSubobject<UPoseableMeshComponent>(TEXT("ArmsModel"));
+	Model->SetupAttachment(Camera);
+	Model->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Model->SetCastShadow(false);
+	Model->SetGenerateOverlapEvents(false);
+	Model->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	// The mesh's own bounds are its rest pose (arms straight ahead); the drawn arms reach further.
+	Model->SetBoundsScale(8.f);
+	Model->SetVisibility(false);
 	for (int32 I = 0; I < 2; ++I)
 	{
 		const TCHAR* S = I == 0 ? TEXT("L") : TEXT("R");
@@ -85,8 +131,103 @@ void FNexoraPlayerArms::Create(AActor* Owner, USceneComponent* Camera)
 	}
 }
 
+bool FNexoraPlayerArms::UseModel(USkeletalMesh* Mesh)
+{
+	if (!Model || !Mesh)
+	{
+		UE_LOG(LogNexora, Warning, TEXT("Player arms: model %s not found; drawing basic shapes."), ModelPath);
+		return false;
+	}
+	const FReferenceSkeleton& Ref = Mesh->GetRefSkeleton();
+	static const TCHAR* Bones[4] = { TEXT("upperarm"), TEXT("lowerarm"), TEXT("hand"), TEXT("fist") };
+	FVector Ahead = FVector::ZeroVector;
+	for (int32 I = 0; I < 2; ++I)
+	{
+		FVector P[4];
+		for (int32 B = 0; B < 4; ++B)
+		{
+			const FName Name(*FString::Printf(TEXT("%s_%s"), Bones[B], I == 0 ? TEXT("l") : TEXT("r")));
+			const int32 Index = Ref.FindBoneIndex(Name);
+			if (Index == INDEX_NONE)
+			{
+				UE_LOG(LogNexora, Warning, TEXT("Player arms: bone %s missing in the model; drawing basic shapes."), *Name.ToString());
+				return false;
+			}
+			const FTransform T = FAnimationRuntime::GetComponentSpaceTransformRefPose(Ref, Index);
+			P[B] = T.GetLocation();
+			if (B < 3)
+			{
+				BoneNames[I][B] = Name;
+				RefPose[I][B] = T;
+			}
+		}
+		UpperLen[I] = static_cast<float>(FVector::Dist(P[0], P[1]));
+		ForeLen[I] = static_cast<float>(FVector::Dist(P[1], P[2]));
+		GloveOffset[I] = static_cast<float>(FVector::Dist(P[2], P[3]));
+		const bool bStraight = FVector::DotProduct((P[1] - P[0]).GetSafeNormal(), (P[3] - P[1]).GetSafeNormal()) > 0.995;
+		if (!bStraight || UpperLen[I] < 15.f || UpperLen[I] > 45.f || ForeLen[I] < 15.f || ForeLen[I] > 45.f || GloveOffset[I] < 4.f || GloveOffset[I] > 25.f)
+		{
+			UE_LOG(LogNexora, Warning, TEXT("Player arms: the model's rest pose is not arms straight ahead (%.1f / %.1f / %.1f cm); drawing basic shapes."),
+				UpperLen[I], ForeLen[I], GloveOffset[I]);
+			return false;
+		}
+		Ahead += P[3] - P[0];
+	}
+	Ahead.Normalize();
+	if (FMath::Abs(Ahead.Z) > 0.05)
+	{
+		UE_LOG(LogNexora, Warning, TEXT("Player arms: the model's arms do not point level ahead; drawing basic shapes."));
+		return false;
+	}
+	RefFrame = FRotationMatrix::MakeFromXZ(Ahead, FVector::UpVector).ToQuat();
+	Model->SetSkinnedAssetAndUpdate(Mesh, true);
+	Model->SetVisibility(true);
+	UE_LOG(LogNexora, Log, TEXT("Player arms: model %s (upper arm %.1f cm, forearm %.1f cm, wrist to glove %.1f cm)."),
+		*Mesh->GetName(), UpperLen[0], ForeLen[0], GloveOffset[0]);
+	return true;
+}
+
+void FNexoraPlayerArms::PoseModel(int32 Hand, const FNexoraArmChain& C)
+{
+	const FVector Pos[3] = { C.Shoulder, C.Elbow, C.Wrist };
+	const FQuat Rot[3] = { C.Upper, C.Fore, C.Hand };
+	const FQuat FromRest = RefFrame.Inverse();
+	for (int32 B = 0; B < 3; ++B) // parent first: each bone is stored relative to its parent
+	{
+		const FTransform& R = RefPose[Hand][B];
+		Model->SetBoneTransformByName(BoneNames[Hand][B], FTransform(Rot[B] * FromRest * R.GetRotation(), Pos[B], R.GetScale3D()),
+			EBoneSpaces::ComponentSpace);
+	}
+	DrawnGlove[Hand] = C.Glove;
+}
+
 void FNexoraPlayerArms::Dress(const FLinearColor& GloveColor)
 {
+	static const bool bShapes = FParse::Param(FCommandLine::Get(), TEXT("NexoraShapeArms"));
+	bModel = !bShapes && UseModel(LoadObject<USkeletalMesh>(nullptr, ModelPath));
+	if (bModel)
+	{
+		for (const TCHAR* Slot : { TEXT("M_GloveLeft"), TEXT("M_GloveRight") })
+		{
+			const int32 Index = Model->GetMaterialIndex(FName(Slot));
+			if (UMaterialInstanceDynamic* Mid = Index != INDEX_NONE ? Model->CreateDynamicMaterialInstance(Index) : nullptr)
+			{
+				Mid->SetVectorParameterValue(TEXT("BaseColor"), GloveColor);
+			}
+		}
+		for (const TArray<TObjectPtr<UStaticMeshComponent>>* Parts : { &Gloves, &Thumbs, &Cuffs, &Forearms, &Elbows, &Uppers })
+		{
+			for (UStaticMeshComponent* Part : *Parts)
+			{
+				Part->SetVisibility(false);
+			}
+		}
+		return;
+	}
+	if (Model)
+	{
+		Model->SetVisibility(false);
+	}
 	const FLinearColor Skin(0.42f, 0.27f, 0.19f);
 	for (int32 I = 0; I < 2; ++I)
 	{
@@ -178,6 +319,11 @@ void FNexoraPlayerArms::Tick(float Dt, bool bGuard, float BlockShake, const FNex
 		FVector Forward = (Glove[I] - Elbow).GetSafeNormal(UE_KINDA_SMALL_NUMBER, FVector::ForwardVector);
 		// An animated straight punch points ahead, whatever the elbow does.
 		Forward = FMath::Lerp(Forward, FVector::ForwardVector, FMath::Max(1.f - K, Drive)).GetSafeNormal(UE_KINDA_SMALL_NUMBER, FVector::ForwardVector);
+		if (bModel)
+		{
+			PoseModel(I, SolveChain(S, Glove[I], Elbow, Forward, UpperLen[I], ForeLen[I], GloveOffset[I], I));
+			continue;
+		}
 		const float Twist = Drive * Side * -70.f; // knuckles turn over at full extension
 		const FQuat Rot = FQuat::FindBetweenNormals(FVector::ForwardVector, Forward) * FQuat(FVector::ForwardVector, FMath::DegreesToRadians(Twist));
 		Gloves[I]->SetRelativeTransform(FTransform(Rot, Glove[I], FVector(0.22f, 0.15f, 0.165f)));

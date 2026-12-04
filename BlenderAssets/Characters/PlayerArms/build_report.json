@@ -1,0 +1,65 @@
+{
+  "id": "PlayerArms",
+  "scale": 1.0057,
+  "bones": [
+    "Root",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "fist_l",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "fist_r"
+  ],
+  "upperarm_cm": 29.4,
+  "lowerarm_cm": 28.6,
+  "wrist_to_glove_centre_cm": 11.5,
+  "shoulder_width_cm": 41.5,
+  "removed_vertices": {
+    "hands": 3192
+  },
+  "meshes": {
+    "Arms": {
+      "verts": 868,
+      "tris": 1640,
+      "materials": [
+        "M_Skin"
+      ]
+    },
+    "Glove_l": {
+      "verts": 3635,
+      "tris": 7266,
+      "materials": [
+        "M_GloveLeft",
+        "M_GloveCuffs",
+        "M_GloveAccents",
+        "M_GloveInner"
+      ]
+    },
+    "Glove_r": {
+      "verts": 3633,
+      "tris": 7262,
+      "materials": [
+        "M_GloveRight",
+        "M_GloveCuffs",
+        "M_GloveAccents",
+        "M_GloveInner"
+      ]
+    }
+  },
+  "total_tris": 16168,
+  "textures": [
+    "T_PlayerArms_Skin_D.png"
+  ],
+  "fbx": "Export\\SK_PlayerArms.fbx",
+  "previews": [
+    "Previews\\fp_rest.png",
+    "Previews\\fp_guard.png",
+    "Previews\\fp_punch.png",
+    "Previews\\fp_arms_up.png",
+    "Previews\\model_side.png",
+    "Previews\\model_front.png"
+  ],
+  "seconds": 54.9
+}
