@@ -187,7 +187,7 @@ in step frame by frame, so similar moments are shown side by side.
 | Fight, menus, the seven games (smoke tests) | PASS, PASS, 7/7 |
 | Camera path from film to glove, all eight games | 8/8: arms followed 100 % of the time, correlation up/down 0.95-0.96, sideways 0.86-0.88 (as before) |
 | Frame rate on integrated graphics (UHD 630, 720p) | 53-56 FPS (as before) |
-| Through the new standalone file (`Nexora.exe` version 20261204-1354-a85ede1b, `Scripts/portable/test_portable.ps1`) | PASS 32/32: unpacking, sparring, menus, the seven games, voice, tracker, camera path in all eight games (up/down 0.96-0.97, sideways 0.87-0.88, 54-57 FPS), helpers stopped |
+| Through the new standalone file (`Nexora.exe` version 20261204-1354-a85ede1b, `Scripts/portable/test_portable.ps1`; published as release `standalone-2026-12-04`, the latest) | PASS 32/32: unpacking, sparring, menus, the seven games, voice, tracker, camera path in all eight games (up/down 0.96-0.97, sideways 0.87-0.88, 54-57 FPS), helpers stopped |
 
 Older pictures on this page and the guide video show the earlier arms.
 
@@ -204,8 +204,8 @@ the repository itself).
 ![First start: the one-time unpacking window](Media/evidence/portable-first-start.png)
 
 Then every test was run through that file, the way a player starts it
-(`Scripts/portable/test_portable.ps1`, 2026-12-02, version 20261202-2108-3ae9dc63, the file in the
-latest release). The release build has no log, so the game writes each result line to
+(`Scripts/portable/test_portable.ps1`, 2026-12-02, version 20261202-2108-3ae9dc63, the file in
+release `standalone-2026-12-02b`; the arms model above was tested the same way). The release build has no log, so the game writes each result line to
 `Saved/Smoke/SmokeResults.txt`; these are copied verbatim:
 
 | Check (through `Nexora.exe`) | Result |

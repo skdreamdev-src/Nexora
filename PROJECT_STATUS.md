@@ -431,8 +431,10 @@ _Last updated: 2026-12-04 (Phases A-L complete; real first-person arms below)_
 - **Import:** `Scripts/import_characters.ps1 -Only PlayerArms` imports just the arms and keeps the
   master materials.
 - **Standalone file:** `Nexora.exe` version 20261204-1354-a85ede1b (1,054 MB) passed
-  `test_portable.ps1` 32/32, the camera path in all eight games at 54-57 FPS. Not yet published:
-  the latest release is still `standalone-2026-12-02b` (shape arms).
+  `test_portable.ps1` 32/32, the camera path in all eight games at 54-57 FPS.
+- **Published:** release `standalone-2026-12-04` (latest; SHA-256 6a941119...; GitHub's digests
+  match the tested files and an anonymous download of `Nexora.exe` passed its checksum). The guide
+  video still shows the earlier arms.
 
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or
