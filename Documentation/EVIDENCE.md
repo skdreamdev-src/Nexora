@@ -187,6 +187,7 @@ in step frame by frame, so similar moments are shown side by side.
 | Fight, menus, the seven games (smoke tests) | PASS, PASS, 7/7 |
 | Camera path from film to glove, all eight games | 8/8: arms followed 100 % of the time, correlation up/down 0.95-0.96, sideways 0.86-0.88 (as before) |
 | Frame rate on integrated graphics (UHD 630, 720p) | 53-56 FPS (as before) |
+| Through the new standalone file (`Nexora.exe` version 20261204-1354-a85ede1b, `Scripts/portable/test_portable.ps1`) | PASS 32/32: unpacking, sparring, menus, the seven games, voice, tracker, camera path in all eight games (up/down 0.96-0.97, sideways 0.87-0.88, 54-57 FPS), helpers stopped |
 
 Older pictures on this page and the guide video show the earlier arms.
 
