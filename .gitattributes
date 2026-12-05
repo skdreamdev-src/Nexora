@@ -39,3 +39,7 @@ ClaudeSessions/**/*.jsonl -text
 # Windows batch files need CRLF
 *.cmd text eol=crlf
 *.bat text eol=crlf
+
+# Download/: the standalone Nexora.exe as zip parts (binary) and the join script, stored byte for byte
+Download/Nexora.zip.* -text -diff
+Download/*.cmd -text
