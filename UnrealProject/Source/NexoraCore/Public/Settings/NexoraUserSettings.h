@@ -41,8 +41,10 @@ public:
 	/** Copies every Nexora setting (not the engine's video settings) from another object. */
 	void CopyNexoraSettingsFrom(const UNexoraUserSettings& Other);
 
-	/** Bumped when defaults change incompatibly; an older file is reset to the defaults. */
-	static constexpr int32 CurrentNexoraVersion = 3;
+	/** Bumped when defaults change incompatibly; an older file is reset to the defaults.
+	 *  4: "Arms and head follow you" switched off in an earlier version kept the arms still while the
+	 *  camera figure moved; everybody starts again with it on. */
+	static constexpr int32 CurrentNexoraVersion = 4;
 	UPROPERTY(Config) int32 NexoraSettingsVersion = 0;
 
 	// ----- Audio (0..1 linear)

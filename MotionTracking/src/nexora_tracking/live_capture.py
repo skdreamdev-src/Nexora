@@ -18,7 +18,7 @@ import os
 import sys
 import threading
 import time
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
@@ -373,11 +373,37 @@ class MediaPipeLiveEstimator:
         wd = np.array([[p.x or 0.0, p.y or 0.0, p.z or 0.0] for p in result.pose_world_landmarks[0]])
         return lm, wd
 
+    def describe(self) -> str:
+        """Model and its recent time per picture, for the log."""
+        ms = f", {float(np.median(self._times)):.0f} ms per picture" if self._times else ""
+        return f"{self._models[0].stem}{ms}"
+
     def close(self) -> None:
         self._lm.close()
 
 
 # --------------------------------------------------------------------------- loop
+
+#: Seconds until the first following report in the log, then between reports.
+REPORT_FIRST_S, REPORT_EVERY_S = 10.0, 30.0
+
+
+def following_report(stats: Counter[str], seconds: float, fps: float, model: str) -> str:
+    """One log line: how well the player was followed, and why an arm was not."""
+    pictures = stats["person"] + stats["nobody"]
+    if pictures == 0:
+        return f"Report ({seconds:.0f} s): no pictures from the camera"
+    pct = lambda n, of: f"{100.0 * n / of:.0f}%" if of else "-"  # noqa: E731
+    parts = [f"Report ({seconds:.0f} s): {fps:.1f} pictures/s", model or "no pose model yet", f"player seen {pct(stats['person'], pictures)}"]
+    for s, name in (("l", "left"), ("r", "right")):
+        followed = stats[f"{s}_elbow"] + stats[f"{s}_hand"]
+        parts.append(
+            f"{name} arm followed {pct(followed, stats['person'])} (elbow not seen {pct(stats[f'{s}_hand'], followed)}; "
+            f"hand outside the picture {pct(stats[f'{s}_outside'], stats['person'])}, unclear {pct(stats[f'{s}_unclear'], stats['person'])})")
+    hints = sorted(((n, k[5:]) for k, n in stats.items() if k.startswith("hint_")), reverse=True)
+    if hints:
+        parts.append("messages " + ", ".join(f"{h} {pct(n, pictures)}" for n, h in hints))
+    return "; ".join(parts)
 
 
 class LiveLoop:
@@ -407,6 +433,8 @@ class LiveLoop:
         self._on_frame = on_frame
         self._index = 0
         self._last_frame_ms: int | None = None
+        self._report_from: int | None = None
+        self._report_after_s = REPORT_FIRST_S
         self._rl = RateLimitedLog(log, clock)
         self.fps = 0.0
         self.frames = 0
@@ -462,6 +490,23 @@ class LiveLoop:
         self._sender.send(self._tracker.pose, self._source.camera, self.fps)
         if self._on_frame is not None:
             self._on_frame(frame, self._tracker, self.fps)
+        self.report(frame.timestamp_ms)
+
+    def final_report(self) -> None:
+        if self._last_frame_ms is not None:
+            self.report(self._last_frame_ms, force=True)
+
+    def report(self, now_ms: int, force: bool = False) -> None:
+        """Every half minute, how well the player was followed (tracker.log on a player's PC)."""
+        if self._report_from is None:
+            self._report_from = now_ms
+            return
+        seconds = (now_ms - self._report_from) / 1000.0
+        if seconds < self._report_after_s and not (force and seconds > 1.0):
+            return
+        describe = getattr(self._estimator, "describe", None)
+        log.info("%s", following_report(self._tracker.take_stats(), seconds, self.fps, describe() if describe else ""))
+        self._report_from, self._report_after_s = now_ms, REPORT_EVERY_S
 
     def run(self, should_stop: Callable[[], bool]) -> None:
         self._source.start()
@@ -530,6 +575,7 @@ def run_live_follow(
         log.error("%s", exc)
         return 2
     finally:
+        loop.final_report()
         log.info("LIVE summary frames=%d fps=%.1f events=%s pose_sent=%d", loop.frames, loop.fps, loop.detections, sender.sent)
         emitter.close()
         sender.close()

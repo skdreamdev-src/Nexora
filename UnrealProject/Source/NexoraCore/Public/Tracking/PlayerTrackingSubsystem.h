@@ -64,8 +64,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Nexora|Tracking")
 	bool IsGuardActive() const { return bEffectiveGuard; }
 
-	/** The latest pose (Pose Stream, event port + 1) if it arrived within MaxAgeSeconds, else null. */
-	const FNexoraPlayerPose* GetFreshPose(double MaxAgeSeconds = 0.6) const;
+	/** The latest pose (Pose Stream, event port + 1) if it arrived within MaxAgeSeconds, else null.
+	 *  The default (what the arms use) still accepts a slow camera program (2 pictures a second). */
+	const FNexoraPlayerPose* GetFreshPose(double MaxAgeSeconds = 1.0) const;
 	/** The camera sees at least one arm right now. */
 	bool AreArmsLive() const;
 	int32 GetPosesReceived() const { return PosesReceived; }
@@ -98,6 +99,16 @@ private:
 	FString EndpointString() const;
 
 	void PumpPoses();
+	/** Saved/Logs/ArmsReport.txt, a line every 10 s (also in Shipping, which has no log). */
+	void UpdateArmsReport(double Now);
+
+	double ReportFrom = -1.0;
+	int32 ReportTicks = 0;
+	int32 ReportFresh = 0;
+	int32 ReportArm[2] = { 0, 0 };
+	int32 ReportPosesAt = 0;
+	int32 ReportRejectedAt = 0;
+	int32 ReportLines = 0;
 
 	TUniquePtr<FTrackingUdpListener> Listener;
 	TUniquePtr<FTrackingUdpListener> PoseListener;

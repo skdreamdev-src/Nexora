@@ -21,7 +21,7 @@ messages. The detectors look back over a fixed *time*, so they behave the same a
 from __future__ import annotations
 
 import math
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -87,10 +87,60 @@ class ArmSolver:
     """Arm directions by foreshortening (see the module docstring)."""
 
     MAX_BONE = 1.1
+    #: Longest whole arm (shoulder to wrist) in metres the estimator's 3D guess may claim.
+    MAX_WORLD_ARM = 0.8
 
     def __init__(self, cfg: LiveConfig) -> None:
         self._cfg = cfg
         self.bones = [cfg.upper_arm_sw, cfg.forearm_sw]
+        #: Longest shoulder-to-wrist distance seen in the picture, in shoulder widths.
+        self.reach = cfg.upper_arm_sw + cfg.forearm_sw
+        #: Longest shoulder-to-wrist distance in the estimator's 3D guess, in metres.
+        self.world_arm = 0.55
+
+    def learn_reach(self, side: str, xy: FloatArray, vis: FloatArray, world: FloatArray | None, sw: float, dt_s: float) -> None:
+        """Whole-arm length, learnt upward like the bones, from any clear view of the hand."""
+        s, _, w = _ARM[side]
+        if vis[w] <= 0.6:
+            return
+        r = float(np.linalg.norm(xy[w] - xy[s])) / sw
+        if r > self.reach:
+            self.reach = min(2 * self.MAX_BONE, self.reach + _ema(dt_s, 0.32) * (r - self.reach))
+        if world is not None:
+            self.world_arm = max(self.world_arm, min(self.MAX_WORLD_ARM, float(np.linalg.norm(world[w] - world[s]))))
+
+    def solve_hand(self, side: str, xy: FloatArray, vis: FloatArray, world: FloatArray | None, sw: float) -> ArmPose:
+        """The hand is seen, the elbow is not (below the picture, or hidden): follow the hand.
+
+        Sideways and up/down come from where the hand is in the picture. How far it is out towards
+        the camera comes from how short the whole arm looks and the estimator's 3D guess, measured
+        from the chest: a punch turns the shoulders, and from its own shoulder the other hand would
+        seem to go out too. The elbow is then put where an elbow goes: bent down and out.
+        """
+        s, _, w = _ARM[side]
+        d = (xy[w] - xy[s]) / sw
+        r = float(np.linalg.norm(d))
+        p = min(1.0, r / max(self.reach, self.bones[0] + self.bones[1]))  # part of the arm seen across
+        if world is not None:
+            chest = 0.5 * (float(world[LM.LEFT_SHOULDER][2]) + float(world[LM.RIGHT_SHOULDER][2]))
+            v = np.array([world[w][0] - world[s][0], world[w][1] - world[s][1], world[w][2] - chest])
+            wl = float(np.linalg.norm(v))
+            ext, wz = wl / self.world_arm, float(v[2]) / max(wl, 1e-6)
+        else:
+            ext, wz = 0.75, 0.3
+        ext = min(1.0, max(p, 0.45, ext))
+        sign = max(-1.0, min(1.0, (wz + 0.25) / 0.2))
+        flat = d / r * p if r > 1e-6 else np.zeros(2)
+        target = np.array([flat[0], flat[1], sign * math.sqrt(max(0.0, ext * ext - p * p))])
+        e = min(1.0, max(abs(UPPER - FORE) + 0.02, float(np.linalg.norm(target))))
+        toward = _unit(target) if np.linalg.norm(target) > 1e-6 else np.array([0.0, 0.0, 1.0])
+        along = (UPPER * UPPER + e * e - FORE * FORE) / (2 * e)
+        across = math.sqrt(max(0.0, UPPER * UPPER - along * along))
+        pole = np.array([0.45 if side == "r" else -0.45, -1.0, 0.0])
+        pole = pole - toward * float(pole @ toward)
+        pole = pole / np.linalg.norm(pole) if np.linalg.norm(pole) > 1e-6 else np.array([0.0, -1.0, 0.0])
+        elbow = toward * along + pole * across
+        return ArmPose(_unit(elbow), _unit(toward * e - elbow), 0.5 * float(vis[w]))
 
     def solve(self, side: str, xy: FloatArray, vis: FloatArray, world: FloatArray | None, sw: float, dt_s: float, learn: bool) -> ArmPose:
         joints = _ARM[side]
@@ -280,6 +330,15 @@ class LiveTracker:
         self._lost_since: int | None = None
         self.present = False
         self.pose = LivePose()
+        #: Counts for the tracker log's report: pictures with a person, and per arm ("l_", "r_")
+        #: followed from the "elbow" and hand, from the "hand" alone, or not because the hand was
+        #: "outside" the picture or "unclear"; "nobody" and "hint_<HINT>" per picture.
+        self.stats: Counter[str] = Counter()
+
+    def take_stats(self) -> Counter[str]:
+        """The counts since the last call (and start counting again)."""
+        out, self.stats = self.stats, Counter()
+        return out
 
     @property
     def guard_active(self) -> bool:
@@ -314,6 +373,7 @@ class LiveTracker:
         torso = 0.0 if lm is None else float(np.mean(np.clip(lm[[LM.NOSE, LM.LEFT_SHOULDER, LM.RIGHT_SHOULDER], 3], 0, 1)))
         out: list[Detection] = []
         if lm is None or torso < cfg.person_visibility:
+            self.stats["nobody"] += 1
             self._person_since = None
             if self._lost_since is None:
                 self._lost_since = t
@@ -343,14 +403,29 @@ class LiveTracker:
             out.append(Detection(EventType.TRACKING_RESTORED, 1.0, t))
             out.append(Detection(EventType.CALIBRATED, 1.0, t))
 
-        # Arms: hold through short drop-outs, then let the game relax them.
+        # Arms: from elbow and hand when both are seen, from the hand alone when the elbow is not (a
+        # webcam close to the player often cuts the elbows off); hold through short drop-outs, then
+        # let the game relax them.
         raw: dict[str, ArmPose | None] = {}
+        whole: dict[str, ArmPose | None] = {}  # elbow and hand seen: the only ones punches are read from
         inside = lambda j: -0.02 <= lm[j, 0] <= 1.02 and -0.02 <= lm[j, 1] <= 1.02  # noqa: E731
+        self.stats["person"] += 1
         for s in ("l", "r"):
-            joints = _ARM[s]
-            seen = min(vis[joints[1]], vis[joints[2]]) >= cfg.arm_visibility and inside(joints[1])
-            raw[s] = self._solver.solve(s, xy, vis, wd, sw, dt, learn=self.present and inside(joints[2])) if seen else None
-            if seen:
+            _, elbow, wrist = _ARM[s]
+            if self.present and inside(wrist):
+                self._solver.learn_reach(s, xy, vis, wd, sw, dt)
+            if min(vis[elbow], vis[wrist]) >= cfg.arm_visibility and inside(elbow):
+                raw[s] = self._solver.solve(s, xy, vis, wd, sw, dt, learn=self.present and inside(wrist))
+                how = "elbow"
+            elif vis[wrist] >= cfg.arm_visibility and inside(wrist):
+                raw[s] = self._solver.solve_hand(s, xy, vis, wd, sw)
+                how = "hand"
+            else:
+                raw[s] = None
+                how = "unclear" if inside(wrist) else "outside"
+            self.stats[f"{s}_{how}"] += 1
+            whole[s] = raw[s] if how == "elbow" else None
+            if raw[s] is not None:
                 self._last_seen[s] = t
         stack = np.array([v for s in ("l", "r") for v in self._stack(raw[s] or self._arms[s])])
         smooth = self._filter(stack, t)
@@ -372,7 +447,9 @@ class LiveTracker:
         head = self._head_filter(head, t)
 
         if self.present:
-            out += self._punch.update(t, raw)
+            # A hand alone cannot tell a punch from a raised arm reliably (tested on film cropped like
+            # a close desk webcam): it moves the gloves, but punches need the elbow.
+            out += self._punch.update(t, whole)
             nose = xy[LM.NOSE]
             wr = {s: (xy[_ARM[s][2]] - nose) / sw if raw[s] is not None else None for s in ("l", "r")}
             reach = max((float(a.reach[2]) for a in raw.values() if a is not None), default=0.0)
@@ -394,6 +471,8 @@ class LiveTracker:
             hint = "SHOW_HANDS"
         elif frac < cfg.too_far:
             hint = "COME_CLOSER"
+        if hint:
+            self.stats[f"hint_{hint}"] += 1
         self.pose = LivePose(
             t_ms=t,
             state=LiveState.OK if hands else LiveState.PARTIAL,

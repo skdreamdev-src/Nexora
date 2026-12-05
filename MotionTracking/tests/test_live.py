@@ -7,6 +7,8 @@ by tools/render_test_player.py, and the true joint positions. No mediapipe or ca
 from __future__ import annotations
 
 import json
+import logging
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +18,7 @@ from nexora_tracking.capture import CapturedFrame
 from nexora_tracking.clock import FakeClock
 from nexora_tracking.config import Config, load_config
 from nexora_tracking.live import ArmPose, LiveState, LiveTracker, PunchReader
-from nexora_tracking.live_capture import LiveLoop
+from nexora_tracking.live_capture import LiveLoop, following_report
 from nexora_tracking.pose_stream import PoseSender, encode
 from nexora_tracking.protocol import EventType, Source, validate_datagram
 from nexora_tracking.transport import EventEmitter, MemorySink
@@ -139,6 +141,57 @@ def test_hands_out_of_view_are_asked_for() -> None:
     for i in range(30):
         tr.update(i * 33, lm, WORLD[5], SIZE, 120.0)
     assert tr.pose.state is LiveState.PARTIAL and tr.pose.hint == "SHOW_HANDS"
+
+
+def test_the_hands_move_the_arms_when_the_elbows_are_cut_off() -> None:
+    """A webcam close to the player cuts the elbows off: the arms still follow the hands."""
+    tr = LiveTracker(load_config(None))
+    got, want, events = {0: [], 1: []}, {0: [], 1: []}, []
+    for i in range(len(IMAGE)):
+        lm = IMAGE[i].copy()
+        lm[[13, 14], 1] = 1.12  # elbows below the picture, as MediaPipe reports them
+        lm[[13, 14], 3] = 0.08
+        events += [(i / 30, d.event) for d in tr.update(int(i * 1000 / 30), lm, WORLD[i], SIZE, 120.0)]
+        if i < 15:
+            continue
+        for k, arm in enumerate((tr.pose.left, tr.pose.right)):
+            assert arm is not None
+            assert abs(np.linalg.norm(arm.upper) - 1) < 1e-6 and abs(np.linalg.norm(arm.fore) - 1) < 1e-6
+            s, e, w = TRUTH[i][3 * k : 3 * k + 3]
+            got[k].append(arm.reach)
+            want[k].append((w - s) / (np.linalg.norm(e - s) + np.linalg.norm(w - e)))
+    for k in (0, 1):
+        a, b = np.array(got[k]), np.array(want[k])
+        assert np.corrcoef(a[:, 0], b[:, 0])[0, 1] > 0.9  # sideways
+        assert np.corrcoef(a[:, 1], b[:, 1])[0, 1] > 0.9  # up and down
+        assert np.median(np.linalg.norm(a - b, axis=1)) < 0.3  # arm lengths
+    assert tr.stats["l_hand"] == tr.stats["r_hand"] == tr.stats["person"] == len(IMAGE)
+    assert tr.pose.state is LiveState.OK
+    # Punches are read only from whole arms; the guard and slips still come.
+    kinds = [e for _, e in events]
+    assert EventType.LEFT_PUNCH not in kinds and EventType.RIGHT_PUNCH not in kinds
+    assert any(abs(t - MARKS["guards"][0][0]) < 0.6 for t, e in events if e is EventType.GUARD_ON)
+    assert kinds.count(EventType.DODGE_LEFT) == kinds.count(EventType.DODGE_RIGHT) == 1
+
+
+def test_the_report_says_why_an_arm_was_not_followed() -> None:
+    stats = Counter({"person": 100, "l_elbow": 50, "l_hand": 30, "l_outside": 20, "r_elbow": 100, "hint_SHOW_HANDS": 20})
+    line = following_report(stats, 30.0, 29.5, "pose_landmarker_lite, 31 ms per picture")
+    assert line.startswith("Report (30 s): 29.5 pictures/s; pose_landmarker_lite, 31 ms per picture; player seen 100%")
+    assert "left arm followed 80% (elbow not seen 38%; hand outside the picture 20%, unclear 0%)" in line
+    assert "right arm followed 100% (elbow not seen 0%;" in line and line.endswith("messages SHOW_HANDS 20%")
+    assert following_report(Counter(), 30.0, 0.0, "") == "Report (30 s): no pictures from the camera"
+
+
+def test_the_log_reports_how_well_the_player_was_followed(caplog: pytest.LogCaptureFixture) -> None:
+    loop, _, _ = make_loop(len(IMAGE))
+    with caplog.at_level(logging.INFO, logger="nexora_tracking.live_capture"):
+        for _ in range(len(IMAGE)):
+            loop.step()
+        loop.final_report()
+    lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith("Report (")]
+    assert len(lines) == 2  # after 10 s, then the rest at the end
+    assert lines[0].startswith("Report (10 s)") and "left arm followed 100%" in lines[0] and "right arm followed 100%" in lines[0]
 
 
 def test_an_estimator_glitch_is_not_a_punch() -> None:

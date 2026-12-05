@@ -3,7 +3,11 @@
 #include "Settings/NexoraUserSettings.h"
 
 #include "Engine/GameInstance.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/DateTime.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "NexoraLog.h"
@@ -43,6 +47,22 @@ namespace
 		}
 		return TEXT("?");
 	}
+
+	const TCHAR* PoseStateName(ENexoraPoseState State)
+	{
+		switch (State)
+		{
+		case ENexoraPoseState::Starting: return TEXT("starting");
+		case ENexoraPoseState::NoCamera: return TEXT("no_camera");
+		case ENexoraPoseState::NoPerson: return TEXT("no_person");
+		case ENexoraPoseState::Partial: return TEXT("partial");
+		case ENexoraPoseState::Ok: return TEXT("ok");
+		}
+		return TEXT("?");
+	}
+
+	constexpr double ArmsReportSeconds = 10.0;
+	constexpr int32 ArmsReportMaxLines = 2000; // about five and a half hours
 }
 
 bool UPlayerTrackingSubsystem::ShouldCreateSubsystem(UObject* Outer) const
@@ -199,6 +219,7 @@ bool UPlayerTrackingSubsystem::TickTracking(float /*DeltaSeconds*/)
 	}
 	Pump();
 	PumpPoses();
+	UpdateArmsReport(Now);
 	return true;
 }
 
@@ -262,6 +283,56 @@ void UPlayerTrackingSubsystem::PumpPoses()
 		LoggedPoseState = Pose.State;
 		UE_LOG(LogNexoraTracking, Display, TEXT("Camera: state %d %s (camera %d, %.0f fps)"), static_cast<int32>(Pose.State), *Pose.Hint, Pose.Camera, Pose.Fps);
 	}
+}
+
+void UPlayerTrackingSubsystem::UpdateArmsReport(double Now)
+{
+	// What reached the game from the camera program and whether it could move the arms, every 10 s.
+	// Shipping builds have no log, so this file is how a player's PC tells why the arms stand still.
+	if (ReportFrom < 0.0)
+	{
+		ReportFrom = Now;
+		ReportPosesAt = PosesReceived;
+		ReportRejectedAt = PosesRejected;
+		return;
+	}
+	++ReportTicks;
+	if (const FNexoraPlayerPose* P = GetFreshPose())
+	{
+		++ReportFresh;
+		for (int32 I = 0; I < 2; ++I)
+		{
+			ReportArm[I] += P->Arms[I].bValid ? 1 : 0;
+		}
+	}
+	const double Seconds = Now - ReportFrom;
+	if (Seconds < ArmsReportSeconds || ReportLines >= ArmsReportMaxLines)
+	{
+		return;
+	}
+	const UNexoraUserSettings* Settings = UNexoraUserSettings::Get();
+	const auto Pct = [this](int32 N) { return ReportTicks > 0 ? 100.0 * N / ReportTicks : 0.0; };
+	FString Text;
+	if (ReportLines == 0)
+	{
+		Text = TEXT("Nexora arms report: every 10 s, what reached the game from the camera program and whether it could move the arms.\r\n")
+			TEXT("'arms fresh': part of the time a camera pose was new enough for the arms (1 s); 'left/right arm': part of the time that arm was in it.\r\n");
+	}
+	const FNexoraPlayerPose* Last = bHavePose ? &Pose : nullptr;
+	Text += FString::Printf(TEXT("%s  poses %.1f/s (rejected %d)  arms fresh %.0f%%  left arm %.0f%%  right arm %.0f%%  follow arms %s  swap sides %s  camera %.0f pictures/s  state %s %s  game %.0f fps%s\r\n"),
+		*FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M:%S")), (PosesReceived - ReportPosesAt) / Seconds, PosesRejected - ReportRejectedAt,
+		Pct(ReportFresh), Pct(ReportArm[0]), Pct(ReportArm[1]),
+		!Settings || Settings->bFollowArms ? TEXT("ON") : TEXT("OFF"), Settings && Settings->bSwapCameraSides ? TEXT("ON") : TEXT("OFF"),
+		Last ? Last->Fps : 0.f, Last ? PoseStateName(Last->State) : TEXT("none"), Last ? *Last->Hint : TEXT(""), ReportTicks / Seconds,
+		LastProblem.IsEmpty() || LastProblemTime < ReportFrom ? TEXT("") : *(TEXT("  problem: ") + LastProblem));
+	const FString Path = FPaths::ProjectLogDir() / TEXT("ArmsReport.txt");
+	IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path), true);
+	FFileHelper::SaveStringToFile(Text, *Path, FFileHelper::EEncodingOptions::ForceAnsi, &IFileManager::Get(), ReportLines == 0 ? FILEWRITE_None : FILEWRITE_Append);
+	++ReportLines;
+	ReportFrom = Now;
+	ReportTicks = ReportFresh = ReportArm[0] = ReportArm[1] = 0;
+	ReportPosesAt = PosesReceived;
+	ReportRejectedAt = PosesRejected;
 }
 
 const FNexoraPlayerPose* UPlayerTrackingSubsystem::GetFreshPose(double MaxAgeSeconds) const

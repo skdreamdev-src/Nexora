@@ -49,6 +49,11 @@ FString NexoraPoseHud::StatusLine(const UPlayerTrackingSubsystem* T, FLinearColo
 		return S.bListening ? TEXT("Camera: waiting for the camera program   |   keyboard / gamepad") : TEXT("Camera: cannot listen (retrying)   |   keyboard / gamepad");
 	}
 	const FString Hint = NexoraPose::HintText(*P);
+	if (const UNexoraUserSettings* Settings = UNexoraUserSettings::Get(); Settings && !Settings->bFollowArms && P->HasPerson())
+	{
+		OutColor = PoseWarm;
+		return TEXT("Camera: on, but \"Arms and head follow you\" is OFF (Settings > Gameplay)");
+	}
 	if (P->State == ENexoraPoseState::Ok && Hint.IsEmpty())
 	{
 		OutColor = PoseGood;
@@ -93,7 +98,11 @@ void NexoraPoseHud::Draw(UCanvas* Canvas, const UPlayerTrackingSubsystem* T, flo
 		FCanvasTileItem Back(FVector2D(X0, Y0), FVector2D(BW, BH), FLinearColor(0.01f, 0.02f, 0.035f, 0.5f));
 		Back.BlendMode = SE_BLEND_Translucent;
 		Canvas->DrawItem(Back);
-		const FLinearColor Edge = P->State == ENexoraPoseState::Ok ? PoseGood : PoseWarm;
+		// The arms in the figure are coloured only while the game moves that arm: what the player sees
+		// here is what the gloves do.
+		const bool bFollow = !Settings || Settings->bFollowArms;
+		const bool bArm[2] = { bFollow && P->Arms[0].bValid, bFollow && P->Arms[1].bValid };
+		const FLinearColor Edge = P->State == ENexoraPoseState::Ok && bFollow ? PoseGood : PoseWarm;
 		FCanvasBoxItem Box(FVector2D(X0, Y0), FVector2D(BW, BH));
 		Box.SetColor(Edge.CopyWithNewOpacity(0.8f));
 		Box.LineThickness = 1.5f;
@@ -122,7 +131,8 @@ void NexoraPoseHud::Draw(UCanvas* Canvas, const UPlayerTrackingSubsystem* T, flo
 				L.LineThickness = Thick * UIScale;
 				Canvas->DrawItem(L);
 			};
-			const FLinearColor Body(0.8f, 0.85f, 0.9f), Left(0.2f, 0.75f, 1.f), RightC(1.f, 0.5f, 0.2f);
+			const FLinearColor Still(0.42f, 0.44f, 0.47f);
+			const FLinearColor Body(0.8f, 0.85f, 0.9f), Left = bArm[0] ? FLinearColor(0.2f, 0.75f, 1.f) : Still, RightC = bArm[1] ? FLinearColor(1.f, 0.5f, 0.2f) : Still;
 			Bone(1, 2, Body, 4.f); Bone(1, 7, Body, 3.f); Bone(2, 8, Body, 3.f); Bone(7, 8, Body, 3.f);
 			Bone(1, 3, Left, 5.f); Bone(3, 5, Left, 5.f);
 			Bone(2, 4, RightC, 5.f); Bone(4, 6, RightC, 5.f);
@@ -137,6 +147,28 @@ void NexoraPoseHud::Draw(UCanvas* Canvas, const UPlayerTrackingSubsystem* T, flo
 			PoseText(Canvas, TEXT("?"), X0 + BW * 0.5f, Y0 + BH * 0.3f, GEngine->GetLargeFont(), UIScale * 1.6f, PoseWarm, 0.5f);
 		}
 		PoseText(Canvas, Hint.IsEmpty() ? FString::Printf(TEXT("YOU   %.0f fps"), P->Fps) : FString(TEXT("YOU")), X0 + 6.f * UIScale, Y0 + 4.f * UIScale, GEngine->GetSmallFont(), UIScale, Edge, 0.f);
+		// Why the gloves do not follow, for as long as it lasts.
+		FString Note;
+		if (!bFollow)
+		{
+			Note = TEXT("Arms follow: OFF (Settings)");
+		}
+		else if (P->HasPerson() && !bArm[0] && !bArm[1])
+		{
+			Note = TEXT("Hands not seen");
+		}
+		else if (P->HasPerson() && (!bArm[0] || !bArm[1]))
+		{
+			Note = bArm[0] ? TEXT("Right hand not seen") : TEXT("Left hand not seen");
+		}
+		else if (P->HasPerson() && P->Fps > 0.f && P->Fps < 8.f)
+		{
+			Note = FString::Printf(TEXT("Camera slow: %.0f pictures/s"), P->Fps);
+		}
+		if (!Note.IsEmpty())
+		{
+			PoseText(Canvas, Note, X0 + BW * 0.5f, Y0 + BH - 19.f * UIScale, GEngine->GetSmallFont(), UIScale * 0.95f, PoseWarm, 0.5f);
+		}
 	}
 	if (bPlaying && bNews && !Hint.IsEmpty() && P->State != ENexoraPoseState::Starting && Now - HintSince > 0.7)
 	{

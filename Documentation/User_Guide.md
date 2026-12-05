@@ -48,7 +48,8 @@ third-party licence notices).
 2. The first start shows a safety screen and asks about the microphone.
 3. Sit or stand 0.7 - 2.5 m from the camera with your head, shoulders and hands in the picture
    and light in front of you. **Your virtual arms and head now move as you do; there is nothing to
-   calibrate.** The small figure in the lower right shows what the camera sees. In the hub,
+   calibrate.** The small figure in the lower right shows what the camera sees; an arm drawn in
+   colour is one the game is moving, a grey one is not, and a line in the figure says why. In the hub,
    **Calibration** shows it larger with a check-list of moves: raise your right hand, and the orange
    arm must go up (if the blue one does, choose "Swap left and right"). Say "hello Tobi" to test
    the microphone.
@@ -124,7 +125,7 @@ guard (hold Space), slip left / right (A / D). P or Esc pauses; the results scre
 
 | Symptom | What to do |
 |---|---|
-| The arms do not follow me | Read the message in the lower right. Head, both shoulders and hands must be in the picture, with light in front of you. `Nexora.exe --nexora-camera-check` shows what the camera sees. The reason is also in `%LOCALAPPDATA%\Nexora\Logs\tracker.log`. |
+| The arms do not follow me | Look at the small figure in the lower right: grey arms are not being followed, and its bottom line says why. "Arms follow: OFF" means Settings > Gameplay > "Arms and head follow you" is off. Your hands must be in the picture, with light in front of you (the elbows may be outside it). `Nexora.exe --nexora-camera-check` shows what the camera sees. Two files tell what happened; please send them with a report: `%LOCALAPPDATA%\Nexora\Logs\tracker.log` (what the camera program saw, every 30 s) and `%LOCALAPPDATA%\Nexora\Saved\Logs\ArmsReport.txt` (what reached the game, every 10 s). |
 | "No camera found" | Plug it in (no restart needed), close other programs that use it (video calls), and allow desktop apps in Windows Settings > Privacy & security > Camera. |
 | "The camera picture is black" | Open the camera's cover; check the same privacy setting; `--nexora-tracker-args="--camera 1"` chooses another camera. |
 | My left arm moves the right glove | Settings > Gameplay > Swap left and right. |

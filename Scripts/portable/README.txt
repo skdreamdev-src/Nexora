@@ -28,14 +28,18 @@ CONTROLS
   The game shows all controls under "Controls and safety".
 
 IF THE ARMS DO NOT FOLLOW YOU
-  - Look at the small figure and the message in the lower right of the game.
-  - Head, both shoulders and hands must be in the picture, with light in front of you.
-    0.7 - 2.5 m from the camera is good; sitting is fine.
+  - Look at the small figure in the lower right of the game. An arm drawn in colour is one the
+    game is moving; a grey arm is not followed, and the line at the bottom of the figure says why.
+  - "Arms follow: OFF": Settings > Gameplay > "Arms and head follow you" must be on.
+  - Your hands must be in the picture, with light in front of you. Elbows may be outside it,
+    but the arms follow best when they are in. 0.7 - 2.5 m from the camera is good; sitting is fine.
   - Close other programs that use the camera (video calls), and allow desktop apps to use it:
     Windows Settings > Privacy & security > Camera.
   - Your left arm moves the right glove? Settings > Gameplay > "Swap left and right".
   - See what the camera sees:  Nexora.exe --nexora-camera-check
-  - The reason is also written in %LOCALAPPDATA%\Nexora\Logs\tracker.log
+  - Two files say what happened; please send them when you report a problem:
+      %LOCALAPPDATA%\Nexora\Logs\tracker.log        (what the camera program saw, every 30 s)
+      %LOCALAPPDATA%\Nexora\Saved\Logs\ArmsReport.txt (what reached the game, every 10 s)
   The game stutters? Settings > Graphics > Picture quality: Low.
 
 SAFETY
