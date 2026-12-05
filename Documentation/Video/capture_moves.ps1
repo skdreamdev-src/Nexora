@@ -8,16 +8,18 @@
   other window, not the desktop) with one clock, 30 pictures a second. Nothing is slowed down: the
   delay between player and gloves in the recording is the real one.
 
-  Recordings: boxing, targets, keeper, beats (the game follows the film for -Seconds) and
+  Recordings: boxing, targets, keeper, beats (the game follows the film for -Seconds),
   menus (the game's menus driven with key messages sent to its own window: Calibration with the
-  live figure, then Settings).
+  live figure, then Settings) and off (boxing for 20 s with the switch "Arms and head follow you"
+  turned off in the packaged game's settings file, which is put back afterwards: the figure then
+  draws the arms grey and says why).
 
   Output: Documentation\Video\Work\<name>\game\*.jpg and cam\*.jpg (Work is gitignored); then run
   prepare_moves.py. Needs the packaged game (Scripts\package_game.ps1), the test film
   (MotionTracking\tools\render_test_player.ps1), ffmpeg 8 or newer, and a connected desktop session.
 #>
 [CmdletBinding()]
-param([string[]]$Names = @("boxing", "targets", "keeper", "beats", "menus"), [int]$Seconds = 46, [int]$Port = 47787, [int]$Graphics = -1)
+param([string[]]$Names = @("boxing", "targets", "keeper", "beats", "menus", "off"), [int]$Seconds = 46, [int]$Port = 47787, [int]$Graphics = -1)
 
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -28,7 +30,8 @@ if (-not (Test-Path $film)) { throw "no test film: run MotionTracking\tools\rend
 $trackDir = Join-Path $root "MotionTracking"
 $python = Join-Path $trackDir ".venv\Scripts\python.exe"
 $work = Join-Path $PSScriptRoot "Work"
-$activity = @{ boxing = "Boxing"; targets = "TargetRange"; keeper = "Goalkeeper"; beats = "BeatPads"; menus = "" }
+$activity = @{ boxing = "Boxing"; targets = "TargetRange"; keeper = "Goalkeeper"; beats = "BeatPads"; menus = ""; off = "Boxing" }
+$settingsIni = Join-Path $root "Packaged\Windows\Nexora\Saved\Config\Windows\GameUserSettings.ini"
 
 Add-Type -Namespace NexoraVideo -Name Win -MemberDefinition @'
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern System.IntPtr FindWindow(string cls, string title);
@@ -65,6 +68,15 @@ foreach ($name in @($Names -split ",")) {
     if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
     New-Item -ItemType Directory -Force $dest | Out-Null
     Write-Host "Recording $name ..."
+    $secs = if ($name -eq "off") { 20 } else { $Seconds }
+    $iniBackup = $null
+    if ($name -eq "off") {
+        if (-not (Test-Path $settingsIni)) { throw "no settings file of the packaged game: start it once" }
+        $iniBackup = [IO.File]::ReadAllText($settingsIni)
+        $lines = Get-Content $settingsIni
+        if (-not ($lines -match '^bFollowArms=')) { throw "bFollowArms not in the settings file" }
+        Set-Content -Path $settingsIni -Value ($lines -replace '^bFollowArms=\w+', 'bFollowArms=False') -Encoding ASCII
+    }
     $tracker = Start-Process -FilePath $python -ArgumentList @("-m", "nexora_tracking", "run", "--port", "$Port", "--video", "`"$film`"", "--preview") `
         -WorkingDirectory $trackDir -NoNewWindow -PassThru -RedirectStandardError (Join-Path $dest "tracker.log") -RedirectStandardOutput (Join-Path $dest "tracker.out")
     $null = $tracker.Handle
@@ -78,8 +90,8 @@ foreach ($name in @($Names -split ",")) {
         $common = @("-NexoraTrackingPort=$Port", "-windowed", "-ResX=1280", "-ResY=720", "-nosound", "-nosplash", "`"-abslog=$(Join-Path $dest 'game.log')`"")
         if ($Graphics -ge 0) { $common += "-NexoraGraphics=$Graphics" }
         $id = $activity[$name]
-        if ($id) { $common += @("-unattended", "-NexoraFollowSmoke=$Seconds", "-NexoraHubLaunch=$id", "-NexoraPoseLog") }
-        if ($name -in "boxing", "menus") {
+        if ($id) { $common += @("-unattended", "-NexoraFollowSmoke=$secs", "-NexoraHubLaunch=$id", "-NexoraPoseLog") }
+        if ($name -in "boxing", "menus", "off") {
             # The voice service too, as Nexora.exe starts it (the fight and Calibration show its state).
             $voice = Start-Process -FilePath (Join-Path $root "VoiceService\.venv\Scripts\python.exe") -ArgumentList @("-m", "nexora_voice", "serve") -WorkingDirectory (Join-Path $root "VoiceService") `
                 -NoNewWindow -PassThru -RedirectStandardOutput (Join-Path $dest "voice.log") -RedirectStandardError (Join-Path $dest "voice.err.log")
@@ -100,7 +112,7 @@ foreach ($name in @($Names -split ",")) {
         $g = "gfxcapture=hwnd=$($hg.ToInt64()):capture_cursor=0:max_framerate=60,hwdownload,format=bgra,fps=30,scale=1280:720,format=yuv420p[g]"
         $c = "gfxcapture=hwnd=$($hc.ToInt64()):capture_cursor=0:max_framerate=60,hwdownload,format=bgra,fps=30,scale=640:480,format=yuv420p[c]"
         $video = @("-c:v", "libx264", "-preset", "ultrafast", "-crf", "12", "-threads", "2")
-        $t = if ($id) { $Seconds + 8 } else { 75 }
+        $t = if ($id) { $secs + 8 } else { 85 }
         $ffArgs = @("-y", "-hide_banner", "-loglevel", "warning", "-filter_complex", "`"$g;$c`"", "-map", "`"[g]`"", "-t", "$t") + $video + @("`"$(Join-Path $dest 'game.mp4')`"",
             "-map", "`"[c]`"", "-t", "$t") + $video + @("`"$(Join-Path $dest 'cam.mp4')`"")
         $ff = Start-Process -FilePath "ffmpeg" -ArgumentList $ffArgs -PassThru -WindowStyle Hidden -RedirectStandardError (Join-Path $dest "ffmpeg.log")
@@ -130,6 +142,7 @@ foreach ($name in @($Names -split ",")) {
     }
     finally {
         Stop-Game
+        if ($null -ne $iniBackup) { Start-Sleep -Seconds 1; [IO.File]::WriteAllText($settingsIni, $iniBackup) }
         if ($ff -and -not $ff.HasExited) { $ff.Kill() }
         if ($voice -and -not $voice.HasExited) { & taskkill.exe /PID $voice.Id /T /F 2>$null | Out-Null }
         if (-not $tracker.HasExited) { & taskkill.exe /PID $tracker.Id /T /F 2>$null | Out-Null }

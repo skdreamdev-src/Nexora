@@ -46,7 +46,7 @@ EMOJI = Path("C:/Windows/Fonts/seguiemj.ttf")
 ICONS = {"pc": "\U0001F4BB", "webcam": "\U0001F4F7", "mic": "\U0001F3A4", "keyboard": "\u2328", "speech": "\U0001F4AC",
          "mood": "\U0001F620", "sound": "\U0001F50A", "book": "\U0001F4D6", "person": "\U0001F9CD",
          "gamepad": "\U0001F3AE", "light": "\U0001F4A1", "swap": "\U0001F504", "disk": "\U0001F4BE", "step": "\U0001F463",
-         "hands": "\U0001F64C", "lock": "\U0001F512"}
+         "hands": "\U0001F64C", "lock": "\U0001F512", "switch": "\U0001F39B"}
 # The game's default mix (UNexoraUserSettings defaults, master 0.9).
 MIX = {"music": 0.9 * 0.6, "ambience": 0.9 * 0.8, "voice": 0.9 * 1.0, "effects": 0.9 * 0.9, "ui": 0.9 * 0.7}
 

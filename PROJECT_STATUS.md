@@ -434,7 +434,25 @@ _Last updated: 2026-12-04 (Phases A-L complete; real first-person arms below)_
   `test_portable.ps1` 32/32, the camera path in all eight games at 54-57 FPS.
 - **Published:** release `standalone-2026-12-04` (latest; SHA-256 6a941119...; GitHub's digests
   match the tested files and an anonymous download of `Nexora.exe` passed its checksum). The guide
-  video still shows the earlier arms.
+  video showed the earlier arms until 2026-12-05.
+
+## Arms that stood still while the camera figure moved (2026-12-05)
+
+- **Done:** settings version 4 starts the settings once from the defaults (the switch "Arms and
+  head follow you" on; safety and microphone answers kept); the tracker follows an arm from the
+  hand when the elbow is not seen (punches still need the elbow); the arms accept poses up to
+  1 s old; the small figure greys the arms the game does not move and says why; `tracker.log`
+  (every 30 s) and `Saved\Logs\ArmsReport.txt` (every 10 s, also in Shipping) record it.
+- **Verified:** 489 tracker tests, 53 Unreal tests, smoke tests, follow test 8/8; the standalone
+  file (version 20261205-0711-f2a9678b) 32/32. Details: `Documentation/EVIDENCE.md`.
+- **Published:** release `standalone-2026-12-05` (latest) and the same file as 11 zip parts in
+  `Download/`.
+- **Guide video renewed:** 10 min 28 s, every game scene recaptured from the current package
+  (the arm model), new scenes for the coloured and grey arms (recorded live with the switch off:
+  `capture_moves.ps1 -Names off`), the switch in Settings, the zip parts, the help for arms that
+  do not follow and the two report files. 109 captions; the final mix transcribed back at
+  0.9 % word error; peak -3.6 dB.
+- **Open:** a physical webcam and the player's own PC.
 
 ## In progress
 - Nothing running. All phases A-L are implemented; what remains needs hardware, credentials or

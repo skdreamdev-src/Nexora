@@ -9,17 +9,20 @@ Development machine: Intel UHD 630 integrated graphics (about 10 FPS), so the vi
 those of the lowest-end setup; no physical webcam or microphone (those inputs were simulated
 through the real software).
 
-## Guide video (9 minutes, narrated, with captions)
+## Guide video (10 minutes, narrated, with captions)
 
 [![Guide video: click to open](Media/evidence/guide-video-poster.jpg)](Video/Nexora_Guide.mp4)
 
-**[Open the video: Documentation/Video/Nexora_Guide.mp4](Video/Nexora_Guide.mp4)** (49 MB).
+**[Open the video: Documentation/Video/Nexora_Guide.mp4](Video/Nexora_Guide.mp4)** (59 MB).
 GitHub cannot play a video stored in a repository inside the page: open the link, then use
 **Download** (or "View raw"). Captions are also in [Nexora_Guide.srt](Video/Nexora_Guide.srt).
-It shows the current version: download and start, the camera, live arms, the moves, all eight
-games. The arms-follow scenes are recorded live, camera picture and game at the same moment (the
-player in front of the camera is computer-made); the fight and the games are recorded frame by
-frame. How it is made: [Video/README.md](Video/README.md).
+It shows the current version (release `standalone-2026-12-05`, renewed on 2026-12-05): download
+and start (also from the zip parts), the camera, the arm model following the player, what a
+coloured or grey arm in the small figure means and the switch "Arms and head follow you", the
+moves, all eight games, settings, and the two report files. The arms-follow scenes are recorded
+live, camera picture and game at the same moment (the player in front of the camera is
+computer-made); the fight and the games are recorded frame by frame. How it is made:
+[Video/README.md](Video/README.md).
 
 Highlights from the video (half a minute: the arms following the player, the boxing moves, a
 sparring exchange, then each of the other seven games):
@@ -189,7 +192,8 @@ in step frame by frame, so similar moments are shown side by side.
 | Frame rate on integrated graphics (UHD 630, 720p) | 53-56 FPS (as before) |
 | Through the new standalone file (`Nexora.exe` version 20261204-1354-a85ede1b, `Scripts/portable/test_portable.ps1`; published as release `standalone-2026-12-04`) | PASS 32/32: unpacking, sparring, menus, the seven games, voice, tracker, camera path in all eight games (up/down 0.96-0.97, sideways 0.87-0.88, 54-57 FPS), helpers stopped |
 
-Older pictures on this page and the guide video show the earlier arms.
+Older pictures on this page show the earlier arms; the guide video shows the model (renewed
+2026-12-05).
 
 ## Arms that stood still while the camera figure moved (2026-12-05)
 
@@ -299,7 +303,7 @@ sparring test instead of 689 MB for the Development package.
 | The seven other games, launched from the hub | 7/7 PASS in the editor and 7/7 in the packaged build |
 | Packaged build (Windows, Development, 1026 MB) | every smoke test PASS; no missing-material fallback |
 | Standalone `Nexora.exe` (Shipping + voice + tracker, about 1 GB) | 32/32 PASS through the file, from unpacking to the arms following in all eight games |
-| Guide video | the finished film's sound transcribed back with Whisper at 0.8 % word error (101 captions); peak -3.6 dB, no clipping; sound and picture aligned to the frame |
+| Guide video (10 min 28 s, renewed 2026-12-05) | the finished film's sound transcribed back with Whisper at 0.9 % word error (109 captions); peak -3.6 dB, no clipping; sound and picture aligned to the frame |
 | Private-string check of every published file | 0 matches |
 
 Full details: [PROJECT_STATUS.md](../PROJECT_STATUS.md). Open items that need people or

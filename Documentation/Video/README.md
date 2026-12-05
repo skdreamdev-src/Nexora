@@ -9,8 +9,8 @@ itself:
 | 1. Package the game | `powershell -ExecutionPolicy Bypass -File Scripts\package_game.ps1` | the packaged game and its menu screenshots (`Packaged\Windows\Nexora\Saved\Smoke`) |
 | 2. Voice screenshot | `powershell -ExecutionPolicy Bypass -File Scripts\run_voice_smoke_test.ps1` | `UnrealProject\Saved\Smoke\NexoraVoiceSmoke.png` |
 | 3. Footage | `powershell -ExecutionPolicy Bypass -File Documentation\Video\capture_footage.ps1` | `Work\<clip>` for the fight and each other game (drill, range, slip, circuit, keeper, quiz, beat): every frame plus the game's cue log |
-| 4. Camera beside game | `powershell -ExecutionPolicy Bypass -File Documentation\Video\capture_moves.ps1`, then `MotionTracking\.venv\Scripts\python Documentation\Video\prepare_moves.py` | `Work\move_<name>`: the camera window and the game window, recorded live with one clock (boxing, targets, keeper, beats, menus), and which moment of the test film each picture shows |
-| 5. Release page | `powershell -ExecutionPolicy Bypass -File Documentation\Video\capture_page.ps1` | `Work\stills`: the public download page, without a login |
+| 4. Camera beside game | `powershell -ExecutionPolicy Bypass -File Documentation\Video\capture_moves.ps1`, then `MotionTracking\.venv\Scripts\python Documentation\Video\prepare_moves.py` | `Work\move_<name>`: the camera window and the game window, recorded live with one clock (boxing, targets, keeper, beats, menus, and off: boxing with the switch "Arms and head follow you" turned off for 20 s, so that the figure shows grey arms), and which moment of the test film each picture shows |
+| 5. Download pages | `powershell -ExecutionPolicy Bypass -File Documentation\Video\capture_page.ps1` | `Work\stills`: the public release page and the Download folder with the zip parts, without a login |
 | 6. Narration | `VoiceService\.venv\Scripts\python Documentation\Video\render_narration.py --check` | `Work\narration`: one WAV per line; `--check` transcribes each with Whisper |
 | 7. Video | `MotionTracking\.venv\Scripts\python Documentation\Video\make_guide_video.py` | `Nexora_Guide.mp4` and `.srt` (`--preview 0` writes one PNG per segment instead) |
 

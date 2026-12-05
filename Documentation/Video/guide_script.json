@@ -185,6 +185,43 @@
       ]
     },
     {
+      "id": "get_parts",
+      "chapter": "Get the game",
+      "visual": {
+        "type": "still",
+        "src": "work:download_folder.png",
+        "zoom": [
+          1.0,
+          1.04
+        ],
+        "center": [
+          800,
+          420
+        ]
+      },
+      "lines": [
+        {
+          "text": "The same file is also in the Download folder of the Nexora page, cut into eleven smaller parts.",
+          "box": [
+            338,
+            238,
+            926,
+            450
+          ]
+        },
+        {
+          "text": "Download all the parts and Join-Nexora.cmd into one folder, then double-click Join-Nexora. It puts Nexora.exe together and checks it.",
+          "say": "Download all the parts, and the file Join Nexora, into one folder. Then double click Join Nexora. It puts the game file together, and checks it.",
+          "box": [
+            338,
+            197,
+            926,
+            41
+          ]
+        }
+      ]
+    },
+    {
       "id": "start_exe",
       "chapter": "Start the game",
       "visual": {
@@ -395,12 +432,65 @@
           ]
         },
         {
+          "text": "An arm drawn in colour is one that the game is moving: blue for your left arm, orange for your right.",
+          "box": [
+            1124,
+            543,
+            140,
+            104
+          ]
+        },
+        {
           "text": "The line below it tells you if everything is all right.",
           "box": [
             1084,
             666,
             182,
             21
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camera_off",
+      "chapter": "Your camera",
+      "visual": {
+        "type": "live",
+        "recording": "move_off",
+        "at": 8.0,
+        "crop": [
+          640,
+          360,
+          640,
+          360
+        ]
+      },
+      "lines": [
+        {
+          "text": "A grey arm is one that the game is not moving. The bottom line of the figure says why.",
+          "box": [
+            1124,
+            543,
+            140,
+            104
+          ]
+        },
+        {
+          "text": "Here it says: Arms follow OFF. Then turn on Arms and head follow you, in Settings, under Gameplay.",
+          "say": "Here it says: arms follow, off. Then go to Settings, Gameplay, and turn on: Arms and head follow you.",
+          "boxes": [
+            [
+              1136,
+              628,
+              116,
+              18
+            ],
+            [
+              978,
+              668,
+              287,
+              19
+            ]
           ]
         }
       ]
@@ -1125,8 +1215,18 @@
           "text": "Further down, under Gameplay, are the camera settings."
         },
         {
-          "text": "Swap left and right helps if your left arm moves the right glove.",
+          "text": "Arms and head follow you must be On. Then the camera moves the arms in the game.",
+          "say": "Arms and head follow you must be on. Then the camera moves the arms in the game.",
           "at": 59.2,
+          "box": [
+            66,
+            284,
+            526,
+            34
+          ]
+        },
+        {
+          "text": "Swap left and right helps if your left arm moves the right glove.",
           "box": [
             66,
             320,
@@ -1155,63 +1255,94 @@
       ]
     },
     {
-      "id": "help",
+      "id": "help_arms",
       "chapter": "If something does not work",
       "visual": {
         "type": "slide",
-        "heading": "If something does not work",
+        "heading": "If the arms do not follow you",
         "items": [
           {
-            "icon": "webcam",
-            "text": "The arms do not follow you?",
-            "note": "Read the message at the lower right; close other programs that use the camera",
+            "icon": "person",
+            "text": "Look at the figure at the lower right",
+            "note": "A grey arm is not moving in the game; the figure says why",
             "line": 1
           },
           {
-            "icon": "lock",
-            "text": "Still not? Allow the camera in Windows",
-            "note": "Windows Settings > Privacy & security > Camera > desktop apps",
+            "icon": "switch",
+            "text": "\"Arms follow: OFF\"",
+            "note": "Settings > Gameplay > Arms and head follow you: On",
             "line": 2
+          },
+          {
+            "icon": "hands",
+            "text": "\"Hands not seen\"",
+            "note": "Raise your hands into the picture; a light in front of you",
+            "line": 3
+          },
+          {
+            "icon": "lock",
+            "text": "No camera found?",
+            "note": "Close other programs that use it; Windows: Privacy & security > Camera",
+            "line": 4
           },
           {
             "icon": "swap",
             "text": "Left and right are swapped?",
             "note": "Settings > Gameplay > Swap left and right",
-            "line": 3
-          },
-          {
-            "icon": "pc",
-            "text": "The game stutters?",
-            "note": "Settings > Graphics > Picture quality: Low",
-            "line": 4
-          },
-          {
-            "icon": "sound",
-            "text": "No sound?",
-            "note": "Click on the game window: Windows mutes games in the background",
             "line": 5
-          },
-          {
-            "icon": "mic",
-            "text": "Tobi does not hear you?",
-            "note": "Settings > Microphone: On",
-            "line": 6
           }
         ]
       },
       "lines": [
         {
-          "text": "If something does not work, try this."
+          "text": "If the arms in the game do not follow you, try this."
         },
         {
-          "text": "The arms do not follow you? Read the message at the lower right, and close other programs that use the camera."
+          "text": "Look at the small figure at the lower right. A grey arm is one the game is not moving, and the figure says why."
         },
         {
-          "text": "In the Windows settings, under Privacy and Camera, allow desktop apps to use it."
+          "text": "Arms follow OFF? Then turn on Arms and head follow you, in Settings, under Gameplay.",
+          "say": "Arms follow, off? Then turn on: Arms and head follow you. In Settings, under Gameplay."
+        },
+        {
+          "text": "Hands not seen? Raise your hands into the picture, and turn on a light in front of you."
+        },
+        {
+          "text": "No camera found? Close the other programs that use the camera. In the Windows settings, under Privacy and Camera, allow desktop apps to use it."
         },
         {
           "text": "Left and right are swapped? Turn on Swap left and right."
-        },
+        }
+      ]
+    },
+    {
+      "id": "help_other",
+      "chapter": "If something does not work",
+      "visual": {
+        "type": "slide",
+        "heading": "Other problems",
+        "items": [
+          {
+            "icon": "pc",
+            "text": "The game stutters?",
+            "note": "Settings > Graphics > Picture quality: Low",
+            "line": 0
+          },
+          {
+            "icon": "sound",
+            "text": "No sound?",
+            "note": "Click on the game window: Windows mutes games in the background",
+            "line": 1
+          },
+          {
+            "icon": "mic",
+            "text": "Tobi does not hear you?",
+            "note": "Settings > Microphone: On",
+            "line": 2
+          }
+        ]
+      },
+      "lines": [
         {
           "text": "Does the game stutter? Choose the picture quality Low."
         },
@@ -1238,8 +1369,14 @@
           },
           {
             "icon": "disk",
-            "text": "The camera program's log",
+            "text": "What the camera program saw",
             "note": "%LOCALAPPDATA%\\Nexora\\Logs\\tracker.log",
+            "line": 1
+          },
+          {
+            "icon": "disk",
+            "text": "What reached the game",
+            "note": "%LOCALAPPDATA%\\Nexora\\Saved\\Logs\\ArmsReport.txt",
             "line": 1
           }
         ]
@@ -1250,8 +1387,8 @@
           "say": "The full user guide is on the Nexora page on Git Hub, in the Documentation folder."
         },
         {
-          "text": "If the camera still does not work, the file tracker.log tells you why.",
-          "say": "If the camera still does not work, the file, tracker log, tells you why."
+          "text": "If the arms still do not move, two files say where it stops: tracker.log, what the camera saw, and ArmsReport.txt, what reached the game.",
+          "say": "If the arms still do not move, two files say where it stops. Tracker log: what the camera saw. And arms report: what reached the game."
         }
       ]
     },

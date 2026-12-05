@@ -13,9 +13,9 @@ game are original designs.*
 ## Quick start
 
 1. **Watch the guide video:** [Documentation/Video/Nexora_Guide.mp4](Documentation/Video/Nexora_Guide.mp4)
-   (9 minutes, narrated, with captions: downloading and starting, the camera and how your arms
-   move the gloves, the menus, the moves, a fight, talking to Tobi, each of the other seven
-   games, settings, troubleshooting).
+   (10 minutes, narrated, with captions: downloading and starting, the camera and how your
+   arms move the gloves, what the small figure shows, the menus, the moves, a fight, talking to
+   Tobi, each of the other seven games, settings, what to do if the arms do not follow you).
 2. **Play:** download **[Nexora.exe](https://github.com/skdreamdev-src/Nexora/releases/latest/download/Nexora.exe)**
    from the [latest release](https://github.com/skdreamdev-src/Nexora/releases/latest) (about
    1 GB: game, Tobi's voice and the webcam tracker in one file, nothing to install) and
@@ -34,7 +34,7 @@ game are original designs.*
 
 *Half a minute from the guide video: a player in front of the camera (computer-made) beside the
 game at the same moment, the boxing moves, a sparring exchange, then Reflex Lights, Target Range,
-Slip Line, Training Circuit, Goalkeeper, Corner Quiz and Beat Pads. Full video (9 min): click
+Slip Line, Training Circuit, Goalkeeper, Corner Quiz and Beat Pads. Full video (10 min): click
 below, then Download.*
 
 [![Guide video](Documentation/Media/evidence/guide-video-poster.jpg)](Documentation/Video/Nexora_Guide.mp4)

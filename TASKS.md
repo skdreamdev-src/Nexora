@@ -119,6 +119,7 @@ Phases follow `Documentation/Design/05_Development_Roadmap.md` / the master prom
 - [x] One-click launcher `Play Nexora.cmd` (voice service, webcam tracker when a webcam is present, the game; helpers stopped when the game closes)
 - [x] Narrated guide video with captions (`Documentation/Video/Nexora_Guide.mp4`), rebuilt by scripts from real game footage
 - [x] Guide video renewed for the version with live arms (download, camera, moves beside the camera picture, new settings and help)
+- [x] Guide video renewed for release standalone-2026-12-05 (arm model, coloured and grey arms in the figure, the follow switch, zip parts, report files)
 - [ ] Watch the video with a new player and fix whatever still confuses them
 
 ## Standalone build
