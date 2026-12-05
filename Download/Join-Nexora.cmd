@@ -3,7 +3,7 @@ rem Joins the 11 downloaded parts into Nexora.zip, checks it and unpacks Nexora.
 rem Needs only what comes with Windows 10 and 11.
 setlocal
 cd /d "%~dp0"
-set "ZIPHASH=575bc43558bfb44031b5a0bf47aa021bfd61d8239e0d98aea240c54413c5631c"
+set "ZIPHASH=339d77cd38dc0271ec908081441e274b2bb6ab27b7f214e4bc9477b7c66d7ceb"
 set "MISSING="
 for %%i in (001 002 003 004 005 006 007 008 009 010 011) do if not exist "Nexora.zip.%%i" (set "MISSING=1" & echo Missing: Nexora.zip.%%i)
 if defined MISSING (

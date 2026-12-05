@@ -4,7 +4,7 @@
 here it is packed in `Nexora.zip` and cut into **11 parts**, `Nexora.zip.001` to
 `Nexora.zip.011`. Joined, they give exactly the `Nexora.exe` of the
 [latest release](https://github.com/skdreamdev-src/Nexora/releases/latest) (version
-`standalone-2026-12-04`), where you can also download it in one piece.
+`standalone-2026-12-05`), where you can also download it in one piece.
 
 ## Get it
 

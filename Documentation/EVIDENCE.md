@@ -187,9 +187,45 @@ in step frame by frame, so similar moments are shown side by side.
 | Fight, menus, the seven games (smoke tests) | PASS, PASS, 7/7 |
 | Camera path from film to glove, all eight games | 8/8: arms followed 100 % of the time, correlation up/down 0.95-0.96, sideways 0.86-0.88 (as before) |
 | Frame rate on integrated graphics (UHD 630, 720p) | 53-56 FPS (as before) |
-| Through the new standalone file (`Nexora.exe` version 20261204-1354-a85ede1b, `Scripts/portable/test_portable.ps1`; published as release `standalone-2026-12-04`, the latest) | PASS 32/32: unpacking, sparring, menus, the seven games, voice, tracker, camera path in all eight games (up/down 0.96-0.97, sideways 0.87-0.88, 54-57 FPS), helpers stopped |
+| Through the new standalone file (`Nexora.exe` version 20261204-1354-a85ede1b, `Scripts/portable/test_portable.ps1`; published as release `standalone-2026-12-04`) | PASS 32/32: unpacking, sparring, menus, the seven games, voice, tracker, camera path in all eight games (up/down 0.96-0.97, sideways 0.87-0.88, 54-57 FPS), helpers stopped |
 
 Older pictures on this page and the guide video show the earlier arms.
+
+## Arms that stood still while the camera figure moved (2026-12-05)
+
+With release `standalone-2026-12-04` a player saw the small camera figure move with them while
+the arms in the game did not move at all. The figure and the arms used different rules, so three
+things could do exactly that. All three are fixed:
+
+- **The switch "Arms and head follow you" (Settings > Gameplay) was kept from an earlier
+  version.** When it was off, the figure moved and the arms stood still. The settings now start
+  once from the defaults (switch on); the safety and microphone answers are kept.
+- **An arm whose elbow the camera could not see was not sent to the game at all**, even with
+  the hand in clear view, and a webcam close to the player often cuts the elbows off. Now the arm
+  follows the hand: sideways and up/down from the picture, out towards the camera from how short
+  the arm looks and the pose model's 3D guess. Punches are still read only from whole arms.
+- **A slow camera program**: the arms now accept a pose up to 1 s old (was 0.6 s).
+
+The figure now shows what the game does: an arm drawn in colour is one the game is moving, a grey
+one is not, and its bottom line says why ("Arms follow: OFF (Settings)", "Hands not seen",
+"Camera slow"). Two files record it for a report from a player's PC: `tracker.log` (every 30 s:
+pictures per second, and per arm how often it was followed and why not) and
+`Saved\Logs\ArmsReport.txt` (every 10 s: what reached the game; the Shipping build has no log).
+
+![A close desk webcam (elbows cut off), the figure with both arms followed, and the figure with the switch off](Media/evidence/arms-follow-status.jpg)
+
+| Check (2026-12-05) | Result |
+|---|---|
+| Tracker tests (3 new: elbows cut off, the report) / Unreal tests | 489 PASS / 53/53 |
+| Fight, menus, the seven games (smoke tests) | PASS, PASS, 7/7 |
+| Camera path, all eight games (editor build) | 8/8: arms followed 100 % of the time, up/down 0.95-0.96, sideways 0.86-0.87 (as before) |
+| Old settings file with the switch off | reset to on; arms followed 100 %, PASS |
+| Switch off | arms not moved; figure grey with "Arms follow: OFF (Settings)"; `ArmsReport.txt` says "follow arms OFF" |
+| Film cropped like a close desk webcam (elbows cut off), real game, tracker before / now | arms moved 82 % / 95 % of the time; sideways 0.04 / 0.20, up/down 0.69 / 0.61, out 0.32 / 0.40; punches 5+4 / 3+2 (film 3+3). At this framing both stay below the test's precision bar |
+| Through the new standalone file (`Nexora.exe` version 20261205-0711-f2a9678b; release `standalone-2026-12-05`, the latest) | PASS 32/32: camera path in all eight games 99-100 % live, up/down 0.96, sideways 0.87-0.88, 52-56 FPS; the desk film 92 % live; both report files written |
+
+Not tested: a physical webcam and the player's own PC. Whether it was the switch, the elbows or a
+slow camera there is not known; the two report files will tell if the arms still stand still.
 
 ## The standalone file: one `Nexora.exe`
 
@@ -256,8 +292,8 @@ sparring test instead of 689 MB for the Development package.
 
 | Check | Result |
 |---|---|
-| Tracker tests (pytest) | 486 passed |
-| Unreal automation `Nexora.*` | 51 run, 0 failed |
+| Tracker tests (pytest) | 489 passed |
+| Unreal automation `Nexora.*` | 53 run, 0 failed |
 | Voice service tests (pytest) | 51 passed |
 | Sparring, audio, voice, webcam tracking, UI smoke tests | all PASS (lines above) |
 | The seven other games, launched from the hub | 7/7 PASS in the editor and 7/7 in the packaged build |
